@@ -1,0 +1,5 @@
+{
+  "name": "emrFlex v4 with investigation module with firebase",
+  "description": "Comprehensive EMR system with role-based workflows, admin-customizable data entry and reporting, and integrated medical documentation (certificates/referrals).",
+  "requestFramePermissions": []
+}

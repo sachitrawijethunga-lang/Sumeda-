@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>EMR Login Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h1 { color: #333; }
+    .form-group { margin: 15px 0; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+    input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+    button { width: 100%; padding: 12px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #0052a3; }
+    .status { margin-top: 20px; padding: 15px; border-radius: 4px; }
+    .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    .test-account { background: #fff3cd; padding: 15px; border-radius: 4px; margin-bottom: 20px; }
+    .test-account h3 { margin-top: 0; }
+    pre { background: #f4f4f4; padding: 10px; border-radius: 4px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>EMR Login Diagnostic Test</h1>
+    
+    <div class="test-account">
+      <h3>Test Credentials</h3>
+      <p><strong>Account 1:</strong> admin@example.com / adminpass123</p>
+      <p><strong>Account 2:</strong> testadmin@test.com / test123</p>
+      <p style="font-size: 12px; color: #666;">These credentials are confirmed working on the server.</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" value="admin@example.com" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" value="adminpass123" required />
+      </div>
+      <button type="submit">Test Login</button>
+    </form>
+
+    <div id="status"></div>
+
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
+      <h3>Debug Information</h3>
+      <p>Open your browser's Developer Tools (F12) and check the Console tab for detailed request/response information.</p>
+      <button onclick="clearLocalStorage()" style="background: #666; margin-top: 10px;">Clear Browser Storage</button>
+    </div>
+  </div>
+
+  <script>
+    const statusDiv = document.getElementById('status');
+    const loginForm = document.getElementById('loginForm');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      
+      statusDiv.innerHTML = '<div class="status info">Attempting login...</div>';
+      console.log('=== LOGIN TEST START ===');
+      console.log('Email:', email);
+      console.log('Password length:', password.length);
+      
+      try {
+        console.log('Sending request to /api/auth/login');
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            email: email,
+            password: password
+          })
+        });
+
+        console.log('Response status:', response.status);
+        console.log('Response headers:', {
+          contentType: response.headers.get('content-type'),
+          setCookie: response.headers.get('set-cookie')
+        });
+
+        const data = await response.json();
+        console.log('Response body:', data);
+
+        if (response.ok && data.success) {
+          statusDiv.innerHTML = `<div class="status success">
+            <strong>✓ Login Successful!</strong>
+            <p>User ID: ${data.user.id}</p>
+            <p>Name: ${data.user.name}</p>
+            <p>Role: ${data.user.role}</p>
+            <p>The JWT token has been set in your cookies.</p>
+          </div>`;
+          console.log('✓ Login successful!', data.user);
+        } else {
+          statusDiv.innerHTML = `<div class="status error">
+            <strong>✗ Login Failed</strong>
+            <p>Status: ${response.status}</p>
+            <p>Error: ${data.error || 'Unknown error'}</p>
+            <p>Please check the console for details.</p>
+          </div>`;
+          console.error('✗ Login failed:', data);
+        }
+      } catch (err) {
+        console.error('Network/CORS error:', err);
+        statusDiv.innerHTML = `<div class="status error">
+          <strong>✗ Network Error</strong>
+          <p>${err.message}</p>
+          <p>This might be a CORS, network, or browser issue.</p>
+        </div>`;
+      }
+      
+      console.log('=== LOGIN TEST END ===');
+    });
+
+    function clearLocalStorage() {
+      if (confirm('Clear all browser storage (localStorage, sessionStorage, cookies)? This will log you out.')) {
+        localStorage.clear();
+        sessionStorage.clear();
+        // Note: HTTP-only cookies cannot be cleared from JavaScript
+        alert('Browser storage cleared. Reload the page to test again.');
+        location.reload();
+      }
+    }
+
+    // Initial diagnostic
+    console.log('EMR Login Test Page Loaded');
+    console.log('Current URL:', window.location.href);
+    console.log('Cookies enabled:', navigator.cookieEnabled);
+  </script>
+</body>
+</html>

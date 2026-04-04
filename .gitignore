@@ -1,0 +1,39 @@
+# --- Passwords & Security ---
+.env
+.env.*
+!.env.example
+credentials.json
+certbot/
+**/certbot/
+
+# --- Database & Backups ---
+backups/
+*.sql
+!scripts/*.sql
+*.sql.gz
+*.db
+*.sqlite
+scripts/progress.json
+prisma/migrations/
+# Keep the schema but ignore local db files
+!prisma/schema.prisma
+
+# --- Large Dependencies ---
+node_modules/
+**/node_modules/
+dist/
+dist-ssr/
+.cache/
+
+# --- Testing Bloat ---
+test-results/
+playwright-report/
+blob-report/
+.auth/
+
+# --- Logs & OS ---
+*.log
+*+
+.DS_Store
+.vscode/
+!.vscode/extensions.json

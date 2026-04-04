@@ -1,0 +1,427 @@
+import React, { useState, useEffect } from 'react';
+import { Visit, VisitStatus, Patient, Prescription, Medication } from '../types';
+import { Tablet, Pill, CheckCircle, MessageSquare, Banknote, HelpCircle } from 'lucide-react';
+import { BillPrint } from './BillPrint';
+import { PrintModal } from './PrintModal';
+
+interface DispensingProps {
+    visits: Visit[];
+    patients: Patient[];
+    drugStocks: Medication[];
+    onDispense: (visitId: string, prescriptionUpdates: Prescription[]) => Promise<void>;
+}
+
+type ToastType = 'success' | 'error' | 'info';
+
+interface ToastMessage {
+    id: string;
+    message: string;
+    type: ToastType;
+}
+
+export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugStocks, onDispense }) => {
+    const [encounterStatusById, setEncounterStatusById] = useState<Record<string, VisitStatus>>({});
+    const [refreshedStockById, setRefreshedStockById] = useState<Record<string, number>>({});
+    const pending = visits.filter(v => (encounterStatusById[v.id] || v.status) === VisitStatus.DOCTOR_COMPLETED);
+    const dispensedToday = visits.filter(v => {
+        const status = encounterStatusById[v.id] || v.status;
+        return (status === VisitStatus.DISPENSED || status === VisitStatus.LOCKED) && (v.date || '').split('T')[0] === new Date().toISOString().split('T')[0];
+    });
+    const [localPrescriptions, setLocalPrescriptions] = useState<Record<string, Prescription[]>>({});
+    const [lastDispensed, setLastDispensed] = useState<{ visit: Visit, prescriptions: Prescription[], patient: Patient } | null>(null);
+    const [patientCacheById, setPatientCacheById] = useState<Record<string, Patient>>({});
+    const [printType, setPrintType] = useState<'normal' | 'thermal'>('normal');
+    const [showPrintModal, setShowPrintModal] = useState(false);
+    const [isDispensingByVisit, setIsDispensingByVisit] = useState<Record<string, boolean>>({});
+    const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+    const resolvePatientForVisit = (visit: Visit) => {
+        return patientCacheById[visit.patientId] || patients.find(p => p.id === visit.patientId) || null;
+    };
+
+    useEffect(() => {
+        if (!patients || patients.length === 0) return;
+        setPatientCacheById(prev => {
+            const next = { ...prev };
+            patients.forEach(p => {
+                next[p.id] = p;
+            });
+            return next;
+        });
+    }, [patients]);
+
+    const pushToast = (message: string, type: ToastType = 'info') => {
+        const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        setToasts(prev => [...prev, { id, message, type }]);
+        setTimeout(() => {
+            setToasts(prev => prev.filter(t => t.id !== id));
+        }, 4000);
+    };
+
+    // Authentication is now handled via HTTP-only cookies
+    // No need to manually construct Authorization headers
+    const getAuthOptions = () => ({
+        credentials: 'include' as const
+    });
+
+    const parseVisitStatus = (status: unknown, appStatus: unknown): VisitStatus | null => {
+        if (appStatus === 'DISPENSED') return VisitStatus.DISPENSED;
+        if (appStatus === 'DOCTOR_COMPLETED') return VisitStatus.DOCTOR_COMPLETED;
+        if (appStatus === 'NURSE_COMPLETED') return VisitStatus.NURSE_COMPLETED;
+        if (appStatus === 'PENDING') return VisitStatus.PENDING;
+        if (appStatus === 'LOCKED') return VisitStatus.LOCKED;
+        if (status === 'finished') return VisitStatus.DISPENSED;
+        return null;
+    };
+
+    const refreshFromBackend = async (visitId: string) => {
+        // Refresh encounter status
+        const encounterRes = await fetch(`/api/fhir/Encounter/${visitId}`, {
+            ...getAuthOptions()
+        });
+        if (encounterRes.ok) {
+            const encounterData = await encounterRes.json();
+            const mapped = parseVisitStatus(encounterData?.status, encounterData?.appStatus);
+            if (mapped) {
+                setEncounterStatusById(prev => ({ ...prev, [visitId]: mapped }));
+            }
+        }
+
+        // Refresh inventory quantities
+        const inventoryRes = await fetch('/api/fhir/MedicationInventory', {
+            ...getAuthOptions()
+        });
+        if (inventoryRes.ok) {
+            const inventoryData = await inventoryRes.json();
+            if (Array.isArray(inventoryData)) {
+                const nextStockById: Record<string, number> = {};
+                inventoryData.forEach((item: any) => {
+                    const parsedQty = Number(item?.quantityOnHand);
+                    if (item?.id && Number.isFinite(parsedQty)) {
+                        nextStockById[item.id] = parsedQty;
+                    }
+                });
+                setRefreshedStockById(nextStockById);
+            }
+        }
+    };
+
+    // Initialize local prescriptions with calculated quantities
+    useEffect(() => {
+        const initial: Record<string, Prescription[]> = {};
+        pending.forEach(v => {
+            if (!localPrescriptions[v.id]) {
+                initial[v.id] = (v.prescriptions || []).map(rx => ({
+                    ...rx,
+                    qtyDispensed: rx.isExternalPrescription ? 0 : rx.totalQty // External prescriptions do not consume local stock.
+                }));
+            }
+        });
+        if (Object.keys(initial).length > 0) {
+            setLocalPrescriptions(prev => ({ ...prev, ...initial }));
+        }
+    }, [pending]);
+
+    const updateQty = (visitId: string, rxId: string, qty: number) => {
+        const currentRx = localPrescriptions[visitId] || pending.find(v => v.id === visitId)?.prescriptions || [];
+        const updated = currentRx.map(r => r.id === rxId ? { ...r, qtyDispensed: qty } : r);
+        setLocalPrescriptions({ ...localPrescriptions, [visitId]: updated });
+    };
+
+    const calculateTotal = (visit: Visit, rxs: Prescription[]) => {
+        let drugTotal = 0;
+        rxs.forEach(rx => {
+            if (rx.isExternalPrescription) {
+                return;
+            }
+            const drug = drugStocks
+                .filter(d => d.name === rx.medicationName && d.strength === rx.strength && d.form === rx.form)
+                .sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime())[0];
+            if (drug) {
+                drugTotal += drug.sellingPrice * (rx.qtyDispensed || 0);
+            }
+        });
+        return drugTotal + (visit.doctorCharge || 0);
+    };
+
+    const getStockQuantity = (drug: Medication) => {
+        const refreshedQty = refreshedStockById[drug.id];
+        return typeof refreshedQty === 'number' ? refreshedQty : drug.stockQuantity;
+    };
+
+    const openPrintForVisit = async (visit: Visit) => {
+        let patient = resolvePatientForVisit(visit);
+        if (!patient) {
+            try {
+                const response = await fetch(`/api/fhir/Patient/${encodeURIComponent(visit.patientId)}`, {
+                    credentials: 'include'
+                });
+                if (response.ok) {
+                    const fetched = await response.json();
+                    if (fetched && fetched.id) {
+                        patient = fetched as Patient;
+                        setPatientCacheById(prev => ({ ...prev, [patient!.id]: patient! }));
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to fetch patient for receipt reprint:', error);
+            }
+        }
+
+        if (!patient) {
+            pushToast('Could not load patient details for printing.', 'error');
+            return;
+        }
+
+        const sourceRxs = (localPrescriptions[visit.id] || visit.prescriptions || []).map(rx => ({
+            ...rx,
+            qtyDispensed: rx.isExternalPrescription ? 0 : (rx.qtyDispensed || rx.totalQty),
+        }));
+
+        if (sourceRxs.length === 0) {
+            pushToast('No dispensed prescriptions found to print.', 'error');
+            return;
+        }
+
+        setLastDispensed({ visit, prescriptions: sourceRxs, patient });
+        setShowPrintModal(true);
+    };
+
+    return (
+        <div className="relative">
+            <div className="space-y-8 animate-in slide-in-from-bottom-5 duration-500 no-print">
+                <div>
+                    <h2 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3 uppercase tracking-widest">
+                        <Pill size={32} className="text-teal-600"/> Clinical Pharmacy Unit
+                    </h2>
+                    <p className="text-slate-500 font-medium mt-1">Dispense ordered treatment courses and collect payments.</p>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {pending.length === 0 ? (
+                        <div className="col-span-full py-20 bg-white border-2 border-dashed rounded-3xl text-slate-300 italic flex flex-col items-center justify-center gap-4">
+                            <Pill size={48} className="opacity-20"/> No pending prescriptions.
+                        </div>
+                    ) : (
+                        pending.map(v => {
+                            const pat = resolvePatientForVisit(v);
+                            const rxs = localPrescriptions[v.id] || v.prescriptions || [];
+                            const totalAmount = calculateTotal(v, rxs);
+
+                            return (
+                                <div key={v.id} className="bg-white border border-slate-200 rounded-[40px] p-8 shadow-xl flex flex-col justify-between hover:shadow-2xl transition-all border-l-8 border-l-teal-600">
+                                    <div>
+                                        <div className="flex justify-between items-start mb-6 border-b border-slate-50 pb-4">
+                                            <div className="flex flex-col">
+                                                <h3 className="font-black text-slate-800 uppercase tracking-tighter text-xl">{pat?.fullName}</h3>
+                                                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">PATIENT REF: {pat?.patientNumber || v.patientId}</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <div className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1">Total to Collect</div>
+                                                <div className="text-2xl font-black text-teal-600">LKR {totalAmount.toLocaleString()}</div>
+                                            </div>
+                                        </div>
+
+                                        {v.noteForNurse && (
+                                            <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl mb-6 flex gap-3 items-start">
+                                                <MessageSquare size={18} className="text-amber-600 shrink-0 mt-0.5"/>
+                                                <div>
+                                                    <span className="text-[10px] font-black uppercase text-amber-800 tracking-widest block mb-1">Doctor's Note for Dispenser</span>
+                                                    <p className="text-xs font-bold text-amber-900 leading-relaxed">{v.noteForNurse}</p>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        <div className="space-y-4 mb-8">
+                                            {rxs.map(rx => {
+                                                const drug = drugStocks
+                                                    .filter(d => d.name === rx.medicationName && d.strength === rx.strength && d.form === rx.form)
+                                                    .sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime())[0];
+                                                return (
+                                                    <div key={rx.id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50 p-5 rounded-3xl border border-slate-100">
+                                                        <div className="flex-1">
+                                                            <div className="font-black text-slate-800 flex items-center gap-2">
+                                                                <Tablet size={16} className="text-teal-600"/>
+                                                                {rx.medicationName} {rx.strength}
+                                                                {drug?.brand && <span className="text-[9px] bg-white border border-slate-200 text-slate-400 px-2 py-0.5 rounded-full uppercase">Brand: {drug.brand}</span>}
+                                                                {rx.isExternalPrescription && (
+                                                                    <span className="text-[9px] bg-amber-50 border border-amber-200 text-amber-700 px-2 py-0.5 rounded-full uppercase">
+                                                                        External
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <div className="text-[11px] text-slate-500 font-bold uppercase mt-1">{rx.dosage} — {rx.frequency} for {rx.duration}</div>
+                                                            <div className="text-[10px] text-teal-600 font-black uppercase tracking-widest mt-1 flex items-center gap-1">
+                                                                <HelpCircle size={10}/> {rx.isExternalPrescription ? 'External supply, not billed from local stock.' : `Calculated Required: ${rx.totalQty} Units`}
+                                                            </div>
+                                                        </div>
+                                                        <div className="w-full md:w-32">
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase block mb-1">Qty to Issue</label>
+                                                            <input 
+                                                                type="number" 
+                                                                min="0"
+                                                                className="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-black focus:ring-4 focus:ring-teal-50 outline-none transition-all" 
+                                                                placeholder={rx.isExternalPrescription ? 'External' : 'Qty'} 
+                                                                value={rx.isExternalPrescription ? 0 : (rx.qtyDispensed || '')}
+                                                                disabled={rx.isExternalPrescription}
+                                                                onChange={e => updateQty(v.id, rx.id, parseInt(e.target.value) || 0)}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <div className="bg-slate-50 p-6 rounded-3xl mb-8 space-y-3">
+                                            <div className="flex justify-between text-xs font-bold text-slate-500 uppercase tracking-widest">
+                                                <span>Doctor's Consultation</span>
+                                                <span className="text-slate-800">LKR {v.doctorCharge?.toLocaleString()}</span>
+                                            </div>
+                                            <div className="flex justify-between text-xs font-bold text-slate-500 uppercase tracking-widest">
+                                                <span>Medication Total</span>
+                                                <span className="text-slate-800">LKR {(totalAmount - (v.doctorCharge || 0)).toLocaleString()}</span>
+                                            </div>
+                                            <div className="h-px bg-slate-200 my-2"></div>
+                                            <div className="flex justify-between text-sm font-black text-slate-800 uppercase tracking-widest">
+                                                <span>Grand Total</span>
+                                                <span className="text-teal-600">LKR {totalAmount.toLocaleString()}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button 
+                                        disabled={!!isDispensingByVisit[v.id]}
+                                        onClick={async () => {
+                                            // Validate quantities before dispensing
+                                            const allQtiesEntered = rxs.every(rx => rx.isExternalPrescription || ((rx.qtyDispensed || 0) > 0));
+                                            if (!allQtiesEntered) {
+                                                pushToast('Please enter valid quantities for all medications before dispensing.', 'error');
+                                                return;
+                                            }
+
+                                            setIsDispensingByVisit(prev => ({ ...prev, [v.id]: true }));
+                                            const updatedRxs = rxs.map(rx => {
+                                                const drug = drugStocks
+                                                    .filter(d => d.name === rx.medicationName && d.strength === rx.strength && d.form === rx.form)
+                                                    .sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime())[0];
+                                                if (rx.isExternalPrescription) {
+                                                    return {
+                                                        ...rx,
+                                                        qtyDispensed: 0,
+                                                        dispensedPrice: 0,
+                                                        dispensedCost: 0,
+                                                    };
+                                                }
+                                                return {
+                                                    ...rx,
+                                                    dispensedPrice: drug?.sellingPrice || 0,
+                                                    dispensedCost: drug?.purchasePrice || 0
+                                                };
+                                            });
+                                            try {
+                                                await onDispense(v.id, updatedRxs);
+                                                await refreshFromBackend(v.id);
+                                                pushToast('Medication dispensed successfully.', 'success');
+                                                if (pat) {
+                                                    setLastDispensed({ visit: v, prescriptions: updatedRxs, patient: pat });
+                                                }
+                                                setShowPrintModal(true);
+                                            } catch (error) {
+                                                const message = error instanceof Error ? error.message : 'Dispensing failed.';
+                                                if (message.toLowerCase().includes('conflict') || message.includes('409')) {
+                                                    pushToast(`Stock conflict: ${message}`, 'error');
+                                                } else {
+                                                    pushToast(`Dispense failed: ${message}`, 'error');
+                                                }
+                                                console.error('Dispense UI error:', error);
+                                            } finally {
+                                                setIsDispensingByVisit(prev => ({ ...prev, [v.id]: false }));
+                                            }
+                                        }} 
+                                        className="w-full bg-slate-900 text-white py-5 rounded-3xl font-black shadow-xl hover:bg-black flex items-center justify-center gap-3 transition-all active:scale-95 hover:scale-[1.01] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                    >
+                                        <CheckCircle size={24} className="text-teal-400"/> {isDispensingByVisit[v.id] ? 'Dispensing...' : 'Dispense & Collect'}
+                                    </button>
+                                </div>
+                            );
+                        })
+                    )}
+                </div>
+
+                {dispensedToday.length > 0 && (
+                    <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">Dispensed Today</h3>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Reprint receipts</span>
+                        </div>
+                        <div className="space-y-3">
+                            {dispensedToday.map(v => {
+                                const pat = resolvePatientForVisit(v);
+                                return (
+                                    <div key={`dispensed-${v.id}`} className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-slate-100 bg-slate-50">
+                                        <div>
+                                            <p className="text-sm font-bold text-slate-800">{pat?.fullName || v.patientId}</p>
+                                            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">{v.status} • {new Date(v.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                void openPrintForVisit(v);
+                                            }}
+                                            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-black transition-all"
+                                        >
+                                            Print Receipt
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Toast notifications */}
+            <div className="fixed top-6 right-6 z-[9999] space-y-3 w-[min(92vw,360px)] no-print">
+                {toasts.map(toast => (
+                    <div
+                        key={toast.id}
+                        className={`rounded-2xl px-4 py-3 shadow-xl border text-sm font-semibold animate-in fade-in slide-in-from-top-2 ${
+                            toast.type === 'success'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                : toast.type === 'error'
+                                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                : 'bg-sky-50 text-sky-800 border-sky-200'
+                        }`}
+                    >
+                        {toast.message}
+                    </div>
+                ))}
+            </div>
+
+            {/* Print Modal */}
+            {showPrintModal && lastDispensed && (
+                <PrintModal 
+                    visit={lastDispensed.visit}
+                    patient={lastDispensed.patient}
+                    prescriptions={lastDispensed.prescriptions}
+                    drugStocks={drugStocks.map(d => ({ ...d, stockQuantity: getStockQuantity(d) }))}
+                    printType={printType}
+                    setPrintType={setPrintType}
+                    onClose={() => setShowPrintModal(false)}
+                    calculateTotal={calculateTotal}
+                />
+            )}
+
+            {/* Print-only content */}
+            {lastDispensed && (
+                <div className="print-only">
+                    <BillPrint 
+                        visit={lastDispensed.visit} 
+                        patient={lastDispensed.patient} 
+                        prescriptions={lastDispensed.prescriptions} 
+                        drugStocks={drugStocks.map(d => ({ ...d, stockQuantity: getStockQuantity(d) }))} 
+                        type={printType} 
+                    />
+                </div>
+            )}
+        </div>
+    );
+};

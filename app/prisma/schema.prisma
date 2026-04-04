@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["emrflex_inventory"]
+}
+
+enum StockTransactionType {
+  RECEIPT
+  DISPENSE
+  ADJUSTMENT
+
+  @@schema("emrflex_inventory")
+}
+
+model InventoryItem {
+  id                String       @id @default(uuid())
+  openmrsConceptUuid String      @unique
+  genericName       String
+  unitCost          Decimal      @db.Decimal(12, 2)
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  ledgerEntries     StockLedger[]
+
+  @@index([genericName])
+  @@index([isActive])
+  @@schema("emrflex_inventory")
+}
+
+model StockLedger {
+  id              String               @id @default(uuid())
+  itemId          String
+  transactionType StockTransactionType
+  quantity        Decimal              @db.Decimal(14, 3)
+  batchNumber     String?
+  expiryDate      DateTime?
+  note            String?
+  createdAt       DateTime             @default(now())
+
+  item            InventoryItem        @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([itemId, createdAt])
+  @@index([transactionType])
+  @@index([expiryDate])
+  @@schema("emrflex_inventory")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  entityType  String
+  entityId    String
+  action      String
+  resource    String?
+  reason      String
+  details     Json?
+  actorUserId String?
+  actorEmail  String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([resource])
+  @@index([entityType, entityId])
+  @@index([action])
+  @@index([createdAt])
+  @@schema("emrflex_inventory")
+}
+
+model StaffCode {
+  id        String   @id @db.Text
+  role      String   @db.Text
+  active    Boolean  @default(true)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("staff_code")
+  @@schema("emrflex_inventory")
+}
+
+model AppSetting {
+  settingKey   String   @id @map("setting_key") @db.Text
+  settingValue Json     @map("setting_value")
+  updatedAt    DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("app_setting")
+  @@schema("emrflex_inventory")
+}
+
+model UserAccount {
+  id             String    @id @db.Text
+  identifier     String    @unique @db.Text
+  identifierType String    @default("EMAIL") @map("identifier_type") @db.Text
+  email          String?   @db.Text
+  username       String?   @unique @db.Text
+  phone          String?   @unique @db.Text
+  nic            String?   @unique @db.Text
+  passwordHash   String    @map("password_hash") @db.Text
+  role           String    @db.Text
+  displayName    String?   @map("display_name") @db.Text
+  slmcNumber     String?   @map("slmc_number") @db.Text
+  practitionerId String?   @map("practitioner_id") @db.Text
+  patientId      String?   @map("patient_id") @db.Text
+  active         Boolean   @default(true)
+  lastLoginAt    DateTime? @map("last_login_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("user_account")
+  @@schema("emrflex_inventory")
+}
