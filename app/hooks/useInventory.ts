@@ -4,6 +4,7 @@ export interface InventorySnapshotItem {
     id: string;
     openmrsConceptUuid: string;
     genericName: string;
+    fullConceptName?: string | null;
     brand?: string;
     form?: string;
     strength?: string;

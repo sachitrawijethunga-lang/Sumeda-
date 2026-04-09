@@ -56,6 +56,11 @@ function makeRequest(
 
 async function test() {
   console.log('=== Testing OpenMRS API Connectivity ===\n');
+  const username = process.env.OPENMRS_API_USERNAME;
+  const password = process.env.OPENMRS_API_PASSWORD;
+  if (!username || !password) {
+    throw new Error('OPENMRS_API_USERNAME and OPENMRS_API_PASSWORD are required.');
+  }
 
   try {
     console.log('Test 1: Simple GET request (no auth)');
@@ -65,7 +70,7 @@ async function test() {
     
     console.log('\n\nTest 2: Authenticated request');
     const result2 = await makeRequest('http://openmrs:8080/openmrs/ws/rest/v1/concept?limit=1', {
-      auth: { username: 'admin', password: 'Admin123' },
+      auth: { username, password },
     });
     console.log('→ Result status:', result2.status);
     console.log('→ TotalCount:', result2.data?.totalCount);

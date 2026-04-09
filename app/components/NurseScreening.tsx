@@ -185,11 +185,11 @@ export const NurseScreening: React.FC<NurseScreeningProps> = ({ patient, initial
                     <div className="text-slate-500 font-medium flex items-center gap-2">
                         Patient: <span className="font-bold text-indigo-700 text-lg">{patient.fullName}</span>
                         <span className="text-slate-300">|</span>
-                        <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Ref: {patient.patientNumber}</span>
+                        <span className="text-sm font-semibold text-slate-500">Ref: {patient.patientNumber}</span>
                     </div>
                 </div>
                 <div className="w-full md:w-72 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2 flex items-center gap-1.5 tracking-widest">
+                    <label className="field-label mb-2 flex items-center gap-1.5">
                         <UserPlus size={14} className="text-indigo-600" /> Assign to Physician
                     </label>
                     <SearchableSelect 
@@ -221,7 +221,7 @@ export const NurseScreening: React.FC<NurseScreeningProps> = ({ patient, initial
                         <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
                             <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-full -mr-12 -mt-12 opacity-50" />
                             <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-4 relative z-10">
-                                <h3 className="text-xs font-bold text-indigo-700 flex items-center gap-2 uppercase tracking-widest">
+                                <h3 className="flex items-center gap-2 text-sm font-semibold text-indigo-700">
                                     <Activity size={18} /> Biometrics & Vital Signs
                                 </h3>
                             </div>
@@ -236,7 +236,7 @@ export const NurseScreening: React.FC<NurseScreeningProps> = ({ patient, initial
                                     <>
                                         <VitalsInput label="Pulse" unit="bpm" type="number" min={0} max={300} value={vitals.heartRate} onChange={v => handleVitalsChange('heartRate', v)} onBlur={() => handleVitalBlur('heartRate')} error={vitalErrors.heartRate} />
                                         <div className="space-y-2">
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Pulse Volume</label>
+                                            <label className="field-label ml-1">Pulse volume</label>
                                             <select 
                                                 className="w-full rounded-xl border border-slate-200 p-3 text-sm font-bold text-slate-800 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all"
                                                 value={vitals.pulseVolume}
@@ -249,7 +249,7 @@ export const NurseScreening: React.FC<NurseScreeningProps> = ({ patient, initial
                                             </select>
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Pulse Rhythm</label>
+                                            <label className="field-label ml-1">Pulse rhythm</label>
                                             <select 
                                                 className="w-full rounded-xl border border-slate-200 p-3 text-sm font-bold text-slate-800 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all"
                                                 value={vitals.pulseRhythm}
@@ -267,11 +267,11 @@ export const NurseScreening: React.FC<NurseScreeningProps> = ({ patient, initial
                                 {config.visibleVitals.vision && (
                                     <>
                                         <div className="space-y-2">
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Vision (L)</label>
+                                            <label className="field-label ml-1">Vision (left)</label>
                                             <input className="w-full rounded-xl border border-slate-200 p-3 text-sm font-bold text-slate-800 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all" value={vitals.visionLeft} onChange={e => handleVitalsChange('visionLeft', e.target.value)} />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Vision (R)</label>
+                                            <label className="field-label ml-1">Vision (right)</label>
                                             <input className="w-full rounded-xl border border-slate-200 p-3 text-sm font-bold text-slate-800 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all" value={vitals.visionRight} onChange={e => handleVitalsChange('visionRight', e.target.value)} />
                                         </div>
                                     </>
@@ -302,7 +302,7 @@ export const NurseScreening: React.FC<NurseScreeningProps> = ({ patient, initial
                             <button 
                                 type="button" 
                                 onClick={onCancel} 
-                                className="w-full py-3 border border-slate-200 rounded-2xl text-slate-500 font-bold uppercase tracking-widest text-[10px] hover:bg-slate-50 transition-all"
+                                className="btn-secondary w-full justify-center"
                             >
                                 {readOnly ? 'Back to List' : 'Discard Session'}
                             </button>

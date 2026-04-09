@@ -1,0 +1,5962 @@
+[
+  {
+    "sr_code": "00700103",
+    "fullConceptName": "Dapagliflozin Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00700102",
+    "fullConceptName": "Empagliflozin Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00504505",
+    "fullConceptName": "Formoterol Fumarate 6microgram with Budesonide 400microgram, Dry powder capsule (for breath induced device)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00504504",
+    "fullConceptName": "Formoterol Fumarate 6microgram with Budesonide 200microgram, Dry powder capsule (for breath induced device)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00504503",
+    "fullConceptName": "Budesonide 400microgram with Formoterol Fumarate 6microgram / metered dose,120 dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00504502",
+    "fullConceptName": "Budesonide 200microgram with Formoterol Fumarate 6microgram / metered dose,120 dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00504501",
+    "fullConceptName": "Budesonide100microgram with Formoterol Fumarate 6microgram / metered dose,120 dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00504201",
+    "fullConceptName": "Indacaterol 110microgram and Glycopyrronium 50microgram Dry Powder Capsule",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00502901",
+    "fullConceptName": "Talc powder sterile 4g bottle (Sclerosing agent) single use glass bottle/vial",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00502501",
+    "fullConceptName": "Pirfenidone Tablets 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00502404",
+    "fullConceptName": "Fexofenadine Tablet 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00502403",
+    "fullConceptName": "Fexofenadine Hydrochloride Tablet 120mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "60.00"
+  },
+  {
+    "sr_code": "00502402",
+    "fullConceptName": "Fexofenadine Hydrochloride Tablet 60mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00502201",
+    "fullConceptName": "Desloratidine Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00502001",
+    "fullConceptName": "Plastic,  mask to compatible with  Spacer device",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00501402",
+    "fullConceptName": "Promethazine Hydrochloride Tablet  25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "282.00"
+  },
+  {
+    "sr_code": "00501401",
+    "fullConceptName": "Promethazine Hydrochloride Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00501302",
+    "fullConceptName": "Chlorpheniramine(Chlorphenamine) Oral solu BP",
+    "form": "Oral Susp",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00501301",
+    "fullConceptName": "Chlorphenamine Tab BP/USP/IP 4mg(Chlorpheniramine)",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00501102",
+    "fullConceptName": "Cetirizine Oral Solution/Syrup 5mg/5mL, 60mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "60.00"
+  },
+  {
+    "sr_code": "00501101",
+    "fullConceptName": "Cetirizine Tab BP/USP/IP 10mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "60.00"
+  },
+  {
+    "sr_code": "00501003",
+    "fullConceptName": "Montelukast Sodium Chewable Tablet 4mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00501002",
+    "fullConceptName": "Montelukast Sodium Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00501001",
+    "fullConceptName": "Montelukast Sodium Chewable Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500902",
+    "fullConceptName": "Tiotropium Bromide dry powder Capsule 18mcg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500801",
+    "fullConceptName": "Budesonide Respiratory Suspension 0.5mg in 2mL  Respule",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500706",
+    "fullConceptName": "Beclomethasone MDI BP 250mcg, 200dose",
+    "form": "MDI",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500705",
+    "fullConceptName": "Beclomethasone MDI BP 100mcg, 200dose",
+    "form": "MDI",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500704",
+    "fullConceptName": "Beclomethasone Dipropionate aerosol Inhaler 50mcg/metered dose, 200 dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500703",
+    "fullConceptName": "Beclomethasone Dry Powder Capsule 400microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500702",
+    "fullConceptName": "Beclomethasone Dry Powder Capsule 200microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500701",
+    "fullConceptName": "Beclometazone dipropionate dry powder capsule100mcg for breath induced device",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500505",
+    "fullConceptName": "Theophylline Oral solution/Syrup 25mg/5mL in 60mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500501",
+    "fullConceptName": "Theophylline Extended Release Tablet 125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,615.00"
+  },
+  {
+    "sr_code": "00500404",
+    "fullConceptName": "Ipratropium Bromide 20mcg/dose, 200 metered doses aerosol inhaler",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500401",
+    "fullConceptName": "Ipratropium Bromide dry powder Capsules 40mcg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500301",
+    "fullConceptName": "Fluticasone Propionate 125mcg/dose 120 metered doses aerasol inhaler",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500206",
+    "fullConceptName": "Fluticasone propionate 50mcg with Salmeterol xinafoate 25mcg / metered dose,120 dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500205",
+    "fullConceptName": "Fluticasone+Salmeterol MDI250/25 BP 120 dose",
+    "form": "MDI",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500204",
+    "fullConceptName": "Fluticasone+Salmeterol MDI125/25 BP 120 dose",
+    "form": "MDI",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500203",
+    "fullConceptName": "Salmeterol Xinafoate 50mcg + Fluticasone Propionate 500mcg, Dry powder capsules (for breath induced device)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500202",
+    "fullConceptName": "Salmeterol Xinafoate 50mcg + Fluticasone Propionate 250mcg, dry powder capsules for breath induced device.",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500201",
+    "fullConceptName": "Salmeterol Xinafoate 50mcg + Fluticasone Propionate 100mcg dry powder Capsule",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500111",
+    "fullConceptName": "Salbutamol Oral solu.2mg/5ml BP 60ml Bott.",
+    "form": "Oral Solution",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "437.00"
+  },
+  {
+    "sr_code": "00500109",
+    "fullConceptName": "Salbutamol Respiratory Solution 0.5% in 15mL Vial",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "325.00"
+  },
+  {
+    "sr_code": "00500107",
+    "fullConceptName": "Salbutamol MDI 100mcg BP/IP 200 doses",
+    "form": "Inhaler",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500106",
+    "fullConceptName": "Salbutamol D.P Caps BP 400mcg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500105",
+    "fullConceptName": "Salbutamol D.P Caps BP 200mcg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00500101",
+    "fullConceptName": "Salbutamol (Albutarol) Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00407301",
+    "fullConceptName": "Pyridoxal Phosphate Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00406901",
+    "fullConceptName": "Magnesium Glycinate tablet 400mg (200mg of elemental Magnesium)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00406705",
+    "fullConceptName": "Cholecalciferol Tablet 50,000IU-60,000IU (Colecalciferol)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00406703",
+    "fullConceptName": "Cholecalciferol (Colecalciferol) Tablet 5,000 IU (Colecalciferol)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00406702",
+    "fullConceptName": "Cholecalciferol (Colecalciferol) Capsule/Tablet 1000IU (25 micrograms)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00406501",
+    "fullConceptName": "Phosphate Tablet 500 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00406202",
+    "fullConceptName": "Calcium polystyrene sulphonate 15g-17g powder sachet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00406102",
+    "fullConceptName": "Calcium Acetate Oral solution 169mg/5mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01600202",
+    "fullConceptName": "N-Acetyl Cystine Capsule 600mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00406101",
+    "fullConceptName": "Calcium Acetate Tablet 1000 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00405902",
+    "fullConceptName": "Biotin tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01503501",
+    "fullConceptName": "Ketorolac Tromethamine Gel 2%w/w 30g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00405901",
+    "fullConceptName": "Biotin Capsule 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00405802",
+    "fullConceptName": "Eltrombopag Tablet  25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01503001",
+    "fullConceptName": "Dexmedetomidine Hydrochloride Injection 200microgram/2mL Vial",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00405801",
+    "fullConceptName": "Eltrombopag Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00405604",
+    "fullConceptName": "Zinc Sulfate Dispersible Tablet 20mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01502301",
+    "fullConceptName": "Lidocaine 2.5% w/w and Prilocaine 2.5% w/w Cream 5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00405602",
+    "fullConceptName": "Zinc sulphate effervescent Tablet 20mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01502105",
+    "fullConceptName": "Lidocaine Hydrochloride Gel 2% w/v (Sterile), 30g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00405401",
+    "fullConceptName": "Calcium 500mg + Vitamin D3 250IU Tablet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00404702",
+    "fullConceptName": "Deferasirox Tablet 400mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00404701",
+    "fullConceptName": "Deferasirox Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00404602",
+    "fullConceptName": "Deferiprone Capsule 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00404301",
+    "fullConceptName": "Oxymetholone Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00404202",
+    "fullConceptName": "Trientine Hydrochloride Capsule  300mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01501002",
+    "fullConceptName": "Glycopyrronium Bromide Tablet 0.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01500901",
+    "fullConceptName": "Midazolam Maleate Tablet 7.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00404001",
+    "fullConceptName": "Epoetin Injection 2,000 IU Pre-filled syringe",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00403601",
+    "fullConceptName": "Multivitamin Drops 15ml Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00403401",
+    "fullConceptName": "Folic Acid Tab BP/USP 1mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00403202",
+    "fullConceptName": "Phytomenadione Injection 1mg in 0.5mL Ampoule",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00403201",
+    "fullConceptName": "Phytomenadione Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "2,541.00"
+  },
+  {
+    "sr_code": "01403501",
+    "fullConceptName": "Tizanidine (as Hydrochloride) Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00403101",
+    "fullConceptName": "Alfacalcidol Capsule 0.25mcg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01403001",
+    "fullConceptName": "Etoricoxib Tablet 90mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,000.00"
+  },
+  {
+    "sr_code": "00403001",
+    "fullConceptName": "Calcitriol Capsule 250ng",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00402901",
+    "fullConceptName": "Ascorbic Acid Tab BP/USP 100mg(Vitamin C)",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "863.00"
+  },
+  {
+    "sr_code": "01402601",
+    "fullConceptName": "Colchicine Tablet 500microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00402804",
+    "fullConceptName": "Pyridoxine Hydrochloride Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01402501",
+    "fullConceptName": "Febuxostat Tablet 40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01402401",
+    "fullConceptName": "Meloxicam Tablet 7.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "118.00"
+  },
+  {
+    "sr_code": "00402802",
+    "fullConceptName": "Pyridoxine Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01402302",
+    "fullConceptName": "Celecoxib Capsule 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "575.00"
+  },
+  {
+    "sr_code": "00402801",
+    "fullConceptName": "Pyridoxine Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01402301",
+    "fullConceptName": "Celecoxib Cap. 100mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "356.00"
+  },
+  {
+    "sr_code": "00402704",
+    "fullConceptName": "Thiamine Rablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01402201",
+    "fullConceptName": "Naproxen Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "354.00"
+  },
+  {
+    "sr_code": "00402701",
+    "fullConceptName": "Vitamin B1 Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00402601",
+    "fullConceptName": "Vitamin B complex Tablet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00402401",
+    "fullConceptName": "Vitamin A & D Capsule",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01401601",
+    "fullConceptName": "Mefenamic Acid Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,093.00"
+  },
+  {
+    "sr_code": "01401302",
+    "fullConceptName": "Baclofen Tab BP/USP 10mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01401301",
+    "fullConceptName": "Baclofen Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01401201",
+    "fullConceptName": "Pyridostigmine Tablet 60mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01401101",
+    "fullConceptName": "Neostigmine Tablet 15mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,455.00"
+  },
+  {
+    "sr_code": "01401001",
+    "fullConceptName": "Allopurinol Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01400903",
+    "fullConceptName": "Leflunomide Tablet 20 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00401903",
+    "fullConceptName": "Magnesium Sulphate Injection  50% in 10mL Ampoule/Vial",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,035.00"
+  },
+  {
+    "sr_code": "01400901",
+    "fullConceptName": "Leflunomide Tablet 10 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00401803",
+    "fullConceptName": "Calcium Carbonate Chewable Tablet 1.25g",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01400801",
+    "fullConceptName": "Hydroxychloroquine Sulph.Tab BP/USP 200mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "1,265.00"
+  },
+  {
+    "sr_code": "01400701",
+    "fullConceptName": "Penicillamine Tablet/Capsule 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00401801",
+    "fullConceptName": "Calcium Carbonate Tablet 1.25g",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00401601",
+    "fullConceptName": "Calcium Lactate Tablet 300mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01400401",
+    "fullConceptName": "Indomethacin Capsule 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "977.50"
+  },
+  {
+    "sr_code": "01400307",
+    "fullConceptName": "Diclofenac Sodium Gel 1% 20g, Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "35.00"
+  },
+  {
+    "sr_code": "01400306",
+    "fullConceptName": "Diclofenac Sodium Suppository 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "230.00"
+  },
+  {
+    "sr_code": "01400305",
+    "fullConceptName": "Diclofenac Sodium Suppository 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "105.00"
+  },
+  {
+    "sr_code": "01400304",
+    "fullConceptName": "Diclofenac Sodium Suppository 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01400303",
+    "fullConceptName": "Diclofenac Sodium Suppository 12.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01400302",
+    "fullConceptName": "Diclofenac Sodium Tab BP 50 mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01400301",
+    "fullConceptName": "Diclofenac Sodium Tablet 25 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01400201",
+    "fullConceptName": "Ibuprofen Tab BP/USP 200mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "1,006.00"
+  },
+  {
+    "sr_code": "01400101",
+    "fullConceptName": "Methyl Salicylate",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01302401",
+    "fullConceptName": "Estrogen Vaginal Cream 0.01%, 15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01302201",
+    "fullConceptName": "Sevelamer Hydrochloride Tablet 800mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01302101",
+    "fullConceptName": "Tadalafil Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01302003",
+    "fullConceptName": "Oxybutynine Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01302001",
+    "fullConceptName": "Oxybutynine Tablet 2.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400901",
+    "fullConceptName": "Sodium Bicarbonate Tablet 600mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301901",
+    "fullConceptName": "Solifenacin Tab. 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400802",
+    "fullConceptName": "Oral Rehydration Powder 200ml sachet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301802",
+    "fullConceptName": "Tolterodine Sustained Release Capsule 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400801",
+    "fullConceptName": "Oral rehydration powder sachets 1 Liter (non flavored)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301801",
+    "fullConceptName": "Tolterodine Tablet 1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301603",
+    "fullConceptName": "Terazosin Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301602",
+    "fullConceptName": "Terazosin Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400701",
+    "fullConceptName": "Potassium Chloride Extended release Tablet  600mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301601",
+    "fullConceptName": "Terazosin Tablet 1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301502",
+    "fullConceptName": "Tamsulosin Cap BP 0.4 mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400506",
+    "fullConceptName": "Ferrous Fumarate+Folic Acid Tablet (91.2mg+400mcg) (Maternal and School Health Programme)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301403",
+    "fullConceptName": "Misoprostol Tablet 25microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400501",
+    "fullConceptName": "Ferrous Fumarate and Folic Acid Tablet (182.4 mg + 400mcg) (Maternal & School Health Programme)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301201",
+    "fullConceptName": "Clotrimazole Pessaries 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01301101",
+    "fullConceptName": "Citric Acid Crystals",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400307",
+    "fullConceptName": "Iron Syrup 50mg/5mL, 100mL-150mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01300802",
+    "fullConceptName": "Levonorgestrel 0.15 mg + Ethinylestradiol 0.03mg Tablet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400303",
+    "fullConceptName": "Iron Drops 50mg/mL, in  15mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01300702",
+    "fullConceptName": "Sodium Citrate Oral Solution 500mg/334mg per 5mL in 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "184.00"
+  },
+  {
+    "sr_code": "01300701",
+    "fullConceptName": "Sodium Citrate (in powder form)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01300603",
+    "fullConceptName": "Potassium cCitrate Oral Solution 200mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400203",
+    "fullConceptName": "Ferrous Fumarate Tablet 210mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01300602",
+    "fullConceptName": "Potassium Citrate Extended Release Tablet 1080mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01300601",
+    "fullConceptName": "Potassium Citrate (As powder)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400201",
+    "fullConceptName": "Ferrous Fumarate chewable Tablet 100mg  (eqivalant to 33mg of Ferrous ion)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00400101",
+    "fullConceptName": "Ferrous sulphate Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00309601",
+    "fullConceptName": "Memantine Hydrochloride Tablet  5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00309502",
+    "fullConceptName": "Rivastigmine Capsule 3mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00309501",
+    "fullConceptName": "Rivastigmine Capsule 1.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01300302",
+    "fullConceptName": "Dinoprostone Vaginal Gel 400microgram/mL, 2.5mL (1mg/2.5mL) Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00308001",
+    "fullConceptName": "Pramipexole Tablet 0.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00307901",
+    "fullConceptName": "Entacepone Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00307401",
+    "fullConceptName": "Pizotifen Tablet 0.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00307301",
+    "fullConceptName": "Ropinirole Tablet 0.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00307201",
+    "fullConceptName": "Amantadine  Capsule 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00307101",
+    "fullConceptName": "Tetrabenazine Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00307001",
+    "fullConceptName": "Primidone Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00306901",
+    "fullConceptName": "Aripiprazole Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01211701",
+    "fullConceptName": "Enzalutamide Capsule 40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00306802",
+    "fullConceptName": "Alprazolam Tablet 0.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "480.00"
+  },
+  {
+    "sr_code": "00306801",
+    "fullConceptName": "Alprazolam Tablet 0.25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "250.00"
+  },
+  {
+    "sr_code": "01211501",
+    "fullConceptName": "Olaparib Capsule 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00306703",
+    "fullConceptName": "Quetiapine  Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00306702",
+    "fullConceptName": "Quetiapine  Extended Release Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01211301",
+    "fullConceptName": "Palbociclib Capsule 125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00306701",
+    "fullConceptName": "Quetiapine Tab USP 25mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "531.00"
+  },
+  {
+    "sr_code": "00306601",
+    "fullConceptName": "Pregabalin Cap. 75 mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00306401",
+    "fullConceptName": "Oxcarbazepine Tablet 150mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00306301",
+    "fullConceptName": "Donepezil HCl Tab 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00306101",
+    "fullConceptName": "Melatonin Tablet 3mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305904",
+    "fullConceptName": "Levetiracetam Injection  500mg in 5mL Vial/Ampoule",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "2,829.00"
+  },
+  {
+    "sr_code": "00305902",
+    "fullConceptName": "Levetiracetam Tab USP 250mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305803",
+    "fullConceptName": "Duloxetine Hydrochloride Capsule  60mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305802",
+    "fullConceptName": "Duloxetine Hydrochloride Capsule  30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,212.00"
+  },
+  {
+    "sr_code": "01209901",
+    "fullConceptName": "Osimertinib (as mesylate) Tablet 80 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305801",
+    "fullConceptName": "Duloxetine (as hydrochloride) Capsule 20 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305701",
+    "fullConceptName": "Paracetamol 500mg + Codein phosphate 8mg Tablet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,120.00"
+  },
+  {
+    "sr_code": "00305602",
+    "fullConceptName": "Betahistine Tab 16mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305601",
+    "fullConceptName": "Betahistine Tablet 8mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305501",
+    "fullConceptName": "Atomoxetine Hydrochloride Capsule/Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305403",
+    "fullConceptName": "Naltrexone Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01209501",
+    "fullConceptName": "Tretinoin Capsule 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305402",
+    "fullConceptName": "Disulfiram Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01209303",
+    "fullConceptName": "Ruxolitinib Tablet 15mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01209302",
+    "fullConceptName": "Ruxolitinib Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01209301",
+    "fullConceptName": "Ruxolitinib Tablet 20mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01208902",
+    "fullConceptName": "Nilotinib Hydrochloride Monohydrate Capsule 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305004",
+    "fullConceptName": "Co-careldopa Modified Release Tablet 50mg/200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01208901",
+    "fullConceptName": "Nilotinib Hydrochloride Monohydrate Capsule 150mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305003",
+    "fullConceptName": "Co-careldopa Modified Release Tablet 25mg/100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01208802",
+    "fullConceptName": "Mycophenolic Acid Tablet 360mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305002",
+    "fullConceptName": "Co-Careldopa Tablet 25mg/250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01208701",
+    "fullConceptName": "Mycophenolic Acid Tablet 180mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00305001",
+    "fullConceptName": "Co-careldopa Tablet 25mg/100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304901",
+    "fullConceptName": "Benzhexol Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "570.00"
+  },
+  {
+    "sr_code": "01208501",
+    "fullConceptName": "Abiraterone Acetate Tablets USP 250mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304801",
+    "fullConceptName": "Vigabatrin Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304702",
+    "fullConceptName": "Flunarizine Tab. 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304601",
+    "fullConceptName": "Ethosuximide Capsule 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01208101",
+    "fullConceptName": "Pazopanib Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304502",
+    "fullConceptName": "Topiramate Tab 50mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "460.00"
+  },
+  {
+    "sr_code": "01207901",
+    "fullConceptName": "Exemestane Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304501",
+    "fullConceptName": "Topiramate Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "288.00"
+  },
+  {
+    "sr_code": "00304403",
+    "fullConceptName": "Lamotrigine Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304402",
+    "fullConceptName": "Lamotrigine Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304401",
+    "fullConceptName": "Lamotrigine Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304302",
+    "fullConceptName": "Gabapentin Cap USP 100mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "345.00"
+  },
+  {
+    "sr_code": "00304301",
+    "fullConceptName": "Gabapentin Cap USP 300mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "575.00"
+  },
+  {
+    "sr_code": "00304202",
+    "fullConceptName": "Clobazam Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304201",
+    "fullConceptName": "Clobazam Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304101",
+    "fullConceptName": "Paraldehyde Rectal solution 10mL Single dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304005",
+    "fullConceptName": "Sodium Valproate Prolonged-release Tablet 300mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304004",
+    "fullConceptName": "Sodium Valproate Oral Solution 200mg/5mL, 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "678.00"
+  },
+  {
+    "sr_code": "00304002",
+    "fullConceptName": "Sodium Valproate Tab BP 200mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00304001",
+    "fullConceptName": "Sodium Valproate Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303903",
+    "fullConceptName": "Clonazepam Drops 2.5mg/mL, 10mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303902",
+    "fullConceptName": "Clonazepam Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "236.00"
+  },
+  {
+    "sr_code": "01207101",
+    "fullConceptName": "Flutamide Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303901",
+    "fullConceptName": "Clonazepam Tablet 0.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "805.00"
+  },
+  {
+    "sr_code": "00303805",
+    "fullConceptName": "Carbamazepine Extended release Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,320.00"
+  },
+  {
+    "sr_code": "01207001",
+    "fullConceptName": "Bicalutamide Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303804",
+    "fullConceptName": "Carbamazepine Oral suspension 100mg/5mL,100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01206901",
+    "fullConceptName": "Letrozole Tab 2.5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "8,050.00"
+  },
+  {
+    "sr_code": "01206802",
+    "fullConceptName": "Tamoxifen Tablet 20mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303802",
+    "fullConceptName": "Carbamazepine Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303801",
+    "fullConceptName": "Carbamazepine Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01206701",
+    "fullConceptName": "Anastrozole Tablet 1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303703",
+    "fullConceptName": "Phenytoin Sodium Tablet 100 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303702",
+    "fullConceptName": "Phenytoin Sodium Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01206501",
+    "fullConceptName": "Megestrol Acetate Tablet 40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01206402",
+    "fullConceptName": "Thalidomide Capsule 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01206401",
+    "fullConceptName": "Thalidomide Capsule 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303602",
+    "fullConceptName": "Phenobarbital Tablet 30 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01206302",
+    "fullConceptName": "Lenalidomide Capsule 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303601",
+    "fullConceptName": "Phenobarbital Tablet 15 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01206301",
+    "fullConceptName": "Lenalidomide Capsule 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303501",
+    "fullConceptName": "Sumatriptan Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303401",
+    "fullConceptName": "Tramadol Hydrochloride Capsule 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303306",
+    "fullConceptName": "Paracetamol Suppository 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303305",
+    "fullConceptName": "Paracetamol Suppository 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303304",
+    "fullConceptName": "Paracetamol Suppository 125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303302",
+    "fullConceptName": "Paracetamol Oral solu.120mg/5ml BP/USP 60ml Bott.",
+    "form": "Ora Solution",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "75.00"
+  },
+  {
+    "sr_code": "00303301",
+    "fullConceptName": "Paracetamol Tab BP/USP 500mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303201",
+    "fullConceptName": "Aspirin Tablet 300mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303104",
+    "fullConceptName": "Ondansetron Tablets BP 4mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303001",
+    "fullConceptName": "Cinnarizine Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "212.00"
+  },
+  {
+    "sr_code": "01205602",
+    "fullConceptName": "Tacrolimus Cap 1mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302902",
+    "fullConceptName": "Venlafaxine Hydrochloride Extended release Capsules 75mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01205601",
+    "fullConceptName": "Tacrolimus Cap 0.5mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302901",
+    "fullConceptName": "Venlafaxine Hydrochloride Extended release Capsule 37.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302802",
+    "fullConceptName": "Sertraline Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01205404",
+    "fullConceptName": "Cyclosporin Syrup 100mg in 1mL, 50mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302801",
+    "fullConceptName": "Sertraline Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "708.00"
+  },
+  {
+    "sr_code": "01205403",
+    "fullConceptName": "Cyclosporin Capsule 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302701",
+    "fullConceptName": "Fluoxetine HCl Cap BP 20mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "213.00"
+  },
+  {
+    "sr_code": "01205402",
+    "fullConceptName": "Cyclosporin Capsule 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302603",
+    "fullConceptName": "Escitalopram Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01205401",
+    "fullConceptName": "Cyclosporin Capsule 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302602",
+    "fullConceptName": "Escitalopram Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01205306",
+    "fullConceptName": "Mycophenolate Mofetil Oral suspension1g/5mL in175mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302503",
+    "fullConceptName": "Mirtazapine Tablet 15mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,438.00"
+  },
+  {
+    "sr_code": "01205303",
+    "fullConceptName": "Mycophenolate MofetilCap/Tab USP 500mg",
+    "form": "Tablets/Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01205301",
+    "fullConceptName": "Mycophenolate Mofetil Capsule/Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302402",
+    "fullConceptName": "Clomipramine Hydrochloride Tablet 25 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01205201",
+    "fullConceptName": "Azathioprine Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302301",
+    "fullConceptName": "Imipramine Tablet 25 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302202",
+    "fullConceptName": "Amitriptyline Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302201",
+    "fullConceptName": "Amitriptyline Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302101",
+    "fullConceptName": "Lithium Carbonate Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302003",
+    "fullConceptName": "Risperidone Tablet 1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00302001",
+    "fullConceptName": "Risperidone Tab USP/BP 2mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "207.00"
+  },
+  {
+    "sr_code": "00301904",
+    "fullConceptName": "Olanzapine Orodispersible Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "225.00"
+  },
+  {
+    "sr_code": "00301903",
+    "fullConceptName": "Olanzapine Orodispersible Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "184.00"
+  },
+  {
+    "sr_code": "00301902",
+    "fullConceptName": "Olanzapine Tab 10mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00301901",
+    "fullConceptName": "Olanzapine Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01204702",
+    "fullConceptName": "Sunitinib Malate Capsule 12.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00301801",
+    "fullConceptName": "Clozapine Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "480.00"
+  },
+  {
+    "sr_code": "01204701",
+    "fullConceptName": "Sunitinib Malate Capsules 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00301701",
+    "fullConceptName": "Trifluoperazine Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,081.00"
+  },
+  {
+    "sr_code": "01204601",
+    "fullConceptName": "Sorafenib Tab. 200mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00301602",
+    "fullConceptName": "Dexamphetamine Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01204501",
+    "fullConceptName": "Lapatinib Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00301501",
+    "fullConceptName": "Prochlorperazine Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "320.00"
+  },
+  {
+    "sr_code": "01204403",
+    "fullConceptName": "Imatinib Mesilate Capsule/Tablet 400mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01204401",
+    "fullConceptName": "Imatinib Mesilate Tab/Cap 100mg",
+    "form": "Tablets/Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00301303",
+    "fullConceptName": "Amisulpride Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00301302",
+    "fullConceptName": "Amisulpride Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01204301",
+    "fullConceptName": "Gefitinib Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01204201",
+    "fullConceptName": "Everolimus Tablet 0.25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01204101",
+    "fullConceptName": "Erlotinib Hydrochloride Tablet 150mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01204003",
+    "fullConceptName": "Dasatinib Tablet 20mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01204002",
+    "fullConceptName": "Dasatinib Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01203901",
+    "fullConceptName": "Procarbazine Capsule 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00300902",
+    "fullConceptName": "Chlorpromazine Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,150.00"
+  },
+  {
+    "sr_code": "00300802",
+    "fullConceptName": "Haloperidol Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00300801",
+    "fullConceptName": "Haloperidol Tablet 1.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "448.00"
+  },
+  {
+    "sr_code": "00300602",
+    "fullConceptName": "Methylphenidate Hydrochloride Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01203502",
+    "fullConceptName": "Hydroxyurea (Hydroxycarbamide) Tablet/Capsule 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01203501",
+    "fullConceptName": "Hydroxyurea /Hydroxycarbamide Capsule 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01203402",
+    "fullConceptName": "Temozolomide Capsule 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01203401",
+    "fullConceptName": "Temozolomide Capsule 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00300502",
+    "fullConceptName": "Chloral hydrate Oral Solution,   500mg/5mL in 200mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00300301",
+    "fullConceptName": "Lorazepam Tablet 1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00300201",
+    "fullConceptName": "Chlordiazepoxide Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00300102",
+    "fullConceptName": "Diazepam Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01202801",
+    "fullConceptName": "Lecucovorin Calcium (Folinic acid ) Tablet 15mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01202703",
+    "fullConceptName": "Etoposide Capsule 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00209801",
+    "fullConceptName": "Sacubitril with Valsartan Tablet 50mg (24mg/26mg)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01202701",
+    "fullConceptName": "Etoposide Capsule 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00209501",
+    "fullConceptName": "Rivaroxaban Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00209201",
+    "fullConceptName": "Flecainide Acetate Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01202201",
+    "fullConceptName": "Methotrexate Tablet 2.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01202101",
+    "fullConceptName": "Mercaptopurine Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00208801",
+    "fullConceptName": "Sotalol Hydrochloride Tablet 80mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00208601",
+    "fullConceptName": "Metolazone Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01201601",
+    "fullConceptName": "Capecitabine Tab USP 500mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00207403",
+    "fullConceptName": "Clonidine Hydrochloride Tablet 100 microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01200601",
+    "fullConceptName": "Lomustine Capsule 40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01200501",
+    "fullConceptName": "Melphalan Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00206601",
+    "fullConceptName": "Fenofibrate Capsule 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "460.00"
+  },
+  {
+    "sr_code": "00206503",
+    "fullConceptName": "Atorvastatin Tablet  40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00206502",
+    "fullConceptName": "Atorvastatin Tab. 20mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "200.00"
+  },
+  {
+    "sr_code": "01200301",
+    "fullConceptName": "Cyclophosphamide Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00206501",
+    "fullConceptName": "Atorvastatin Tab. 10mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "287.00"
+  },
+  {
+    "sr_code": "01200201",
+    "fullConceptName": "Chlorambucil Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01200101",
+    "fullConceptName": "Busulphan Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01108801",
+    "fullConceptName": "Beclomethasone 0.025% and Miconazole 2% Lotion 30mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01108501",
+    "fullConceptName": "Calcipotriol (without Betamethasone) 0.005%, 15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01108301",
+    "fullConceptName": "Azelaic Acid Cream 20%w/w, 15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01108001",
+    "fullConceptName": "Amorolfine Cream 0.25%, 30g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107901",
+    "fullConceptName": "Terbinafine Cream 1%,15g Tube",
+    "form": "Cream",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107701",
+    "fullConceptName": "Hydrating wound Gel Appli pack (Hydro gel)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107601",
+    "fullConceptName": "Cadexsomer Powder with Iodine 3g Sachet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107501",
+    "fullConceptName": "Metronidazole Gel 0.75%-1% w/w, 30g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107302",
+    "fullConceptName": "Fusidic acid 2%+Betamethasone 0.1% cream 10g-15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "287.50"
+  },
+  {
+    "sr_code": "01107301",
+    "fullConceptName": "Fusidic Acid 2%+Betamethasone 0.1% Cream 10g-15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107203",
+    "fullConceptName": "Adapalene Gel 0.1%w/w,10g-15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107102",
+    "fullConceptName": "Clindamycin Gel 1% w/w ,10g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107003",
+    "fullConceptName": "Benzoyl Peroxide Gel 5%, 20g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01107002",
+    "fullConceptName": "Benzoyl Peroxide Gel 2.5%, 20g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01106901",
+    "fullConceptName": "Malathion Lotion 0.5% w/v 50mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01106804",
+    "fullConceptName": "Pentoxifylline Modified Release Tablet 400mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00205904",
+    "fullConceptName": "Tranexamic acid Tablet/Capsule 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01106801",
+    "fullConceptName": "Tacrolimus Ointment 0.1%,15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00205902",
+    "fullConceptName": "Tranexamic Acid Tab/Cap BP/USP/IP 500mg",
+    "form": "Tablets/Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01106601",
+    "fullConceptName": "Acitretin Capsule 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00205601",
+    "fullConceptName": "Dipyridamole Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "713.00"
+  },
+  {
+    "sr_code": "00205503",
+    "fullConceptName": "Prasugrel (as hydrochloride) Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00205502",
+    "fullConceptName": "Ticagrelor Tablet 90mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00205501",
+    "fullConceptName": "Clopidogrel Tab 75mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "391.00"
+  },
+  {
+    "sr_code": "00205406",
+    "fullConceptName": "Aspirin Dispersible Tablet  100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00205404",
+    "fullConceptName": "Aspirin Enteric coated Tablet 75mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "230.00"
+  },
+  {
+    "sr_code": "00205104",
+    "fullConceptName": "Warfarin Sodium Tablet 5 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01105702",
+    "fullConceptName": "Mometasone Furoate Cream/Ointment 0.1%,15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00205103",
+    "fullConceptName": "Warfarin Sodium Tablet 3mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01105701",
+    "fullConceptName": "Mometasone Furoate Cream 0.1%, 5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00205102",
+    "fullConceptName": "Warfarin Sodium Tablet 1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "298.00"
+  },
+  {
+    "sr_code": "00205101",
+    "fullConceptName": "Warfarin Sodium Tablet 0.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "532.00"
+  },
+  {
+    "sr_code": "00204902",
+    "fullConceptName": "Dabigatran etexilate Capsule 150mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01105201",
+    "fullConceptName": "Podophyllin resin",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01105102",
+    "fullConceptName": "Calcipotriol 50mcg/g + Betamethasone 0.5mg/g Gel 30g",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01105101",
+    "fullConceptName": "Calcipotriol 50microgram/g with Betamethasone Ointment 0.05%,15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01105001",
+    "fullConceptName": "Tretinoin Cream 0.025%,15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01104901",
+    "fullConceptName": "Precipitated Sulphur Powder",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01104801",
+    "fullConceptName": "Zinc Oxide Powder",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01104606",
+    "fullConceptName": "Povidone Iodine Ointment 5% w/w USP 15g Tube",
+    "form": "Ointment",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "400.00"
+  },
+  {
+    "sr_code": "00203801",
+    "fullConceptName": "Nicorandil Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "826.00"
+  },
+  {
+    "sr_code": "01104301",
+    "fullConceptName": "Silver Nitrate Crystals",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203703",
+    "fullConceptName": "Verapamil Hydrochloride Modified Release Tablet 240mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01104201",
+    "fullConceptName": "Potassium Permanganate Crystal",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203701",
+    "fullConceptName": "Verapamil Tablet 40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "600.00"
+  },
+  {
+    "sr_code": "01104001",
+    "fullConceptName": "Hydrogen Peroxide Solution 6% w/v 400mL-500mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203601",
+    "fullConceptName": "Nimodipine Tablet 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01103901",
+    "fullConceptName": "Sodium Chloride Crystals",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203501",
+    "fullConceptName": "Nifedipine ER Tab BP/USP 20mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "1,662.00"
+  },
+  {
+    "sr_code": "01103802",
+    "fullConceptName": "Chlorhexidine Gluconate Solution 0.5% w/v",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203403",
+    "fullConceptName": "Diltiazem Tablet (Long acting) 90mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "920.00"
+  },
+  {
+    "sr_code": "01103801",
+    "fullConceptName": "Chlorhexidine Gluconate Solution 4%w/v (20% v/v) 500mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203402",
+    "fullConceptName": "Diltiazem Hydrochloride Tablet 60mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "248.00"
+  },
+  {
+    "sr_code": "00203401",
+    "fullConceptName": "Diltiazem Hydrochloride Tablet 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "161.00"
+  },
+  {
+    "sr_code": "00203302",
+    "fullConceptName": "Amlodipine Besylate Tablet 2.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203301",
+    "fullConceptName": "Amlodipine Besylate Tab USP/BP 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01103601",
+    "fullConceptName": "Cetrimide powder 500g Tin",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,138.00"
+  },
+  {
+    "sr_code": "00203203",
+    "fullConceptName": "Prolong-released Isosorbide Mononitrate Tablet 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203202",
+    "fullConceptName": "Prolong-released Isosorbide Mononitrate Tablet 60mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01103403",
+    "fullConceptName": "Permethrin Lotion 5%w/v, 60mL  Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00203004",
+    "fullConceptName": "Glyceryl Trinitrate sublingual spray 400microgram in metered dose, 200 Dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01103401",
+    "fullConceptName": "Permethrin cream 5%, 15g tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01103301",
+    "fullConceptName": "Benzyl benzoate application, 25% w/v, 500mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "230.00"
+  },
+  {
+    "sr_code": "00203001",
+    "fullConceptName": "Glyceryl Trinitrate Tablet 0.5 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202902",
+    "fullConceptName": "Losartan Potassium 50mg + Hydrochlorothiazide  12.5mg Tablet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "825.00"
+  },
+  {
+    "sr_code": "01103101",
+    "fullConceptName": "Selenium Sulfide Lotion (Scalp solution) 2.5% w/v 60mL Bott.",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202901",
+    "fullConceptName": "Losartan Potassium Tab 50mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01103001",
+    "fullConceptName": "Thymol Crystals",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01102901",
+    "fullConceptName": "Magenta crystals (Basic Fuchsin)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202703",
+    "fullConceptName": "Captopril Oral solution 5mg/mL,100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01102802",
+    "fullConceptName": "Miconazole Cream 2% w/w, 15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202702",
+    "fullConceptName": "Captopril Tablet  12.5 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202701",
+    "fullConceptName": "Captopril Tab BP/USP 25mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "155.00"
+  },
+  {
+    "sr_code": "01102701",
+    "fullConceptName": "Clotrimazole Cream 1% BP 15g Tube",
+    "form": "Cream",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202601",
+    "fullConceptName": "Enalapril Tab USP 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "69.00"
+  },
+  {
+    "sr_code": "01102601",
+    "fullConceptName": "Salicylic Acid (Fine Powder)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01102501",
+    "fullConceptName": "Benzoic acid (As fine powder)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "764.00"
+  },
+  {
+    "sr_code": "01102402",
+    "fullConceptName": "Mupirocin 2% Cream 5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01102401",
+    "fullConceptName": "Mupirocin 2% Ointment 5g Tube USP/BP/IP",
+    "form": "Ointment",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202301",
+    "fullConceptName": "Prazosin Tablet 1 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202201",
+    "fullConceptName": "Methyldopa Tab. USP/BP 250 mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01102301",
+    "fullConceptName": "Fusidic Acid Cream 2%  w/w 5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00202102",
+    "fullConceptName": "Bosentan Tablet 62.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01102201",
+    "fullConceptName": "Silver Sulphadiazine Cream 1%, w/w 500g Jar",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "65.00"
+  },
+  {
+    "sr_code": "00202101",
+    "fullConceptName": "Bosentan Tab. 125mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01102101",
+    "fullConceptName": "Framycetin Sulphate Cream 1% w/w 20g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "96.00"
+  },
+  {
+    "sr_code": "00201902",
+    "fullConceptName": "Sildenafil Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201901",
+    "fullConceptName": "Sildenafil Tab BP 50mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01102001",
+    "fullConceptName": "Clobetasol Ointment 0.05% BP/USP/IP 15gTube",
+    "form": "Ointment",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101901",
+    "fullConceptName": "Fluocinolone Cream 0.025%, w/w in 15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101804",
+    "fullConceptName": "Desonide 0.05%w/w  Lotion, 30mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201701",
+    "fullConceptName": "Hydralazine Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201604",
+    "fullConceptName": "Metoprolol Tartrate Tablet  25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "496.00"
+  },
+  {
+    "sr_code": "00201601",
+    "fullConceptName": "Metoprolol Tartrate Tablet  50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,035.00"
+  },
+  {
+    "sr_code": "01101702",
+    "fullConceptName": "Betamethasone Dipropionate Lotion 0.05% w/v, 30mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "122.00"
+  },
+  {
+    "sr_code": "01101604",
+    "fullConceptName": "Betamethasone Cream BP/USP/IP 0.1%,15gTube",
+    "form": "Cream",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201501",
+    "fullConceptName": "Labetalol Hydrochloride Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101602",
+    "fullConceptName": "Betamethasone Ointment0.1% BP/USP/IP 15g Tube",
+    "form": "Ointment",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201303",
+    "fullConceptName": "Bisoprolol Fumarate Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101601",
+    "fullConceptName": "Betamethasone Ointment 0.1%,5g tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201302",
+    "fullConceptName": "Bisoprolol Fumarate Tablet 2.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "700.00"
+  },
+  {
+    "sr_code": "01101501",
+    "fullConceptName": "Hydrocortisone 0.5% with Clioquinol 3% Cream,15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201301",
+    "fullConceptName": "Bisoprolol Fumarate Tab. USP/BP/IP 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101404",
+    "fullConceptName": "Hydrocortisone Cream 1% BP/USP/IP 15gTube",
+    "form": "Cream",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201203",
+    "fullConceptName": "Carvedilol Tablet 3.125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "218.50"
+  },
+  {
+    "sr_code": "01101403",
+    "fullConceptName": "Hydrocortisone Cream 1% ,5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201202",
+    "fullConceptName": "Carvedilol Tablet 12.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101402",
+    "fullConceptName": "Hydrocortisone Ointment 1%, w/w in 15g Collapsible Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201201",
+    "fullConceptName": "Carvedilol Tablet 6.25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "248.00"
+  },
+  {
+    "sr_code": "01101401",
+    "fullConceptName": "Hydrocortisone Ointment 1%, (w/w) in 5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101301",
+    "fullConceptName": "Crotamitone Cream 10% w/w for topical use Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101201",
+    "fullConceptName": "Bentonite (as fine powder)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01101101",
+    "fullConceptName": "Calamine (As fine powder)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "840.00"
+  },
+  {
+    "sr_code": "00201102",
+    "fullConceptName": "Propranolol Tablet 40 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201101",
+    "fullConceptName": "Propranolol Tablet 10 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00201001",
+    "fullConceptName": "Atenolol Tablet 50 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01100701",
+    "fullConceptName": "Methoxsalen Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01100601",
+    "fullConceptName": "Dithranol (As fine powder)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "13,225.00"
+  },
+  {
+    "sr_code": "01100501",
+    "fullConceptName": "Coal Tar solution 20% w/v",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01100401",
+    "fullConceptName": "Pure Coconut oil",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,800.00"
+  },
+  {
+    "sr_code": "00200801",
+    "fullConceptName": "Mexiletine Capsule 50 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01100201",
+    "fullConceptName": "Emulsifying Wax",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "846.00"
+  },
+  {
+    "sr_code": "01100103",
+    "fullConceptName": "White Soft Paraffin",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200701",
+    "fullConceptName": "Amiodarone Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01100102",
+    "fullConceptName": "Yellow Soft Paraffin",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01100101",
+    "fullConceptName": "Liquid Paraffin (Heavy)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01002101",
+    "fullConceptName": "Fluoride Mouth Wash 0.05%, 60mL-100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01002003",
+    "fullConceptName": "1% Chlorhexidine Gluconate gel 15g tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200403",
+    "fullConceptName": "Spironolactone Oral Suspension 10mg/5mL, 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01002001",
+    "fullConceptName": "Chlorhexidine 0.2% Mouth Wash 60mL-100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200401",
+    "fullConceptName": "Spironolactone Tab BP/USP 25 mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001901",
+    "fullConceptName": "Ciprofloxacin Ear drop 0.3% w/v, 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200306",
+    "fullConceptName": "Furosemide Oral solution 20mg/5mL Sugar free150mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200305",
+    "fullConceptName": "Furosemide (Frusemide) Tablet 10 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001801",
+    "fullConceptName": "Miconazole Oromucosal gel 40g Tube/Container",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200304",
+    "fullConceptName": "Furosemide (Frusemide) Tablet 250 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001701",
+    "fullConceptName": "Betamethasone Sodium Phosphate 0.1% with Neomycin Sulphate 0.5% for Eye,Ear or Nasal drops 5mL-7.5mL Dropper Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001601",
+    "fullConceptName": "Clotrimazole Mouth paint 1%, 15mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200301",
+    "fullConceptName": "Furosemide (Frusemide) Tablet 40 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200201",
+    "fullConceptName": "Hydrochlorothiazide Tablet 25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001501",
+    "fullConceptName": "Triamcinolone Acetonide Oral past 0.1%, 5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200103",
+    "fullConceptName": "Digoxin Oral solution 50microgram/1mL, 60mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200101",
+    "fullConceptName": "Digoxin Tablet 0.25 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001401",
+    "fullConceptName": "Fluticasone Nasal Spray 50microgram/metered dose, 120 dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00114001",
+    "fullConceptName": "Atovaquone 250mg and Proguanil Hydrochloride 100mg film coated Tablet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001301",
+    "fullConceptName": "Beclometasone Nasal Spray 100microgram/metered dose, 200 dose unit",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00113201",
+    "fullConceptName": "Inosine Pranobex Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001104",
+    "fullConceptName": "Tobramycin 0.3% w/v  with Dexamethasone 0.1% w/v Ear drops, 5mL-10mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01001001",
+    "fullConceptName": "Tobramycin Ear drops 0.3%, 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01000901",
+    "fullConceptName": "Oxytetracycline 3% and Hydrocortisone acetate 1% Ointment 15g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01000801",
+    "fullConceptName": "Ofloxacin Ear drops 0.6% in 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00112501",
+    "fullConceptName": "Valpatasvir 100mg + Sofosbuvir 400mg Tablet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01000702",
+    "fullConceptName": "Xylometazoline Nasal drops 0.05% w/v in 10mL Dropper Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01000701",
+    "fullConceptName": "Xylometazoline Hydrochloride Nasal drops 0.1% in 10mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00112201",
+    "fullConceptName": "Ketoconazole Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01000601",
+    "fullConceptName": "Betamethasone Sodium phosphate for Eye,Ear or Nasal drops 0.1% in 5mL-7.5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01000501",
+    "fullConceptName": "Docusate Sodium Ear drops 0.5%, 10mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00111901",
+    "fullConceptName": "Valaciclovir Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01000401",
+    "fullConceptName": "Clotrimazole 1% with Lidocaine 2% w/v Ear drops 10mL-20mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00111401",
+    "fullConceptName": "Praziquantel Tablet 600mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00942301",
+    "fullConceptName": "Loteprednol Etabonate Ophthalmic Suspension 0.5%, 5mL Vial",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00110901",
+    "fullConceptName": "Terbinafine Tab USP/BP 250mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00905801",
+    "fullConceptName": "Tobramycin 0.3% Sterile Opthalmic Solution, 5mL",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00905701",
+    "fullConceptName": "Carbomer 0.3% Sterile Ophthalmic Gel, 10g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00905301",
+    "fullConceptName": "Brinzolamide 10mg/1mL with  Timolol Maleate 5mg /1mL Eye drop in 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00905201",
+    "fullConceptName": "Lidocaine Hydrochloride(Lignocaine)  Ophthalmic gel 2%  in 30g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00904901",
+    "fullConceptName": "Natamycin Ophthalmic Suspension 5% in  5mL-15mL Dropper Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00904801",
+    "fullConceptName": "Proparacaine Hydrochloride Ophthalmic Solution 0.5% in  5mL-15mL Dropper Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00904702",
+    "fullConceptName": "Cyclosporin Opthalmic emulsion 0.05% w/v, 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00904501",
+    "fullConceptName": "Olopatadine HCl Eyedrop 1mg/ml BP 5ml Dropper Bot.",
+    "form": "Eye drop",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00904302",
+    "fullConceptName": "Tobramycin 0.3% +Dexamethasone 0.1% Eye drops, 5ml-",
+    "form": "Eye drop",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "230.00"
+  },
+  {
+    "sr_code": "00904102",
+    "fullConceptName": "Moxifloxacin hydrochloride Ophthalmic solution 0.5% w/v, 5mL Dropper bottle (Preservative free)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00904003",
+    "fullConceptName": "Chloramphenicol Eye Ointment 1%, 3.5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108901",
+    "fullConceptName": "Artemether 20mg with Lumefantrine 120mg Tablet",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108802",
+    "fullConceptName": "Albendazole Oral suspension 200mg/5mL, 30mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00903601",
+    "fullConceptName": "Carbachol Intraoccular solution 0.01%,1mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108801",
+    "fullConceptName": "Albendazole Tab USP/BP 400mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "475.00"
+  },
+  {
+    "sr_code": "00903302",
+    "fullConceptName": "Ketorolac tromethamine Sterile Opthalmic Solution 0.4%, 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108302",
+    "fullConceptName": "Linezolid Tab. 600mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108205",
+    "fullConceptName": "Oseltamivir Oral suspension 30mg/5mL in 65mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00903001",
+    "fullConceptName": "Brinzolamide Eye drops 1%, in 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108203",
+    "fullConceptName": "Oseltamivir Phosphate Capsule 75mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108202",
+    "fullConceptName": "Oseltamivir Phosphate Capsule 45mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108201",
+    "fullConceptName": "Oseltamivir Phosphate Capsule 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108102",
+    "fullConceptName": "Valganciclovir Oral suspension 250mg/ 5mL, 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00108101",
+    "fullConceptName": "Valganciclovir Tablet 450mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00902502",
+    "fullConceptName": "Silicone oil 1000/CST 10mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107904",
+    "fullConceptName": "Acyclovir  Oral suspension 200mg/5mL, 125mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107902",
+    "fullConceptName": "Aciclovir Tablet 800mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107901",
+    "fullConceptName": "Aciclovir Tablets BP/USP 200mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107702",
+    "fullConceptName": "Zidovudine Oral solution 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107701",
+    "fullConceptName": "Zidovudine Tablet 300mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107601",
+    "fullConceptName": "Griseofulvin Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107501",
+    "fullConceptName": "Nystatin Tablet 500,000IU",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107301",
+    "fullConceptName": "Voriconazole Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107202",
+    "fullConceptName": "Itraconazole Oral suspension 10mg/mL,150mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107201",
+    "fullConceptName": "Itraconazole Cap. BP 100mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "2,880.00"
+  },
+  {
+    "sr_code": "00901801",
+    "fullConceptName": "Acetazolamide Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "956.00"
+  },
+  {
+    "sr_code": "00107103",
+    "fullConceptName": "Fluconazole Capsule 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00107101",
+    "fullConceptName": "Fluconazole Capsule 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00901501",
+    "fullConceptName": "Tropicamide 0.8% with Phenylephrine Hydrochloride 5% Eye drops 5mL - 15mL Dropper Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00106901",
+    "fullConceptName": "Diethylcarbamazine Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "600.00"
+  },
+  {
+    "sr_code": "00106802",
+    "fullConceptName": "Pyrantel Pamoate Oral suspnsion 50mg/mL,10mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00901401",
+    "fullConceptName": "Tropicamide Eye Drops 1% , 5mL-15mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00106801",
+    "fullConceptName": "Pyrentel Pamoate Tablet 125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00106701",
+    "fullConceptName": "Levamisole Hydrochloride Tablet 40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00106602",
+    "fullConceptName": "Mebendazole Tab.USP 500mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "145.00"
+  },
+  {
+    "sr_code": "00106601",
+    "fullConceptName": "Mebendazole Tab.USP 100mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "162.00"
+  },
+  {
+    "sr_code": "00901302",
+    "fullConceptName": "Cyclopentolate Eye drop 1%, 5mL-15mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00106401",
+    "fullConceptName": "Pyrimethamine Tablet 25 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00901201",
+    "fullConceptName": "Atropine Sulphate Eye Drops 1%, 5mL-10mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "483.00"
+  },
+  {
+    "sr_code": "00106301",
+    "fullConceptName": "Mefloquine Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00901101",
+    "fullConceptName": "Fluorometholone Eye drops 0.1% w/v, 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00901001",
+    "fullConceptName": "Prednisolone Acetate Ophthalmic Suspension 1% w/v, 5mL Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00106201",
+    "fullConceptName": "Quinine sulphate Tablet 300 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00106101",
+    "fullConceptName": "Primaquine Tablet 7.5 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00106001",
+    "fullConceptName": "Chloroquine Phosphate Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105903",
+    "fullConceptName": "Nitrofurantoin Oral suspension 25mg/5mL in 300mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00900602",
+    "fullConceptName": "Acyclovir Eye Ointment 3% w/w, 4.5g-5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105901",
+    "fullConceptName": "Nitrofurantoin Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "515.00"
+  },
+  {
+    "sr_code": "00105801",
+    "fullConceptName": "Levofloxacin Tab 500mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "575.00"
+  },
+  {
+    "sr_code": "00900401",
+    "fullConceptName": "Gentamicin Eye/Ear Drops 0.3% w/v 5mL-10mL, Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105702",
+    "fullConceptName": "Ofloxacin  Tablet 400 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105701",
+    "fullConceptName": "Ofloxacin Tablet 200 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00900301",
+    "fullConceptName": "Tetracycline Hydrochloride Ophthalmic Ointment 1% w/w, 3.5g-5g Tube",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "45.00"
+  },
+  {
+    "sr_code": "00105601",
+    "fullConceptName": "Norfloxacin Tablet 400 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00900201",
+    "fullConceptName": "Fusidic acid Eye Drops 1% w/w (Sustain released) Dropper bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105503",
+    "fullConceptName": "Nalidixic Acid Oral suspension 300mg/5mL in 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105502",
+    "fullConceptName": "Nalidixic Acid Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105501",
+    "fullConceptName": "Nalidixic Acid Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105402",
+    "fullConceptName": "Ciprofloxacin Tab BP/USP 500mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105401",
+    "fullConceptName": "Ciprofloxacin Tab USP/BP 250mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "265.00"
+  },
+  {
+    "sr_code": "00802402",
+    "fullConceptName": "Macrogol 3350/4000 (10g-13.125g of PEG) Oral powder sachets (with or without electrolytes)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105302",
+    "fullConceptName": "Furazolidone Oral suspension 25mg/5mL,100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00802401",
+    "fullConceptName": "Macrogol 3350/4000 (polyethylene glycol) Oral Powder Sachets (with or without electrolytes)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105301",
+    "fullConceptName": "Furazolidone Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "828.00"
+  },
+  {
+    "sr_code": "00802301",
+    "fullConceptName": "Budesonide Capsule 3mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00802201",
+    "fullConceptName": "Loperamide Tablet/Capsule 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "678.00"
+  },
+  {
+    "sr_code": "00105204",
+    "fullConceptName": "Metronidazole Oral suspension 200mg/5mL in 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "805.00"
+  },
+  {
+    "sr_code": "00802102",
+    "fullConceptName": "Esomeprazole Tablet /Capsule 40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00802101",
+    "fullConceptName": "Esomeprazole Tablet /Capsule 20mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105202",
+    "fullConceptName": "Metronidazole Tab BP/USP 400 mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105201",
+    "fullConceptName": "Metronidazole Tab BP/USP 200mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105103",
+    "fullConceptName": "Clofazimine Capsule/Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00802001",
+    "fullConceptName": "Pantoprazole Tablet 40mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "810.00"
+  },
+  {
+    "sr_code": "00105101",
+    "fullConceptName": "Clofazimine Capsule/Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105002",
+    "fullConceptName": "MDT-PB Adult",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801702",
+    "fullConceptName": "Pancreatic enzyme Capsule (Protease 1000U, Lipase 25000U, Amylase 40000U)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00105001",
+    "fullConceptName": "MDT-PB Paediatric",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801701",
+    "fullConceptName": "Pancreatic enzyme capsule (protease 600U, lipase 10000U, amylase 8000U)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00104902",
+    "fullConceptName": "MDT-MB Adult",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00104901",
+    "fullConceptName": "MDT-MB Paediatric",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801604",
+    "fullConceptName": "Rifaximin Tablet 550mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801603",
+    "fullConceptName": "Ursodeoxycholic Acid (Ursodiol) Tablet 300mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00104801",
+    "fullConceptName": "Dapsone Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801601",
+    "fullConceptName": "Ursodeoxycholic Acid (Ursodiol) Tablet 150mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00104601",
+    "fullConceptName": "Cycloserine capsule 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801304",
+    "fullConceptName": "Lactulose Oral solution  (3.0g-3.7g)/5mL, 500mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "230.00"
+  },
+  {
+    "sr_code": "00801302",
+    "fullConceptName": "Lactulose Syr.3.0g-3.7g/5ml USP 120ml Bot.",
+    "form": "Syrup",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801204",
+    "fullConceptName": "Bisacodyl Suppository 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "175.00"
+  },
+  {
+    "sr_code": "00801203",
+    "fullConceptName": "Bisacodyl Suppository 10mg (Adult)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801202",
+    "fullConceptName": "Bisacodyl Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801201",
+    "fullConceptName": "Bisacodyl Tab BP/USP 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801101",
+    "fullConceptName": "Sodium Bicarbonate Powder",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801002",
+    "fullConceptName": "Mesalazine  Suppository 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103903",
+    "fullConceptName": "Trimethoprim Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00801001",
+    "fullConceptName": "Mesalazine (Mesalamine) Tablet 400mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103902",
+    "fullConceptName": "Trimethoprim Syrup 50mg/5mL, 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103901",
+    "fullConceptName": "Trimethoprim Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800901",
+    "fullConceptName": "SulphasalazineTablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103801",
+    "fullConceptName": "Sulphadiazine Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800803",
+    "fullConceptName": "Omeprazole Sodium Injection 40mg Vial",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800802",
+    "fullConceptName": "Omeprazole Cap/Tab USP/IP/BP 20mg",
+    "form": "Tablets/Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103703",
+    "fullConceptName": "Co-Trimoxazole paediatric oral suspension 50mL bottle ( Trimethoprim 40mg + Sulfamethoxazole 200mg in 5mL)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800801",
+    "fullConceptName": "Omeprazole Capsule/Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103702",
+    "fullConceptName": "Co-Trimoxazole Tablet 480 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800601",
+    "fullConceptName": "Famotidine Tab USP/BP 20mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800501",
+    "fullConceptName": "Metoclopramide Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800406",
+    "fullConceptName": "Domperidone Suppository 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "160.00"
+  },
+  {
+    "sr_code": "00800404",
+    "fullConceptName": "Domperidone Suppository 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103401",
+    "fullConceptName": "Sodium Fusidate Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800403",
+    "fullConceptName": "Domperidone syr. 5mg/5ml,100ml bot",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "46.00"
+  },
+  {
+    "sr_code": "00800402",
+    "fullConceptName": "Domperidone Syr. BP 5mg/5ml,60ml Bot.",
+    "form": "Syrup",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800401",
+    "fullConceptName": "Domperidone Tab. BP 10mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103301",
+    "fullConceptName": "Chloramphenicol Capsule 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800301",
+    "fullConceptName": "Mebeverine Hydrochloride Tablet 135mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800201",
+    "fullConceptName": "Hyoscine Butylbromide Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,441.00"
+  },
+  {
+    "sr_code": "00103202",
+    "fullConceptName": "Clindamycin Cap BP/USP 300mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103201",
+    "fullConceptName": "Clindamycin Cap. 150mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103102",
+    "fullConceptName": "Azithromycin Oral Susp.200mg/5mL BP/USP 15mL Bott.",
+    "form": "Oral Susp",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "92.00"
+  },
+  {
+    "sr_code": "00103101",
+    "fullConceptName": "Azithromycin Tab USP/BP 250mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103006",
+    "fullConceptName": "Clarithromycin Tab USP/BP 500mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "504.00"
+  },
+  {
+    "sr_code": "00103003",
+    "fullConceptName": "Clarithromycin Oral Susp. BP 125mg/5ml USP 100mL Bott. Oral Susp",
+    "form": "49 00103001   Clarithromycin Tab USP/BP 250mg                        Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103001",
+    "fullConceptName": "Clarithromycin Tablet 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,840.00"
+  },
+  {
+    "sr_code": "00102903",
+    "fullConceptName": "Erythromycin Oral suspension 125 mg/5mL, 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "175.00"
+  },
+  {
+    "sr_code": "00102901",
+    "fullConceptName": "Erythromycin Stearate Tablets 250mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "443.00"
+  },
+  {
+    "sr_code": "00706602",
+    "fullConceptName": "Estradiol valerate Tablet 2mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00706601",
+    "fullConceptName": "Estradiol valerate Tablet 1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00706503",
+    "fullConceptName": "Linagliptin Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00706502",
+    "fullConceptName": "Sitagliptin Tablet  50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "800.00"
+  },
+  {
+    "sr_code": "00706501",
+    "fullConceptName": "Sitagliptin Tab. BP 100mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "1,110.00"
+  },
+  {
+    "sr_code": "00706301",
+    "fullConceptName": "Finasteride Tab USP/BP/IP 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00706201",
+    "fullConceptName": "Dutasteride Capsule 0.5 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00102301",
+    "fullConceptName": "Doxycycline Cap BP/USP 100mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "345.00"
+  },
+  {
+    "sr_code": "00705501",
+    "fullConceptName": "Diazoxide Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101802",
+    "fullConceptName": "Cefixime Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "334.00"
+  },
+  {
+    "sr_code": "00101801",
+    "fullConceptName": "Cefixime Dispersible Tablet 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,015.00"
+  },
+  {
+    "sr_code": "00101404",
+    "fullConceptName": "Cefuroxime Oral Susp.125mg/5ml USP 100mL Bot.",
+    "form": "Oral Susp",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "405.00"
+  },
+  {
+    "sr_code": "00704301",
+    "fullConceptName": "Potassium Iodide Tablet 5 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101403",
+    "fullConceptName": "Cefuroxime Tab USP/BP 500mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101401",
+    "fullConceptName": "Cefuroxime Axetil Tablet 125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00704001",
+    "fullConceptName": "Danazole Capsule 100mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101304",
+    "fullConceptName": "Cefalexin (Cephalexin) Capsule 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00703901",
+    "fullConceptName": "Cabergoline Tablet 500mcicrogram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101303",
+    "fullConceptName": "Cefalexin Dispersible Tablet 125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00703801",
+    "fullConceptName": "Bromocriptine Tablet 2.5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101302",
+    "fullConceptName": "Cefalexin (Cephalexin) Syrup 125mg in 5mL,100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101301",
+    "fullConceptName": "Cefalexin (Cephalexin) Cap BP/USP/IP 250mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00703502",
+    "fullConceptName": "Alendronate Sodiu. Tab BP/USP 70mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00703304",
+    "fullConceptName": "Desmopressin acetate Nasal spray 10 microgram/metered spray (50 metered spray)",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100906",
+    "fullConceptName": "Co-Amoxiclav Dispersible Tablet 156.25mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00703301",
+    "fullConceptName": "Desmopressin Tablets 100microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100903",
+    "fullConceptName": "Co-Amoxiclav Oral Susp.125/31mg/5ml BP/USP 100mL",
+    "form": "Oral Suspension",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100902",
+    "fullConceptName": "Co-amoxiclav Tab BP/USP 625mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100901",
+    "fullConceptName": "Co-amoxiclav Tab BP/USP 375mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100805",
+    "fullConceptName": "Flucloxacillin Cap BP 250mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100804",
+    "fullConceptName": "Flucloxacillin Oral Solution125mg/5mL, 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100801",
+    "fullConceptName": "Flucloxacillin Cap BP 500mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00702801",
+    "fullConceptName": "Clomifene Tab BP/USP 50mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "306.00"
+  },
+  {
+    "sr_code": "00702501",
+    "fullConceptName": "Norethisterone Tab BP/USP 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100502",
+    "fullConceptName": "Pivmecillinam Hydrochloride Tablet 200mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00702201",
+    "fullConceptName": "Oestradiol valerate 2mg, 11 Tablets and Oestradiol valerate 2mg + Cyproterone acetate 1mg, 10 Tablets in a Calendar Pack",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00702101",
+    "fullConceptName": "Dydrogesterone Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100404",
+    "fullConceptName": "PhenoxymethylPenicillin Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100402",
+    "fullConceptName": "Phenoxymethylpenicillin Tablet 250 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100401",
+    "fullConceptName": "Phenoxymethyl penicillin Tablet 125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701902",
+    "fullConceptName": "Conjugated Oestrogens Tablet  625microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100104",
+    "fullConceptName": "Amoxicillin Oral Susp.125mg/5ml BP/USP 100ml Bot.",
+    "form": "Oral Suspension",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100103",
+    "fullConceptName": "Amoxicillin Tablet (Soluble) 125mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100102",
+    "fullConceptName": "Amoxicillin Cap BP/USP 500mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701801",
+    "fullConceptName": "Methylprednisolone Tablet 4mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00100101",
+    "fullConceptName": "Amoxicillin Cap BP/USP 250mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701704",
+    "fullConceptName": "Prednisolone Oral solu.5mg/5ml USP/BP 60ml Bott.",
+    "form": "Oral Solution",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "225.00"
+  },
+  {
+    "sr_code": "00701703",
+    "fullConceptName": "Prednisolone Tablet 20mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701702",
+    "fullConceptName": "Prednisolone Tablet 1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701701",
+    "fullConceptName": "Prednisolone Tab BP/USP 5mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701604",
+    "fullConceptName": "Dexamethasone Tablet 8mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "300.00"
+  },
+  {
+    "sr_code": "00701603",
+    "fullConceptName": "Dexamethasone Tablet 4 mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701601",
+    "fullConceptName": "Dexamethasone Tab BP/USP 0.5 mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701502",
+    "fullConceptName": "Hydrocortisone Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000810",
+    "fullConceptName": "Morphine Sulfate Oral solution 2mg/1mL, 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701501",
+    "fullConceptName": "Hydrocortisone Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000809",
+    "fullConceptName": "Morphine Sulphate Controlled Release Tablet 15mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701401",
+    "fullConceptName": "Fludrocortisone Acetate Tablet 0.1mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701301",
+    "fullConceptName": "Propylthiouracil Tablet 50mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "1,023.00"
+  },
+  {
+    "sr_code": "00701202",
+    "fullConceptName": "Carbimazole Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701201",
+    "fullConceptName": "Carbimazole Tab BP 5mg",
+    "form": "Capsules",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "161.00"
+  },
+  {
+    "sr_code": "00000805",
+    "fullConceptName": "Morphine Sulphate Controlled Release Tablet 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701103",
+    "fullConceptName": "Thyroxine Tablet  25microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000804",
+    "fullConceptName": "Morphine Sulphate Controlled Release Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701102",
+    "fullConceptName": "Thyroxine Tablet 100microgram",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000803",
+    "fullConceptName": "Morphine Tablet 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00701101",
+    "fullConceptName": "LevoThyroxine Tab BP/USP 50mcg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000802",
+    "fullConceptName": "Morphine Tablet 15mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000801",
+    "fullConceptName": "Morphine Tablet 10mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000501",
+    "fullConceptName": "Methadone Tablet 5mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00700801",
+    "fullConceptName": "Insulin Injection (Soluble Insulin) 1000 IU in 10ml derived from human",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00700701",
+    "fullConceptName": "Isophane Insulin Injection (NPH Insulin) derived from human 1000IU in 10mL",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000403",
+    "fullConceptName": "Fentanyl Citrate Transdermal self adhesive patches 25microgram/h",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000402",
+    "fullConceptName": "Fentanyl Citrate Transdermal Self Adhesive Patches 12microgram/h - 12.5microgram/h",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00700601",
+    "fullConceptName": "Biphasic Isophane Insulin Injection (Human) 30% Soluble/70% Isophane",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00000401",
+    "fullConceptName": "Fentanyl Citrate Transdermal Self adhesive patches 50microgram/h, 20cm x 20cm",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00700403",
+    "fullConceptName": "Metformin Modified release Tablet 500mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "230.00"
+  },
+  {
+    "sr_code": "00000203",
+    "fullConceptName": "Codeine Phosphate  Oral solution/Syrup 25mg/5mL, 100mL Bottle",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00700401",
+    "fullConceptName": "Metformin Tab BP 500mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00700303",
+    "fullConceptName": "Gliclazide Modified released Tablet 30mg",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": true,
+    "price": "632.00"
+  },
+  {
+    "sr_code": "00700302",
+    "fullConceptName": "Gliclazide Tab BP 80mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "345.00"
+  },
+  {
+    "sr_code": "00700301",
+    "fullConceptName": "Gliclazide Tab 40mg",
+    "form": "Tablets",
+    "source": "ocl_csv,multisource",
+    "has_price_match": true,
+    "price": "322.00"
+  },
+  {
+    "sr_code": "00000101",
+    "fullConceptName": "Cocaine Hydrochloride Powder",
+    "form": "",
+    "source": "ocl_csv",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00501502",
+    "fullConceptName": "Adrenaline/Epinephrin Inj BP/USP 1mg/1ml Amp.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "1,500.00"
+  },
+  {
+    "sr_code": "00902901",
+    "fullConceptName": "Bimatoprost Ophthalmic Susp.300mcg/ml,3ml Vial",
+    "form": "Eye drop",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01203602",
+    "fullConceptName": "Carboplatin Inj. BP/USP 450mg/45mLVial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101502",
+    "fullConceptName": "Cefotaxime for Inj. USP/BP 1g Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101704",
+    "fullConceptName": "Ceftriaxone for Inj USP 1g Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00101406",
+    "fullConceptName": "Cefuroxime Inj USP/BP 750mg Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "150.00"
+  },
+  {
+    "sr_code": "00101602",
+    "fullConceptName": "Ceftazidime for Inj. 1g USP/BP Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00900101",
+    "fullConceptName": "Ciprofloxacin Eye drop BP/USP 0.3%, 5ml Vial",
+    "form": "Eye drop",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01203702",
+    "fullConceptName": "Cisplatin Inj BP/USP 50mg/50ml Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00204701",
+    "fullConceptName": "Enoxaparin Inj USP 4000IU/0.4mLPFS/Vial BP/Eur Ph",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00204702",
+    "fullConceptName": "Enoxaparin Inj USP 6000IU/0.6mLPFS/Vial BP/Eur Ph",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01206101",
+    "fullConceptName": "Filgrastim Inj 300mcg in0.5mL-1ml, PFS/Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00200302",
+    "fullConceptName": "Furosemide (Frusemide) Inj. BP/USP 20mg/2ml Amp.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01202001",
+    "fullConceptName": "Gemcitabine HCl Inj USP 200mg Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00401101",
+    "fullConceptName": "Glucose/Dextrose Injection 5%, BP/USP 500ml Bot.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00405301",
+    "fullConceptName": "Human Albumin Sol. 20% BP 50ml Bot.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "6,555.00"
+  },
+  {
+    "sr_code": "01502102",
+    "fullConceptName": "Lidocaine (Lignocaine)HCl Inj. 2% BP 20ml Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "98.00"
+  },
+  {
+    "sr_code": "00702601",
+    "fullConceptName": "Medroxyprogesterone Inj USP/BP 150mg/1ml Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00102102",
+    "fullConceptName": "Meropenem Inj USP/BP 1g Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "575.00"
+  },
+  {
+    "sr_code": "00105203",
+    "fullConceptName": "Metronidazole Inj USP/BP 500mg/100ml Bot.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "46.00"
+  },
+  {
+    "sr_code": "00904101",
+    "fullConceptName": "Moxifloxacin HCl ophthalmicsol. 0.5% USP 5ml Vial",
+    "form": "Eye drop",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00903201",
+    "fullConceptName": "Nepafenac Ophthalmic Susp.0.1%,3ml -5ml Vial",
+    "form": "Eye drop",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303103",
+    "fullConceptName": "Ondansetron Inj 8mg/4ml Amp.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00303307",
+    "fullConceptName": "Paracetamol Infu. 10mg/ml,100ml",
+    "form": "Solution for",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "01104601",
+    "fullConceptName": "Povidone Iodine Sol.10% USP/BP 500ml Bot.",
+    "form": "Solution",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00800701",
+    "fullConceptName": "Ranitidine Inj USP/BP 50mg/2ml Amp.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "270.00"
+  },
+  {
+    "sr_code": "00401003",
+    "fullConceptName": "Sodium Chloride for IV Infu.0.9% BP/USP 500ml Bott.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "142.00"
+  },
+  {
+    "sr_code": "00205903",
+    "fullConceptName": "Tranexamic acid Inj BP 500mg/5ml Amp.",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": true,
+    "price": "517.00"
+  },
+  {
+    "sr_code": "01205102",
+    "fullConceptName": "Trastuzumab Inj. 440mgVial in 20ml (With Solvent)",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  },
+  {
+    "sr_code": "00103501",
+    "fullConceptName": "Vancomycin Inj USP/BP 500mg Vial",
+    "form": "Injection",
+    "source": "multisource",
+    "has_price_match": false,
+    "price": null
+  }
+]

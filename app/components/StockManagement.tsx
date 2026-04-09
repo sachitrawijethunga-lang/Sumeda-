@@ -76,6 +76,22 @@ const splitDrugLabel = (label: string) => {
     };
 };
 
+const deriveGenericTitle = (label: string) => {
+    const normalized = normalizeLabel(label || '');
+    if (!normalized) {
+        return '';
+    }
+
+    const withoutStrength = normalized.replace(/\b\d+(?:\.\d+)?\s?(?:mg|g|mcg|ml|iu|units?)\b/gi, ' ');
+    const withoutForms = withoutStrength.replace(
+        /\b(?:oral\s+)?(?:tablet(?:s)?|tab(?:s)?|capsule(?:s)?|cap(?:s)?|syrup|suspension|solution|injection|inj(?:ection)?|cream|ointment|drop(?:s)?|inhaler|spray|gel|patch|suppository|lozenge(?:s)?|pill(?:s)?|oral\s+solution|oral\s+suspension|oral\s+drops)\b/gi,
+        ' '
+    );
+    const cleaned = normalizeLabel(withoutForms.replace(/[\/,()\-]+/g, ' '));
+
+    return cleaned || normalizeLabel(withoutStrength) || normalized;
+};
+
 const normalizeLabel = (value: string) => value.trim().replace(/\s+/g, ' ');
 
 const formatCurrency = (value: number) => {
@@ -300,7 +316,8 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
         const grouped = new Map<string, InventoryGroup>();
 
         for (const item of inventoryItems) {
-            const key = item.genericName.trim().toLowerCase();
+            const genericTitle = deriveGenericTitle(item.genericName);
+            const key = genericTitle.trim().toLowerCase();
             if (!key) {
                 continue;
             }
@@ -334,7 +351,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
             const existing = grouped.get(key);
             if (!existing) {
                 grouped.set(key, {
-                    genericName: item.genericName,
+                    genericName: genericTitle,
                     inventoryItemId: item.id,
                     openmrsConceptUuid: item.openmrsConceptUuid,
                     unitCost: item.unitCost,
@@ -392,7 +409,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                     return left.id.localeCompare(right.id);
                 }),
             }))
-            .sort((left, right) => left.genericName.localeCompare(right.genericName));
+                .sort((left, right) => left.genericName.localeCompare(right.genericName));
     }, [inventoryItems, includeInactive]);
 
     const filteredInventory = useMemo(() => {
@@ -540,6 +557,28 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
         return Array.from(new Set(labels.map((label) => label.trim()).filter(Boolean))).sort((left, right) => left.localeCompare(right));
     }, [localReceiveOptions, formularyGroups]);
 
+    const formularyConceptByLabel = useMemo(() => {
+        const map = new Map<string, { uuid: string; genericName: string; form?: string; strength?: string }>();
+
+        for (const group of formularyGroups) {
+            for (const concept of group.concepts) {
+                const label = buildDrugLabel(concept.display || concept.genericName || group.genericName, concept.strength).trim().toLowerCase();
+                if (!label || map.has(label)) {
+                    continue;
+                }
+
+                map.set(label, {
+                    uuid: concept.uuid,
+                    genericName: group.genericName,
+                    form: concept.form || inferFormFromDisplay(concept.display || ''),
+                    strength: concept.strength || splitDrugLabel(concept.display || '').strength,
+                });
+            }
+        }
+
+        return map;
+    }, [formularyGroups]);
+
     const selectedFormularyGroup = useMemo(() => {
         const genericName = receiptForm.genericName.trim().toLowerCase();
         if (!genericName) {
@@ -563,6 +602,22 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
 
         return selectedFormularyGroup.concepts[0];
     }, [receiptForm.formularyConceptUuid, selectedFormularyGroup]);
+
+    useEffect(() => {
+        if (!selectedFormularyConcept) {
+            return;
+        }
+
+        const inferredForm = inferFormFromDisplay(selectedFormularyConcept.display || '');
+        const parsed = splitDrugLabel(selectedFormularyConcept.display || '');
+        setReceiptForm((prev) => ({
+            ...prev,
+            formularyConceptUuid: selectedFormularyConcept.uuid,
+            genericName: selectedFormularyGroup?.genericName || parsed.genericName || prev.genericName,
+            strength: selectedFormularyConcept.strength || parsed.strength || prev.strength,
+            form: inferredForm || prev.form,
+        }));
+    }, [selectedFormularyConcept, selectedFormularyGroup]);
 
     const selectedLocalItem = useMemo(() => {
         const selectedLabel = buildDrugLabel(receiptForm.genericName, receiptForm.strength).trim().toLowerCase();
@@ -643,7 +698,12 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
         const genericName = parsedLabel.genericName.trim();
         const strength = (receiptForm.strength.trim() || parsedLabel.strength).trim();
         const brand = receiptForm.brand.trim();
-        const form = (receiptForm.form.trim() || inferFormFromDisplay(selectedFormularyConcept?.display || '')).trim();
+        const form = (
+            receiptForm.form.trim() ||
+            selectedLocalItem?.form?.trim() ||
+            inferFormFromDisplay(selectedFormularyConcept?.display || '') ||
+            'Not specified'
+        ).trim();
         const batchNumber = receiptForm.batchNumber.trim();
         const note = receiptForm.note.trim();
         const purchasePrice = Number(receiptForm.purchasePrice || receiptForm.unitCost);
@@ -675,11 +735,6 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
 
         if (!brand) {
             setReceiptError('Brand name is required so inventory list and MedicationInventory resource are explicit.');
-            return;
-        }
-
-        if (!form) {
-            setReceiptError('Form is required (for example Tablet, Capsule, Syrup).');
             return;
         }
 
@@ -858,9 +913,9 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
 
     return (
         <div className="space-y-6 animate-in fade-in duration-300">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-800 tracking-tight uppercase tracking-widest flex items-center">
+                    <h2 className="flex items-center gap-2 text-2xl font-black tracking-tight text-slate-800">
                         <Package className="text-teal-600" size={28} />
                         Inventory Management
                     </h2>
@@ -872,7 +927,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                 <button
                     type="button"
                     onClick={() => openReceiveModal()}
-                    className="bg-slate-900 text-white px-6 py-3 rounded-2xl font-black flex items-center hover:bg-black transition-all shadow-xl active:scale-95"
+                    className="btn-primary px-6"
                 >
                     <PlusCircle size={18} /> Receive Stock
                 </button>
@@ -880,14 +935,14 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-2 bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
-                    <div className="text-[11px] font-black uppercase tracking-widest text-slate-500">Total Inventory Value (Active)</div>
+                    <div className="text-sm font-semibold text-slate-500">Total Inventory Value (Active)</div>
                     <div className="mt-2 text-3xl font-black text-emerald-700">{formatCurrency(totalActiveInventoryValue)}</div>
                     <div className="mt-2 text-xs font-semibold text-slate-500">
                         Computed from quantity * buy price across active inventory items.
                     </div>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
-                    <div className="text-[11px] font-black uppercase tracking-widest text-slate-500">Active SKUs</div>
+                    <div className="text-sm font-semibold text-slate-500">Active SKUs</div>
                     <div className="mt-2 text-3xl font-black text-slate-800">{formatNumber(activeItemsCount)}</div>
                     <div className="mt-2 text-xs font-semibold text-slate-500">
                         Snapshot value: {formatCurrency(inventorySummary.totalInventoryValue)}
@@ -948,14 +1003,14 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
 
                                 setReceiptSuccess(`Exported ${rows.length} inventory row${rows.length === 1 ? '' : 's'} to CSV.`);
                             }}
-                            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50 transition-all"
+                            className="btn-secondary px-3 py-2 text-sm"
                         >
                             <Download size={14} /> Export CSV
                         </button>
                         <button
                             type="button"
                             onClick={() => setShowLogsModal(true)}
-                            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50 transition-all"
+                            className="btn-secondary px-3 py-2 text-sm"
                         >
                             <Activity size={14} /> View Logs
                         </button>
@@ -1002,7 +1057,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                         return (
                             <div key={item.genericName} className="border-b border-slate-100 bg-white transition-colors hover:bg-slate-50/40">
                                 <div className="px-4 md:px-6 py-4">
-                                    <div className="grid lg:grid-cols-[minmax(0,1fr)_120px] lg:items-center">
+                                    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_120px] lg:items-center">
 
                                         <div className="flex items-center gap-3 min-w-0 w-full">
                                             <button
@@ -1014,15 +1069,15 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                                 {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                                             </button>
                                             <div className="min-w-0 flex-1">
-                                                <div className="flex flex-col sm:flex-row gap-2 sm:gap-6 items-center justify-start py-4">
+                                                <div className="flex flex-col items-start justify-start gap-2 py-4 sm:flex-row sm:items-center sm:gap-6">
                                                     <span className="text-[15px] font-black text-slate-900 truncate">{item.genericName}</span>
-                                                    <span className="rounded-full bg-teal-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-teal-700">{item.batchCount} BATCHES | {formatNumber(item.currentStock)} units</span>
+                                                    <span className="badge-info">{item.batchCount} batches | {formatNumber(item.currentStock)} units</span>
                                                 </div>
                                             </div>
                                         </div>
 
                                         {/* Adjust button outside table, right side */}
-                                        <div className="flex-1 flex justify-end items-center gap-2">
+                                        <div className="flex flex-1 flex-wrap items-center justify-start gap-2 lg:justify-end">
                                             {adjustingDrugKey === item.genericName.trim().toLowerCase() ? (
                                                 <>
                                                     <button
@@ -1031,14 +1086,14 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                                         onClick={() => {
                                                             openBatchAdjustModal();
                                                         }}
-                                                        className={`inline-flex items-center rounded-full px-8 py-2 text-[12px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 hover:bg-amber-200 transition-all active:scale-95 whitespace-nowrap ${isMutatingInventory ? 'cursor-not-allowed opacity-60' : ''}`}
+                                                        className={`btn-secondary w-full justify-center whitespace-nowrap bg-amber-100 text-amber-800 hover:bg-amber-200 sm:w-auto ${isMutatingInventory ? 'cursor-not-allowed opacity-60' : ''}`}
                                                     >
-                                                        APPLY ADJUST
+                                                        Apply adjust
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={cancelAdjustForDrug}
-                                                        className="inline-flex items-center rounded-full px-5 py-2 text-[12px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all active:scale-95"
+                                                        className="btn-secondary w-full justify-center bg-slate-100 text-slate-700 hover:bg-slate-200 sm:w-auto"
                                                     >
                                                         Cancel
                                                     </button>
@@ -1050,7 +1105,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                                     onClick={() => {
                                                         beginAdjustForDrug(item.genericName);
                                                     }}
-                                                    className={`inline-flex items-center rounded-full px-5 py-2 text-[12px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 hover:bg-amber-100 transition-all active:scale-95 ${isMutatingInventory ? 'cursor-not-allowed opacity-60' : ''}`}
+                                                    className={`btn-secondary w-full justify-center bg-amber-50 text-amber-700 hover:bg-amber-100 sm:w-auto ${isMutatingInventory ? 'cursor-not-allowed opacity-60' : ''}`}
                                                 >
                                                     Adjust
                                                 </button>
@@ -1060,11 +1115,11 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                 </div>
 
                                 {isExpanded && (
-                                    <div className="px-4 md:px-6 pb-4">
+                                    <div className="px-4 pb-4 md:px-6">
                                         <div className="rounded-2xl border border-slate-200 overflow-hidden">
                                             {item.batches.length > 0 && (
                                                 <div className="w-full overflow-x-auto border-b border-slate-200 bg-slate-50">
-                                                    <div className="min-w-[980px] w-full grid grid-cols-[36px_minmax(140px,1.2fr)_minmax(140px,1fr)_minmax(190px,1.3fr)_minmax(190px,1.3fr)_minmax(120px,0.9fr)_minmax(110px,0.8fr)_minmax(130px,0.9fr)] gap-3 items-center px-4 py-2 text-[9px] font-black uppercase tracking-[0.22em] text-slate-500">
+                                                    <div className="min-w-[980px] w-full grid grid-cols-[36px_minmax(140px,1.2fr)_minmax(140px,1fr)_minmax(190px,1.3fr)_minmax(190px,1.3fr)_minmax(120px,0.9fr)_minmax(110px,0.8fr)_minmax(130px,0.9fr)] gap-3 items-center px-4 py-2 text-xs font-semibold text-slate-500">
                                                         {adjustingDrugKey === item.genericName.trim().toLowerCase() ? (
                                                             <div className="text-center">Select</div>
                                                         ) : <div />}
@@ -1096,16 +1151,16 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                                             ) : <span className="h-4 w-4" />}
                                                         </div>
                                                         <div>
-                                                            <div className="mt-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-700 break-all">{batch.batchNumber}</div>
+                                                            <div className="mt-1 text-sm font-semibold text-slate-700 break-all">{batch.batchNumber}</div>
                                                         </div>
                                                         <div>
-                                                            <div className="mt-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-700">{batch.brand || '—'}</div>
+                                                            <div className="mt-1 text-sm font-semibold text-slate-700">{batch.brand || '—'}</div>
                                                         </div>
                                                         <div>
-                                                            <div className="mt-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-700">{[batch.strength, batch.form].filter(Boolean).join(' • ') || '—'}</div>
+                                                            <div className="mt-1 text-sm font-semibold text-slate-700">{[batch.strength, batch.form].filter(Boolean).join(' • ') || '—'}</div>
                                                         </div>
                                                         <div>
-                                                            <div className="mt-1 text-[11px] font-black uppercase tracking-[0.14em] text-slate-700 leading-tight">BUY: {formatCurrency(batch.purchasePrice ?? item.unitCost)}<br />SELL: {formatCurrency(batch.sellingPrice ?? item.unitCost)}</div>
+                                                            <div className="mt-1 text-sm font-semibold text-slate-700 leading-tight">Buy: {formatCurrency(batch.purchasePrice ?? item.unitCost)}<br />Sell: {formatCurrency(batch.sellingPrice ?? item.unitCost)}</div>
                                                         </div>
                                                         <div>
                                                             <div className={`mt-1 text-[11px] font-black ${getExpiryToneClass(batch.expiryDate)}`}>{formatDateDMY(batch.expiryDate)}</div>
@@ -1114,7 +1169,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                                             <div className={`text-sm font-black ${getStockBranchToneClass(batch.remainingQty)}`}>{formatNumber(batch.remainingQty)} units</div>
                                                         </div>
                                                         <div className="flex flex-col items-center justify-center gap-2">
-                                                            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-wider ${batch.isBatchActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`}> 
+                                                            <span className={batch.isBatchActive ? 'badge-success' : 'badge-danger'}> 
                                                                 {batch.isBatchActive ? 'Enabled' : 'Disabled'}
                                                             </span>
                                                         </div>
@@ -1137,7 +1192,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                     <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
                         <div className="px-8 pt-8 pb-4 border-b border-slate-100 flex items-start justify-between gap-4">
                             <div>
-                                <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest flex items-center">
+                                <h3 className="flex items-center text-xl font-black tracking-tight text-slate-800">
                                     <PlusCircle size={20} className="text-teal-600" /> Receive Stock
                                 </h3>
                                 <p className="mt-2 text-xs font-semibold text-slate-500">Batch numbers are required so each receipt remains visible as its own lot.</p>
@@ -1165,12 +1220,12 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="md:col-span-2 space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">
+                                <label className="field-label">
                                     Drug Name (Local Pharmacy Formulary)
                                 </label>
                                 <input
                                     list="inventory-local-pharmacy-options"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.genericName || ''}
                                     onChange={(event) => {
                                         const val = event.target.value;
@@ -1178,13 +1233,14 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                         if (isFromList) {
                                             const parsed = splitDrugLabel(val);
                                             const matchedLocal = localReceiveOptions.find((opt) => buildDrugLabel(opt.genericName, opt.strength).trim().toLowerCase() === val.trim().toLowerCase());
+                                            const matchedConcept = formularyConceptByLabel.get(val.trim().toLowerCase());
                                             setReceiptForm((prev) => ({
                                                 ...prev,
-                                                genericName: parsed.genericName,
-                                                strength: parsed.strength || prev.strength,
-                                                formularyConceptUuid: matchedLocal?.openmrsConceptUuid || '',
+                                                genericName: matchedConcept?.genericName || parsed.genericName,
+                                                strength: matchedConcept?.strength || parsed.strength || prev.strength,
+                                                formularyConceptUuid: matchedLocal?.openmrsConceptUuid || matchedConcept?.uuid || '',
                                                 brand: matchedLocal?.brand || prev.brand,
-                                                form: matchedLocal?.form || prev.form,
+                                                form: matchedLocal?.form || matchedConcept?.form || prev.form,
                                                 purchasePrice: matchedLocal && Number.isFinite(matchedLocal.purchasePrice) ? String(matchedLocal.purchasePrice) : prev.purchasePrice,
                                                 sellingPrice: matchedLocal && Number.isFinite(matchedLocal.sellingPrice) ? String(matchedLocal.sellingPrice) : prev.sellingPrice,
                                                 unitCost: matchedLocal && Number.isFinite(matchedLocal.purchasePrice) ? String(matchedLocal.purchasePrice) : prev.unitCost,
@@ -1201,11 +1257,11 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                     }}
                                     onBlur={(event) => {
                                         const parsed = splitDrugLabel(event.target.value);
-                                        if (parsed.strength && parsed.genericName !== receiptForm.genericName) {
+                                        if (parsed.strength || parsed.genericName) {
                                             setReceiptForm((prev) => ({
                                                 ...prev,
-                                                genericName: parsed.genericName,
-                                                strength: parsed.strength,
+                                                genericName: parsed.genericName || prev.genericName,
+                                                strength: parsed.strength || prev.strength,
                                             }));
                                         }
                                     }}
@@ -1216,47 +1272,14 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                         <option key={label} value={label} />
                                     ))}
                                 </datalist>
-                                <div className="text-[11px] text-slate-500">Type a combined label such as Amoxicillin 500mg, then the generic name and dose are split automatically.</div>
+                                <div className="text-[11px] text-slate-500">Type a combined label such as Amoxicillin 500mg. Name and dose are selected automatically when matched.</div>
                             </div>
 
-                            {selectedFormularyGroup && selectedFormularyGroup.concepts.length > 0 && (
-                                <div className="md:col-span-2 space-y-1">
-                                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Formulation (OpenMRS Concept)</label>
-                                    <select
-                                        className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
-                                        value={selectedFormularyConcept?.uuid || ''}
-                                        onChange={(event) => {
-                                            const selectedUuid = event.target.value;
-                                            const concept = selectedFormularyGroup.concepts.find((item) => item.uuid === selectedUuid);
-                                            const parsed = splitDrugLabel(concept?.display || '');
-                                            setReceiptForm((prev) => ({
-                                                ...prev,
-                                                formularyConceptUuid: selectedUuid,
-                                                genericName: parsed.genericName || prev.genericName,
-                                                strength: parsed.strength || prev.strength,
-                                                form: prev.form || inferFormFromDisplay(concept?.display || ''),
-                                            }));
-                                        }}
-                                    >
-                                        {selectedFormularyGroup.concepts.map((concept) => {
-                                            const inferredForm = inferFormFromDisplay(concept.display || '');
-                                            const label = buildDrugLabel(concept.genericName || concept.display || '', concept.strength || splitDrugLabel(concept.display || '').strength);
-                                            return (
-                                                <option key={concept.uuid} value={concept.uuid}>
-                                                    {label}{inferredForm ? ` (${inferredForm})` : ''}
-                                                </option>
-                                            );
-                                        })}
-                                    </select>
-                                    <div className="text-[11px] text-slate-500">The selected concept keeps the generic name, dose, and formulation separate.</div>
-                                </div>
-                            )}
-
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Dose / Strength</label>
+                                <label className="field-label">Dose / Strength</label>
                                 <input
                                     type="text"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.strength}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, strength: event.target.value }))}
                                     placeholder="500mg"
@@ -1264,10 +1287,10 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Brand Name</label>
+                                <label className="field-label">Brand Name</label>
                                 <input
                                     type="text"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.brand}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, brand: event.target.value }))}
                                     placeholder="e.g. Panadol"
@@ -1275,93 +1298,78 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                             </div>
 
                             <div className="space-y-1">
-                                <div className="flex items-center gap-2">
-                                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Form</label>
-                                    <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                                        {['Tablet', 'Capsule', 'Syrup'].map((formOption, idx) => (
-                                            <React.Fragment key={formOption}>
-                                                {idx > 0 && <span>/</span>}
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setReceiptForm((prev) => ({ ...prev, form: formOption }))}
-                                                    className="font-semibold text-slate-600 hover:text-teal-700 underline underline-offset-2"
-                                                >
-                                                    {formOption}
-                                                </button>
-                                            </React.Fragment>
-                                        ))}
-                                    </div>
-                                </div>
+                                <label className="field-label">Form</label>
                                 <input
                                     type="text"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.form}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, form: event.target.value }))}
-                                    placeholder="Tablet / Capsule / Syrup"
+                                    placeholder="Tablet"
                                 />
+                                <div className="text-[11px] text-slate-500">Suggested from the selected concept, and editable when needed.</div>
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Buy Price (LKR)</label>
+                                <label className="field-label">Buy Price (LKR)</label>
                                 <input
                                     type="number"
                                     min="0"
                                     step="0.01"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.purchasePrice}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, purchasePrice: event.target.value, unitCost: event.target.value }))}
                                 />
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Sell Price (LKR)</label>
+                                <label className="field-label">Sell Price (LKR)</label>
                                 <input
                                     type="number"
                                     min="0"
                                     step="0.01"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.sellingPrice}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, sellingPrice: event.target.value }))}
                                 />
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Quantity</label>
+                                <label className="field-label">Quantity</label>
                                 <input
                                     type="number"
                                     min="0"
                                     step="0.01"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.quantity}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, quantity: event.target.value }))}
                                 />
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Batch Number</label>
+                                <label className="field-label">Batch Number</label>
                                 <input
                                     type="text"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.batchNumber}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, batchNumber: event.target.value }))}
                                 />
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Expiry Date</label>
+                                <label className="field-label">Expiry Date</label>
                                 <input
                                     type="date"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.expiryDate}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, expiryDate: event.target.value }))}
                                 />
                             </div>
 
                             <div className="md:col-span-2 space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Note (Optional)</label>
+                                <label className="field-label">Note (Optional)</label>
                                 <textarea
                                     rows={3}
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={receiptForm.note}
                                     onChange={(event) => setReceiptForm((prev) => ({ ...prev, note: event.target.value }))}
                                 />
@@ -1372,7 +1380,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                             <button
                                 type="button"
                                 onClick={closeReceiveModal}
-                                className="flex-1 py-3 rounded-xl font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
+                                className="btn-secondary flex-1 justify-center"
                             >
                                 Cancel
                             </button>
@@ -1380,7 +1388,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                 type="button"
                                 onClick={submitReceipt}
                                 disabled={isMutatingInventory}
-                                className="flex-1 py-3 bg-teal-600 text-white rounded-xl font-black uppercase tracking-widest hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="btn-primary flex-1 justify-center bg-teal-600 hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                                 {isMutatingInventory ? 'Saving...' : 'Receive Stock'}
                             </button>
@@ -1395,7 +1403,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                     <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
                         <div className="px-8 pt-8 pb-4 border-b border-slate-100 flex items-start justify-between gap-4">
                             <div>
-                                <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest">Adjust Selected Batches</h3>
+                                <h3 className="text-xl font-black tracking-tight text-slate-800">Adjust Selected Batches</h3>
                                 <p className="mt-2 text-xs font-semibold text-slate-500">Selected batches only. This will not disable the whole drug category.</p>
                             </div>
                             <button type="button" onClick={closeBatchAdjustModal} className="p-2 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-all">
@@ -1411,9 +1419,9 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                         <div className="space-y-4">
                             <div className="text-sm font-semibold text-slate-600">Selected batches: {selectedBatchIds.size}</div>
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Action</label>
+                                <label className="field-label">Action</label>
                                 <select
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={batchAdjustAction}
                                     onChange={(event) => setBatchAdjustAction(event.target.value as BatchAdjustAction)}
                                 >
@@ -1424,12 +1432,12 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                             </div>
                             {batchAdjustAction === 'REMOVE' && (
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Remove Quantity (per selected batch)</label>
+                                    <label className="field-label">Remove Quantity (per selected batch)</label>
                                     <input
                                         type="number"
                                         min="0.01"
                                         step="0.01"
-                                        className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                        className="field-input w-full p-3 text-sm font-semibold"
                                         value={batchRemoveQty}
                                         onChange={(event) => setBatchRemoveQty(event.target.value)}
                                         placeholder="Enter quantity to remove"
@@ -1437,10 +1445,10 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                 </div>
                             )}
                             <div className="space-y-1">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Reason</label>
+                                <label className="field-label">Reason</label>
                                 <textarea
                                     rows={3}
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-4 focus:ring-teal-50"
+                                    className="field-input w-full p-3 text-sm font-semibold"
                                     value={batchAdjustReason}
                                     onChange={(event) => setBatchAdjustReason(event.target.value)}
                                 />
@@ -1453,7 +1461,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                             <button
                                 type="button"
                                 onClick={closeBatchAdjustModal}
-                                className="flex-1 py-3 rounded-xl font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
+                                className="btn-secondary flex-1 justify-center"
                             >
                                 Cancel
                             </button>
@@ -1461,7 +1469,7 @@ export const StockManagement: React.FC<StockManagementProps> = ({ drugStocks = [
                                 type="button"
                                 onClick={submitBatchAdjust}
                                 disabled={isMutatingInventory}
-                                className="flex-1 py-3 bg-amber-600 text-white rounded-xl font-black uppercase tracking-widest hover:bg-amber-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="btn-primary flex-1 justify-center bg-amber-600 hover:bg-amber-700 disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                                 {isMutatingInventory ? 'Saving...' : batchAdjustAction === 'DISABLE' ? 'Disable Selected' : batchAdjustAction === 'ENABLE' ? 'Enable Selected' : 'Remove Quantity'}
                             </button>

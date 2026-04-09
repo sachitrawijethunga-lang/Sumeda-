@@ -9,6 +9,9 @@ interface DispensingProps {
     patients: Patient[];
     drugStocks: Medication[];
     onDispense: (visitId: string, prescriptionUpdates: Prescription[]) => Promise<void>;
+    selectedPatientId?: string | null;
+    selectedVisitId?: string | null;
+    onBackToPatients?: () => void;
 }
 
 type ToastType = 'success' | 'error' | 'info';
@@ -19,12 +22,22 @@ interface ToastMessage {
     type: ToastType;
 }
 
-export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugStocks, onDispense }) => {
+export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugStocks, onDispense, selectedPatientId = null, selectedVisitId = null, onBackToPatients }) => {
     const [encounterStatusById, setEncounterStatusById] = useState<Record<string, VisitStatus>>({});
     const [refreshedStockById, setRefreshedStockById] = useState<Record<string, number>>({});
-    const pending = visits.filter(v => (encounterStatusById[v.id] || v.status) === VisitStatus.DOCTOR_COMPLETED);
+    const toCanonicalStatus = (status: unknown): VisitStatus | null => {
+        const normalized = String(status || '').trim().toLowerCase().replace(/[_-]+/g, ' ');
+        if (normalized === 'pending') return VisitStatus.PENDING;
+        if (normalized === 'nurse completed') return VisitStatus.NURSE_COMPLETED;
+        if (normalized === 'doctor completed') return VisitStatus.DOCTOR_COMPLETED;
+        if (normalized === 'dispensed' || normalized === 'finished') return VisitStatus.DISPENSED;
+        if (normalized === 'locked') return VisitStatus.LOCKED;
+        return null;
+    };
+
+    const pending = visits.filter(v => toCanonicalStatus(encounterStatusById[v.id] || v.status) === VisitStatus.DOCTOR_COMPLETED);
     const dispensedToday = visits.filter(v => {
-        const status = encounterStatusById[v.id] || v.status;
+        const status = toCanonicalStatus(encounterStatusById[v.id] || v.status);
         return (status === VisitStatus.DISPENSED || status === VisitStatus.LOCKED) && (v.date || '').split('T')[0] === new Date().toISOString().split('T')[0];
     });
     const [localPrescriptions, setLocalPrescriptions] = useState<Record<string, Prescription[]>>({});
@@ -38,6 +51,23 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
     const resolvePatientForVisit = (visit: Visit) => {
         return patientCacheById[visit.patientId] || patients.find(p => p.id === visit.patientId) || null;
     };
+
+    const selectedVisit = React.useMemo(() => {
+        if (selectedVisitId) {
+            return visits.find((visit) => visit.id === selectedVisitId) || null;
+        }
+        if (!selectedPatientId) {
+            return null;
+        }
+        const matchingVisits = visits
+            .filter((visit) => visit.patientId === selectedPatientId)
+            .sort((left, right) => new Date(right.date).getTime() - new Date(left.date).getTime());
+        return matchingVisits[0] || null;
+    }, [visits, selectedVisitId, selectedPatientId]);
+
+    const selectedPatient = selectedVisit ? resolvePatientForVisit(selectedVisit) : null;
+    const selectedVisitStatus = toCanonicalStatus(selectedVisit?.status);
+    const selectedVisitPrescriptions = selectedVisit ? (localPrescriptions[selectedVisit.id] || selectedVisit.prescriptions || []) : [];
 
     useEffect(() => {
         if (!patients || patients.length === 0) return;
@@ -65,13 +95,7 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
     });
 
     const parseVisitStatus = (status: unknown, appStatus: unknown): VisitStatus | null => {
-        if (appStatus === 'DISPENSED') return VisitStatus.DISPENSED;
-        if (appStatus === 'DOCTOR_COMPLETED') return VisitStatus.DOCTOR_COMPLETED;
-        if (appStatus === 'NURSE_COMPLETED') return VisitStatus.NURSE_COMPLETED;
-        if (appStatus === 'PENDING') return VisitStatus.PENDING;
-        if (appStatus === 'LOCKED') return VisitStatus.LOCKED;
-        if (status === 'finished') return VisitStatus.DISPENSED;
-        return null;
+        return toCanonicalStatus(appStatus) || toCanonicalStatus(status);
     };
 
     const refreshFromBackend = async (visitId: string) => {
@@ -88,15 +112,28 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
         }
 
         // Refresh inventory quantities
-        const inventoryRes = await fetch('/api/fhir/MedicationInventory', {
+        const inventoryRes = await fetch('/api/inventory?includeInactive=true', {
             ...getAuthOptions()
         });
         if (inventoryRes.ok) {
             const inventoryData = await inventoryRes.json();
-            if (Array.isArray(inventoryData)) {
+            const rows = Array.isArray(inventoryData?.data) ? inventoryData.data : [];
+            if (rows.length > 0) {
                 const nextStockById: Record<string, number> = {};
-                inventoryData.forEach((item: any) => {
-                    const parsedQty = Number(item?.quantityOnHand);
+                rows.forEach((item: any) => {
+                    const lots = Array.isArray(item?.lots) ? item.lots : [];
+                    if (lots.length > 0) {
+                        lots.forEach((lot: any) => {
+                            const lotId = `${item.id}:${lot.batchNumber || 'UNSPECIFIED'}:${lot.expiryDate || 'na'}`;
+                            const parsedQty = Number(lot?.remainingQty || 0);
+                            if (Number.isFinite(parsedQty)) {
+                                nextStockById[lotId] = parsedQty;
+                            }
+                        });
+                        return;
+                    }
+
+                    const parsedQty = Number(item?.currentStock || 0);
                     if (item?.id && Number.isFinite(parsedQty)) {
                         nextStockById[item.id] = parsedQty;
                     }
@@ -191,11 +228,69 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
         <div className="relative">
             <div className="space-y-8 animate-in slide-in-from-bottom-5 duration-500 no-print">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3 uppercase tracking-widest">
+                    <h2 className="flex items-center gap-3 text-2xl font-black tracking-tight text-slate-800">
                         <Pill size={32} className="text-teal-600"/> Clinical Pharmacy Unit
                     </h2>
                     <p className="text-slate-500 font-medium mt-1">Dispense ordered treatment courses and collect payments.</p>
                 </div>
+
+                {selectedVisit && selectedPatient && selectedVisitPrescriptions.length > 0 && (
+                    <div className="bg-white border border-slate-200 rounded-[32px] p-6 shadow-sm space-y-4">
+                        <div className="flex items-start justify-between gap-4">
+                            <div>
+                                <div className="text-xs font-semibold text-teal-700">Selected Prescription</div>
+                                <h3 className="text-xl font-black text-slate-900 mt-1">{selectedPatient.fullName}</h3>
+                                <p className="text-sm font-medium text-slate-500">
+                                    {selectedVisit.status} • {new Date(selectedVisit.date).toLocaleString()}
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                {selectedVisitStatus && (selectedVisitStatus === VisitStatus.DISPENSED || selectedVisitStatus === VisitStatus.LOCKED) ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            void openPrintForVisit(selectedVisit);
+                                        }}
+                                        className="btn-secondary bg-slate-900 text-white hover:bg-black hover:text-white"
+                                    >
+                                        Print Receipt
+                                    </button>
+                                ) : null}
+                                {onBackToPatients ? (
+                                    <button
+                                        type="button"
+                                        onClick={onBackToPatients}
+                                        className="btn-secondary"
+                                    >
+                                        Back to Patients
+                                    </button>
+                                ) : null}
+                            </div>
+                        </div>
+
+                        <div className="space-y-3">
+                            {selectedVisitPrescriptions.map((rx) => (
+                                <div key={`selected-${selectedVisit.id}-${rx.id}`} className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+                                    <div className="text-sm font-black text-slate-900">
+                                        {rx.medicationName} {rx.strength}
+                                    </div>
+                                    <div className="mt-1 text-sm font-medium text-slate-500">
+                                        {rx.dosage} • {rx.frequency} • {rx.duration}
+                                    </div>
+                                    <div className="mt-2 text-sm font-medium text-slate-600">
+                                        {rx.isExternalPrescription
+                                            ? 'External prescription'
+                                            : `Required: ${rx.totalQty} • Issued: ${rx.qtyDispensed || 0}`}
+                                    </div>
+                                    {rx.instructions ? (
+                                        <div className="mt-1 text-sm text-slate-500">{rx.instructions}</div>
+                                    ) : null}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     {pending.length === 0 ? (
                         <div className="col-span-full py-20 bg-white border-2 border-dashed rounded-3xl text-slate-300 italic flex flex-col items-center justify-center gap-4">
@@ -212,11 +307,11 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
                                     <div>
                                         <div className="flex justify-between items-start mb-6 border-b border-slate-50 pb-4">
                                             <div className="flex flex-col">
-                                                <h3 className="font-black text-slate-800 uppercase tracking-tighter text-xl">{pat?.fullName}</h3>
-                                                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">PATIENT REF: {pat?.patientNumber || v.patientId}</p>
+                                                <h3 className="text-xl font-black tracking-tight text-slate-800">{pat?.fullName}</h3>
+                                                <p className="text-xs font-semibold text-slate-500">Patient Ref: {pat?.patientNumber || v.patientId}</p>
                                             </div>
                                             <div className="text-right">
-                                                <div className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1">Total to Collect</div>
+                                                <div className="mb-1 text-xs font-semibold text-slate-500">Total to Collect</div>
                                                 <div className="text-2xl font-black text-teal-600">LKR {totalAmount.toLocaleString()}</div>
                                             </div>
                                         </div>
@@ -225,7 +320,7 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
                                             <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl mb-6 flex gap-3 items-start">
                                                 <MessageSquare size={18} className="text-amber-600 shrink-0 mt-0.5"/>
                                                 <div>
-                                                    <span className="text-[10px] font-black uppercase text-amber-800 tracking-widest block mb-1">Doctor's Note for Dispenser</span>
+                                                    <span className="mb-1 block text-xs font-semibold text-amber-800">Doctor's Note for Dispenser</span>
                                                     <p className="text-xs font-bold text-amber-900 leading-relaxed">{v.noteForNurse}</p>
                                                 </div>
                                             </div>
@@ -242,24 +337,24 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
                                                             <div className="font-black text-slate-800 flex items-center gap-2">
                                                                 <Tablet size={16} className="text-teal-600"/>
                                                                 {rx.medicationName} {rx.strength}
-                                                                {drug?.brand && <span className="text-[9px] bg-white border border-slate-200 text-slate-400 px-2 py-0.5 rounded-full uppercase">Brand: {drug.brand}</span>}
+                                                                {drug?.brand && <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-500">Brand: {drug.brand}</span>}
                                                                 {rx.isExternalPrescription && (
-                                                                    <span className="text-[9px] bg-amber-50 border border-amber-200 text-amber-700 px-2 py-0.5 rounded-full uppercase">
+                                                                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-700">
                                                                         External
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <div className="text-[11px] text-slate-500 font-bold uppercase mt-1">{rx.dosage} — {rx.frequency} for {rx.duration}</div>
-                                                            <div className="text-[10px] text-teal-600 font-black uppercase tracking-widest mt-1 flex items-center gap-1">
+                                                            <div className="mt-1 text-sm font-semibold text-slate-500">{rx.dosage} - {rx.frequency} for {rx.duration}</div>
+                                                            <div className="mt-1 flex items-center gap-1 text-xs font-semibold text-teal-700">
                                                                 <HelpCircle size={10}/> {rx.isExternalPrescription ? 'External supply, not billed from local stock.' : `Calculated Required: ${rx.totalQty} Units`}
                                                             </div>
                                                         </div>
                                                         <div className="w-full md:w-32">
-                                                            <label className="text-[9px] font-black text-slate-400 uppercase block mb-1">Qty to Issue</label>
+                                                            <label className="mb-1 block text-xs font-semibold text-slate-500">Qty to Issue</label>
                                                             <input 
                                                                 type="number" 
                                                                 min="0"
-                                                                className="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-black focus:ring-4 focus:ring-teal-50 outline-none transition-all" 
+                                                                className="field-input p-3 text-sm font-semibold" 
                                                                 placeholder={rx.isExternalPrescription ? 'External' : 'Qty'} 
                                                                 value={rx.isExternalPrescription ? 0 : (rx.qtyDispensed || '')}
                                                                 disabled={rx.isExternalPrescription}
@@ -272,16 +367,16 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
                                         </div>
 
                                         <div className="bg-slate-50 p-6 rounded-3xl mb-8 space-y-3">
-                                            <div className="flex justify-between text-xs font-bold text-slate-500 uppercase tracking-widest">
+                                            <div className="flex justify-between text-sm font-semibold text-slate-500">
                                                 <span>Doctor's Consultation</span>
                                                 <span className="text-slate-800">LKR {v.doctorCharge?.toLocaleString()}</span>
                                             </div>
-                                            <div className="flex justify-between text-xs font-bold text-slate-500 uppercase tracking-widest">
+                                            <div className="flex justify-between text-sm font-semibold text-slate-500">
                                                 <span>Medication Total</span>
                                                 <span className="text-slate-800">LKR {(totalAmount - (v.doctorCharge || 0)).toLocaleString()}</span>
                                             </div>
                                             <div className="h-px bg-slate-200 my-2"></div>
-                                            <div className="flex justify-between text-sm font-black text-slate-800 uppercase tracking-widest">
+                                            <div className="flex justify-between text-base font-bold text-slate-800">
                                                 <span>Grand Total</span>
                                                 <span className="text-teal-600">LKR {totalAmount.toLocaleString()}</span>
                                             </div>
@@ -336,7 +431,7 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
                                                 setIsDispensingByVisit(prev => ({ ...prev, [v.id]: false }));
                                             }
                                         }} 
-                                        className="w-full bg-slate-900 text-white py-5 rounded-3xl font-black shadow-xl hover:bg-black flex items-center justify-center gap-3 transition-all active:scale-95 hover:scale-[1.01] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                        className="btn-primary w-full justify-center rounded-3xl py-5 text-base font-bold shadow-xl hover:bg-black disabled:hover:scale-100"
                                     >
                                         <CheckCircle size={24} className="text-teal-400"/> {isDispensingByVisit[v.id] ? 'Dispensing...' : 'Dispense & Collect'}
                                     </button>
@@ -349,8 +444,8 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
                 {dispensedToday.length > 0 && (
                     <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">Dispensed Today</h3>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Reprint receipts</span>
+                            <h3 className="text-sm font-semibold text-slate-500">Dispensed Today</h3>
+                            <span className="text-xs font-medium text-slate-400">Reprint receipts</span>
                         </div>
                         <div className="space-y-3">
                             {dispensedToday.map(v => {
@@ -359,14 +454,14 @@ export const Dispensing: React.FC<DispensingProps> = ({ visits, patients, drugSt
                                     <div key={`dispensed-${v.id}`} className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-slate-100 bg-slate-50">
                                         <div>
                                             <p className="text-sm font-bold text-slate-800">{pat?.fullName || v.patientId}</p>
-                                            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">{v.status} • {new Date(v.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                                            <p className="text-xs font-medium text-slate-500">{v.status} • {new Date(v.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => {
                                                 void openPrintForVisit(v);
                                             }}
-                                            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-black transition-all"
+                                            className="btn-secondary bg-slate-900 text-white hover:bg-black hover:text-white"
                                         >
                                             Print Receipt
                                         </button>

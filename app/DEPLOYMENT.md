@@ -78,6 +78,15 @@ docker run --rm -v "$(pwd)/certbot/conf:/etc/letsencrypt" alpine:3.20 sh -c "
 docker compose up -d --build
 ```
 
+If you want to avoid runtime `npm install` and runtime builds in the app container, use the opt-in immutable path from the repository root instead:
+
+```bash
+docker compose -f docker-compose.prod.yml build app
+docker compose -f docker-compose.prod.yml up -d
+```
+
+Before switching to that path, take a PostgreSQL dump and follow the checklist in `app/docs/SAFE_ROLLOUT.md`.
+
 ## 7) Issue Real Let's Encrypt Certificate
 
 ```bash

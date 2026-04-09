@@ -11,6 +11,14 @@ export const useMentalHealth = (initialAssessments: MentalHealthAssessment[] = [
 
     useEffect(() => { setCurrentMHAnswers({}); }, [selectedMHToolId]);
 
+    useEffect(() => {
+        setMhAssessments(initialAssessments);
+    }, [initialAssessments]);
+
+    useEffect(() => {
+        setMhNotes(initialNotes);
+    }, [initialNotes]);
+
     const handleScoreMH = () => {
         const tool = MH_TOOLS.find(t => t.id === selectedMHToolId);
         if (!tool) return;

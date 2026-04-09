@@ -18,7 +18,7 @@ const getAllowedConceptClasses = (searchEndpoint?: string) => {
     const endpoint = (searchEndpoint || '').toLowerCase();
 
     if (endpoint.includes('/tests/')) {
-        return ['test', 'procedure', 'labset', 'misc order'];
+        return ['test', 'procedure', 'labset', 'convset', 'misc order'];
     }
 
     if (endpoint.includes('/diagnoses/')) {

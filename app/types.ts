@@ -453,6 +453,17 @@ export interface DiscrepancyReviewRequest {
     reviewedByEmail?: string;
     reviewNote?: string;
     grantAccess?: boolean;
+    warnings?: string[];
+    candidateMatches?: Array<{
+        patientId: string;
+        fullName: string;
+        patientNumber?: string;
+        nic?: string;
+        dob?: string;
+        sex?: 'Male' | 'Female';
+        score: number;
+        matchReasons: string[];
+    }>;
 }
 
 export interface WorkingDay {

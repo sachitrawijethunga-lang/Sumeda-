@@ -9,6 +9,8 @@ import { useVisits } from './useVisits';
 import { useAppointments } from './useAppointments';
 import { useAdmin } from './useAdmin';
 import { useDoctors } from './useDoctors';
+import { dispatchSessionExpired } from '../utils/authEvents';
+import { buildMedicationDispensePlan } from '../lib/medication-inventory';
 
 const toMedicationDate = (value?: string | null) => {
     if (!value) {
@@ -196,28 +198,26 @@ export const useEMRState = () => {
     }, []);
 
     const setDrugStocks = async (newStocks: Medication[] | ((prev: Medication[]) => Medication[])) => {
-        let resolvedStocks: Medication[] = [];
-        let syncPayload: Array<Record<string, unknown>> = [];
+        const currentStocks = Array.isArray(drugStocks) ? drugStocks : [];
+        const resolvedStocks = typeof newStocks === 'function' ? newStocks(currentStocks) : newStocks;
 
-        setDrugStocksState((prev) => {
-            resolvedStocks = typeof newStocks === 'function' ? newStocks(prev) : newStocks;
+        const syncPayload: Array<Record<string, unknown>> = resolvedStocks.map((item) => {
+            const asAny = item as Medication & { reason?: string };
+            const reasonFromUi = typeof asAny.stockReason === 'string' ? asAny.stockReason.trim() : '';
+            const { stockReason, reason: _reasonFromState, ...rest } = asAny;
 
-            syncPayload = resolvedStocks.map((item) => {
-                const asAny = item as Medication & { reason?: string };
-                const reasonFromUi = typeof asAny.stockReason === 'string' ? asAny.stockReason.trim() : '';
-                const { stockReason, reason: _reasonFromState, ...rest } = asAny;
+            return {
+                ...rest,
+                reason: reasonFromUi || undefined,
+            };
+        });
 
-                return {
-                    ...rest,
-                    reason: reasonFromUi || undefined,
-                };
-            });
-
-            return resolvedStocks.map((item) => {
+        setDrugStocksState(
+            resolvedStocks.map((item) => {
                 const { stockActionHint, stockReason, ...rest } = item;
                 return rest;
-            });
-        });
+            })
+        );
 
         // Keep UI responsive even if sync fails; backend errors are surfaced in console.
         try {
@@ -266,7 +266,7 @@ export const useEMRState = () => {
     );
 
     useEffect(() => {
-        if (!isAuthReady || !currentUser) return;
+        if (!isAuthReady || !currentUser || userRole === Role.PATIENT) return;
 
         let isMounted = true;
 
@@ -284,7 +284,7 @@ export const useEMRState = () => {
                 const mapped = mapInventorySnapshotToMedications(inventory);
 
                 if (isMounted) {
-                    setDrugStocksState(mapped);
+                    await setDrugStocks(mapped);
                 }
             } catch (error) {
                 console.error('Failed to load medication inventory:', error);
@@ -299,7 +299,7 @@ export const useEMRState = () => {
         return () => {
             isMounted = false;
         };
-    }, [isAuthReady, currentUser]);
+    }, [isAuthReady, currentUser, userRole]);
 
     useEffect(() => {
         if (!isAuthReady || !userRole || currentView === 'LOGIN' || typeof window === 'undefined') {
@@ -488,7 +488,7 @@ export const useEMRState = () => {
             }
         }
 
-        updateAppointmentStatus(aptId, status);
+        await updateAppointmentStatus(aptId, status);
     };
 
     const handleAppointmentQueueEvent = async (aptId: string, event: string, details?: Record<string, unknown>) => {
@@ -524,13 +524,14 @@ export const useEMRState = () => {
         }
 
         const isDoctor = userRole === Role.DOCTOR;
+        const currentDoctorName = (currentUser?.name || '').trim();
         const visitDraft: Visit = {
             id: `v-${createdPatient.id}-${Date.now()}`,
             patientId: createdPatient.id,
             date: new Date().toISOString(),
             visitType: 'Initial Consult',
             status: isDoctor ? VisitStatus.NURSE_COMPLETED : VisitStatus.PENDING,
-            assignedDoctorName: isDoctor ? 'Medical Physician' : '',
+            assignedDoctorName: isDoctor ? (currentDoctorName || 'Medical Physician') : '',
             assignedDoctorId: isDoctor ? (currentUser?.practitionerId || '') : '',
         };
         const createdVisit = await addVisit(visitDraft);
@@ -558,6 +559,10 @@ export const useEMRState = () => {
             credentials: 'include',
             body: JSON.stringify(payload),
         });
+
+        if (response.status === 401) {
+            dispatchSessionExpired({ message: 'Your session expired while resetting your password. Please sign in again.' });
+        }
 
         const body = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -656,6 +661,20 @@ export const useEMRState = () => {
         const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
         try {
+            let currentDrugStocks = drugStocks;
+            try {
+                const inventoryResponse = await fetch('/api/inventory?includeInactive=true', {
+                    credentials: 'include'
+                });
+                if (inventoryResponse.ok) {
+                    const inventoryPayload = await inventoryResponse.json();
+                    currentDrugStocks = mapInventorySnapshotToMedications(inventoryPayload);
+                    setDrugStocksState(currentDrugStocks);
+                }
+            } catch (refreshError) {
+                console.error('Failed to load fresh inventory before dispensing:', refreshError);
+            }
+
             for (const rx of prescriptionUpdates) {
                 if (rx.isExternalPrescription) {
                     continue;
@@ -666,19 +685,38 @@ export const useEMRState = () => {
                     continue;
                 }
 
-                // Allocate across available batches (FEFO) and let backend enforce transactional safety.
-                const matchingBatches = [...drugStocks]
-                    .filter(d => d.active !== false && d.name === rx.medicationName && d.strength === rx.strength && d.form === rx.form && d.stockQuantity > 0)
-                    .sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime());
+                const dispensePlan = buildMedicationDispensePlan(
+                    currentDrugStocks.map((stock) => ({
+                        id: stock.id,
+                        medicationCode: stock.name,
+                        name: stock.name,
+                        strength: stock.strength,
+                        form: stock.form,
+                        unit: stock.form,
+                        batchId: stock.batchId,
+                        quantityOnHand: stock.stockQuantity,
+                        expiryDate: stock.expiryDate,
+                    })),
+                    {
+                        medicationCode: rx.medicationName,
+                        strength: rx.strength,
+                        form: rx.form,
+                        quantityValue: qtyRemaining,
+                    },
+                    (value) => value.trim().replace(/\s+/g, ' ')
+                );
 
-                if (matchingBatches.length === 0) {
-                    throw new Error(`No stock batch found for ${rx.medicationName} ${rx.strength} ${rx.form}.`);
+                if ('error' in dispensePlan) {
+                    throw new Error(dispensePlan.error);
                 }
 
-                for (const batch of matchingBatches) {
-                    if (qtyRemaining <= 0) break;
+                for (const allocation of dispensePlan.allocations) {
+                    const batch = currentDrugStocks.find((stock) => stock.id === allocation.inventoryId);
+                    if (!batch) {
+                        throw new Error(`Stock batch ${allocation.inventoryId} could not be resolved for ${rx.medicationName}.`);
+                    }
 
-                    const qtyForBatch = Math.min(qtyRemaining, batch.stockQuantity);
+                    const qtyForBatch = allocation.quantityValue;
                     if (qtyForBatch <= 0) continue;
 
                     const response = await fetch('/api/fhir/MedicationDispense', {
@@ -693,7 +731,8 @@ export const useEMRState = () => {
                             medicationCode: rx.medicationName,
                             quantityValue: qtyForBatch,
                             quantityUnit: rx.form || 'unit',
-                            inventoryId: batch.id,
+                            inventoryId: allocation.inventoryId,
+                            batchNumber: allocation.batchId,
                             medicationRequestId: rx.id && isUuid(rx.id) ? rx.id : undefined,
                             note: rx.instructions
                         })
@@ -718,6 +757,11 @@ export const useEMRState = () => {
                     }
 
                     qtyRemaining -= qtyForBatch;
+                    currentDrugStocks = currentDrugStocks.map((batchStock) => (
+                        batchStock.id === allocation.inventoryId
+                            ? { ...batchStock, stockQuantity: Math.max(0, batchStock.stockQuantity - qtyForBatch) }
+                            : batchStock
+                    ));
                 }
 
                 if (qtyRemaining > 0) {
@@ -775,11 +819,14 @@ export const useEMRState = () => {
     };
 
     const handlePatientSelect = async (pat: Patient, visit?: Visit) => {
-        if (userRole === Role.ADMIN) return;
         setSelectedPatient(pat);
         if (visit) {
             setActiveVisitId(visit.id);
             const visitStatus = toCanonicalVisitStatus(visit.status);
+            if (userRole === Role.ADMIN) {
+                setCurrentView('DISPENSING');
+                return;
+            }
             if (userRole === Role.DOCTOR) {
                 setCurrentView('DOCTOR_CONSULT');
             } else {
@@ -794,7 +841,11 @@ export const useEMRState = () => {
                 }
             }
         } else {
+            if (userRole === Role.ADMIN) {
+                return;
+            }
             const isDoctor = userRole === Role.DOCTOR;
+            const currentDoctorName = (currentUser?.name || '').trim();
             const appointment = [...appointments]
                 .filter(a =>
                     a.patientId === pat.id &&
@@ -812,7 +863,7 @@ export const useEMRState = () => {
                 date: new Date().toISOString(), 
                 visitType: appointment?.isWalkIn ? 'Walk-in' : (appointment ? 'Appointment' : 'Follow-up'), 
                 status: isDoctor ? VisitStatus.NURSE_COMPLETED : VisitStatus.PENDING,
-                assignedDoctorName: appointment?.doctorName || (isDoctor ? 'Medical Physician' : ''),
+                assignedDoctorName: appointment?.doctorName || (isDoctor ? (currentDoctorName || 'Medical Physician') : ''),
                 assignedDoctorId: isUuidLike(appointment?.practitionerRoleId)
                     ? (appointment?.practitionerRoleId as string)
                     : (isDoctor ? (currentUser?.practitionerId || '') : ''),

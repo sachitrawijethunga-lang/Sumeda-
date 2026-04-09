@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { User, Role } from '../types';
+import { dispatchSessionExpired } from '../utils/authEvents';
 
 // Authentication is now handled via HTTP-only cookies
 // getAuthHeaders is no longer needed - use credentials: 'include' in fetch calls
@@ -24,6 +25,14 @@ export const useDoctors = (isAuthenticated: boolean, includeDisabled: boolean = 
                     },
                     credentials: 'include'
                 });
+
+                if (response.status === 401) {
+                    if (isMounted) {
+                        setDoctors([]);
+                    }
+                    dispatchSessionExpired({ message: 'Your session expired while loading doctors. Please sign in again.' });
+                    return;
+                }
 
                 if (!response.ok) {
                     throw new Error(`Failed to fetch doctors (${response.status})`);

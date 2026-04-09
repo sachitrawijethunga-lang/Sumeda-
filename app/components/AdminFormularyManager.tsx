@@ -6,6 +6,14 @@ import { showAppToast } from '../utils/appToast';
 
 const UUID_SUFFIX_PATTERN = /\s*\((?=[^)]*[0-9a-f])(?=[^)]*(?:-|\.{3}|[0-9a-f]{6,}))[^)]*\)\s*$/i;
 const toDisplayLabel = (value?: string | null) => String(value || '').replace(UUID_SUFFIX_PATTERN, '').trim();
+const buildFormularyLabel = (primary?: string | null, strength?: string | null, form?: string | null) => {
+    const base = toDisplayLabel(primary);
+    const suffix = [String(strength || '').trim(), String(form || '').trim()].filter(Boolean).join(' ');
+    if (!suffix) {
+        return base;
+    }
+    return `${base} ${suffix}`.replace(/\s+/g, ' ').trim();
+};
 
 export const AdminFormularyManager: React.FC = () => {
     const {
@@ -94,8 +102,8 @@ export const AdminFormularyManager: React.FC = () => {
             .map((item) => ({
                 key: `local-${item.id}`,
                 uuid: item.openmrsConceptUuid,
-                genericName: item.genericName,
-                display: item.genericName,
+                genericName: buildFormularyLabel(item.fullConceptName || item.genericName, item.strength, item.form),
+                display: buildFormularyLabel(item.fullConceptName || item.genericName, item.strength, item.form),
                 localItem: item,
                 localNameMismatch: false,
                 localStatus: item.isActive ? 'Approved' : 'Inactive Locally',
@@ -119,9 +127,10 @@ export const AdminFormularyManager: React.FC = () => {
                 display: toDisplayLabel(item.display),
                 localItem,
                 localNameMismatch,
+                localNameMismatchTarget: localItem?.genericName ?? null,
                 localStatus: localItem
                     ? (localNameMismatch
-                        ? 'Mapped To Different Drug'
+                        ? `Already mapped to approved UUID: ${localItem.genericName}`
                         : (localItem.isActive ? 'Approved' : 'Inactive Locally'))
                     : 'Not Added',
             };
@@ -181,6 +190,9 @@ export const AdminFormularyManager: React.FC = () => {
                 <p className="text-sm font-semibold text-slate-600">
                     Search the global OpenMRS/CIEL drug dictionary and approve only selected items for local pharmacy use.
                 </p>
+                <p className="mt-1 text-xs text-slate-500">
+                    Approved local items now keep the full drug label so dose and form remain visible during receiving and prescribing.
+                </p>
             </div>
 
             <div className="relative w-full">
@@ -222,10 +234,10 @@ export const AdminFormularyManager: React.FC = () => {
                 </div>
             )}
 
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-semibold text-slate-500">
-                <div className="flex items-center justify-between gap-3">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-500">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <span>
-                        Approved local items: <span className="text-slate-700 font-black">{approvedLocalGenericCount.toLocaleString()}</span>
+                        Approved local items: <span className="font-bold text-slate-700">{approvedLocalGenericCount.toLocaleString()}</span>
                     </span>
                     <button
                         type="button"
@@ -257,16 +269,16 @@ export const AdminFormularyManager: React.FC = () => {
                             setSuccessMessage(`Exported ${rows.length} catalog row${rows.length === 1 ? '' : 's'} to CSV.`);
                             showAppToast({ message: `Exported ${rows.length} catalog row${rows.length === 1 ? '' : 's'} to CSV.`, type: 'success' });
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[10px] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50"
+                        className="btn-secondary"
                     >
                         <Download size={12} /> Export Results
                     </button>
                 </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-                <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-50 text-[10px] uppercase font-black text-slate-500 tracking-widest border-b border-slate-100">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                <table className="min-w-[820px] w-full text-sm text-left">
+                    <thead className="border-b border-slate-100 bg-slate-50 text-xs font-semibold text-slate-500">
                         <tr>
                             <th className="px-4 py-3">Generic Name</th>
                             <th className="px-4 py-3">OpenMRS Display</th>
@@ -318,32 +330,31 @@ export const AdminFormularyManager: React.FC = () => {
                                 return (
                                     <tr key={row.key} className="hover:bg-slate-50/70">
                                         <td className="px-4 py-3">
-                                            <div className="font-black text-slate-800">{row.genericName}</div>
+                                            <div className="font-semibold text-slate-800">{row.genericName}</div>
                                         </td>
-                                        <td className="px-4 py-3 text-slate-700 font-semibold">{row.display}</td>
+                                        <td className="px-4 py-3 text-slate-700">{row.display}</td>
                                         <td className="px-4 py-3">
                                             {alreadyApproved ? (
                                                 <span
-                                                    className={`px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                                                        localItem?.isActive
-                                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                                            : 'bg-amber-50 text-amber-700 border border-amber-200'
-                                                    }`}
+                                                    className={localItem?.isActive ? 'badge-success' : 'badge-warning'}
                                                 >
                                                     {localItem?.isActive ? 'Approved' : 'Inactive Locally'}
                                                 </span>
                                             ) : row.localNameMismatch ? (
-                                                <span className="px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
-                                                    Mapped To Different Drug
+                                                <span
+                                                    className="badge-warning"
+                                                    title={`This brand name maps to the same drug concept as \"${(row as any).localNameMismatchTarget || 'an approved drug'}\" in your formulary. Only one entry per UUID is allowed.`}
+                                                >
+                                                    UUID Already Approved
                                                 </span>
                                             ) : (
-                                                <span className="px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+                                                <span className="badge-muted">
                                                     Not Added
                                                 </span>
                                             )}
                                         </td>
                                         <td className="px-4 py-3 text-right">
-                                            <div className="inline-flex items-center gap-2">
+                                            <div className="inline-flex flex-wrap items-center justify-end gap-2">
                                                 {canDeactivate && (
                                                     <button
                                                         type="button"
@@ -351,7 +362,7 @@ export const AdminFormularyManager: React.FC = () => {
                                                         onClick={() => {
                                                             void handleSetLocalApproval(localItem!.id, false);
                                                         }}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                                                        className="btn-danger disabled:opacity-60 disabled:cursor-not-allowed"
                                                     >
                                                         Remove Approval
                                                     </button>
@@ -363,7 +374,7 @@ export const AdminFormularyManager: React.FC = () => {
                                                         onClick={() => {
                                                             void handleSetLocalApproval(localItem!.id, true);
                                                         }}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                                                        className="btn-secondary bg-amber-50 text-amber-700 hover:bg-amber-100 disabled:opacity-60 disabled:cursor-not-allowed"
                                                     >
                                                         Reactivate
                                                     </button>
@@ -377,13 +388,13 @@ export const AdminFormularyManager: React.FC = () => {
                                                             display: row.display,
                                                             genericName: row.genericName,
                                                         })}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                                                        className="btn-secondary bg-teal-50 text-teal-700 hover:bg-teal-100 disabled:opacity-60 disabled:cursor-not-allowed"
                                                     >
                                                         <PlusCircle size={12} /> Add to Local Pharmacy
                                                     </button>
                                                 )}
                                                 {alreadyApproved && localItem?.isActive && (
-                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    <span className="badge-success">
                                                         <CheckCircle2 size={12} /> Added
                                                     </span>
                                                 )}
@@ -396,7 +407,7 @@ export const AdminFormularyManager: React.FC = () => {
                 </table>
             </div>
 
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 font-semibold">
+            <div className="flex items-center gap-2 text-sm text-slate-500 font-medium">
                 <Pill size={13} className="text-teal-600" />
                 Receive Stock only shows active drugs approved in this local formulary.
             </div>

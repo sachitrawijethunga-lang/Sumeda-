@@ -62,7 +62,7 @@ export const InventoryLogsModal: React.FC<InventoryLogsModalProps> = ({ onClose 
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-6xl p-8 max-h-[90vh] flex flex-col">
                 <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                    <h3 className="flex items-center gap-2 text-xl font-black tracking-tight text-slate-800">
                         <Clock className="text-teal-600" /> Inventory Action Logs
                     </h3>
                     <div className="flex items-center gap-2">
@@ -88,11 +88,11 @@ export const InventoryLogsModal: React.FC<InventoryLogsModalProps> = ({ onClose 
                                     showAppToast({ message: 'Export failed. Please retry.', type: 'error' });
                                 }
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50"
+                            className="btn-secondary"
                         >
                             <Download size={14} /> Export CSV
                         </button>
-                        <button onClick={onClose} className="p-2 bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 rounded-full transition-all">
+                        <button type="button" onClick={onClose} className="btn-ghost px-2 py-2 text-slate-500 hover:text-rose-600" aria-label="Close inventory logs">
                             <X size={24} />
                         </button>
                     </div>
@@ -110,7 +110,7 @@ export const InventoryLogsModal: React.FC<InventoryLogsModalProps> = ({ onClose 
                             <div className="text-center py-10 text-slate-400 font-semibold">No logs recorded yet.</div>
                         ) : (
                             <table className="w-full text-sm text-left">
-                                <thead className="bg-slate-50 text-[10px] uppercase font-black text-slate-500 tracking-widest border-b border-slate-100 sticky top-0">
+                                <thead className="sticky top-0 border-b border-slate-100 bg-slate-50 text-xs font-semibold text-slate-500">
                                     <tr>
                                         <th className="px-4 py-3">Date</th>
                                         <th className="px-4 py-3">Action</th>
@@ -124,7 +124,7 @@ export const InventoryLogsModal: React.FC<InventoryLogsModalProps> = ({ onClose 
                                         <tr key={l.id} className="hover:bg-slate-50 transition-colors">
                                             <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{new Date(l.createdAt).toLocaleString()}</td>
                                             <td className="px-4 py-3 font-semibold">
-                                                <span className={`px-2 py-1 rounded inline-block text-[10px] uppercase tracking-wider ${l.action.includes('ADJUST') ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'}`}>
+                                                <span className={l.action.includes('ADJUST') ? 'badge-warning' : 'badge-info'}>
                                                     {l.action.replace('INVENTORY_', '')}
                                                 </span>
                                             </td>

@@ -1,0 +1,38 @@
+FROM node:20-alpine AS builder
+WORKDIR /usr/src/app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npx prisma generate
+RUN npm run build
+
+FROM node:20-alpine
+WORKDIR /usr/src/app
+ENV NODE_ENV=production
+
+COPY --from=builder /usr/src/app/package*.json ./
+COPY --from=builder /usr/src/app/node_modules ./node_modules
+COPY --from=builder /usr/src/app/dist ./dist
+COPY --from=builder /usr/src/app/prisma ./prisma
+COPY --from=builder /usr/src/app/lib ./lib
+COPY --from=builder /usr/src/app/shared ./shared
+COPY --from=builder /usr/src/app/utils ./utils
+COPY --from=builder /usr/src/app/components ./components
+COPY --from=builder /usr/src/app/hooks ./hooks
+COPY --from=builder /usr/src/app/App.tsx ./App.tsx
+COPY --from=builder /usr/src/app/constants.ts ./constants.ts
+COPY --from=builder /usr/src/app/index.css ./index.css
+COPY --from=builder /usr/src/app/index.html ./index.html
+COPY --from=builder /usr/src/app/index.tsx ./index.tsx
+COPY --from=builder /usr/src/app/metadata.json ./metadata.json
+COPY --from=builder /usr/src/app/server.ts ./server.ts
+COPY --from=builder /usr/src/app/types.ts ./types.ts
+COPY --from=builder /usr/src/app/bcryptjs.d.ts ./bcryptjs.d.ts
+COPY --from=builder /usr/src/app/tsconfig.json ./tsconfig.json
+COPY --from=builder /usr/src/app/vite.config.ts ./vite.config.ts
+COPY --from=builder /usr/src/app/prisma.config.ts ./prisma.config.ts
+
+EXPOSE 3000
+CMD ["npx", "tsx", "server.ts"]

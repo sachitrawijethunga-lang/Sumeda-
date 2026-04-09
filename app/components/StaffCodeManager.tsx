@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Role } from '../types';
 import { Key, Plus, Trash2, Copy, Check, ShieldAlert, Download } from 'lucide-react';
 import { exportToCSV } from '../utils/exportToCSV';
+import { AppDialog } from './AppDialog';
 
 // Authentication is now handled via HTTP-only cookies
 // getAuthHeaders is no longer needed - use credentials: 'include' in fetch calls
@@ -13,6 +14,8 @@ export const StaffCodeManager: React.FC = () => {
     const [copiedId, setCopiedId] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [codePendingDelete, setCodePendingDelete] = useState<string | null>(null);
+    const [deleteReason, setDeleteReason] = useState('');
 
     const parseApiError = async (response: Response): Promise<string> => {
         try {
@@ -100,14 +103,7 @@ export const StaffCodeManager: React.FC = () => {
         }
     };
 
-    const handleDeleteCode = async (id: string) => {
-        const reasonInput = window.prompt('Enter a mandatory reason for deleting this staff registration code:');
-        const reason = (reasonInput || '').trim();
-        if (!reason) {
-            setError('A reason is required to delete a staff registration code.');
-            return;
-        }
-
+    const handleDeleteCode = async (id: string, reason: string) => {
         try {
             setIsLoading(true);
             setError(null);
@@ -123,6 +119,8 @@ export const StaffCodeManager: React.FC = () => {
             }
 
             setCodes(prev => prev.filter(code => code.id !== id));
+            setCodePendingDelete(null);
+            setDeleteReason('');
         } catch (error) {
             console.error('Failed to delete staff code:', error);
             setError(error instanceof Error ? error.message : 'Failed to delete staff code.');
@@ -153,28 +151,28 @@ export const StaffCodeManager: React.FC = () => {
             <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl flex items-start gap-3 mb-6">
                 <ShieldAlert className="text-amber-600 shrink-0 mt-0.5" size={18} />
                 <div className="text-xs text-amber-800 leading-relaxed">
-                    <p className="font-bold mb-1 uppercase tracking-wider">Security Notice</p>
+                    <p className="mb-1 font-bold tracking-wide">Security Notice</p>
                     Staff registration codes are now managed server-side. Codes generated here are required for new staff members to register. Never share these codes publicly.
                 </div>
             </div>
 
             <div className="flex flex-col md:flex-row gap-4 items-end bg-slate-50 p-6 rounded-3xl border border-slate-100">
                 <div className="flex-1 w-full">
-                    <label className="block text-[10px] font-black uppercase text-slate-500 tracking-widest mb-2">New Secret Code</label>
+                    <label className="field-label mb-2 block">New Secret Code</label>
                     <input 
                         type="text" 
                         value={newCode}
                         onChange={(e) => setNewCode(e.target.value)}
                         placeholder="e.g. NURSE-SEC-2026"
-                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500"
+                        className="field-input w-full bg-white px-4 py-2.5 text-sm font-semibold"
                     />
                 </div>
                 <div className="w-full md:w-48">
-                    <label className="block text-[10px] font-black uppercase text-slate-500 tracking-widest mb-2">Role to Grant</label>
+                    <label className="field-label mb-2 block">Role to Grant</label>
                     <select 
                         value={newRole}
                         onChange={(e) => setNewRole(e.target.value as Role)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500"
+                        className="field-input w-full bg-white px-4 py-2.5 text-sm font-semibold"
                     >
                         <option value={Role.DOCTOR}>Doctor</option>
                         <option value={Role.NURSE}>Nurse</option>
@@ -182,9 +180,10 @@ export const StaffCodeManager: React.FC = () => {
                     </select>
                 </div>
                 <button 
+                    type="button"
                     onClick={handleAddCode}
                     disabled={isLoading || !newCode}
-                    className="bg-slate-900 text-white p-3 rounded-xl hover:bg-slate-800 transition-colors disabled:opacity-50 w-full md:w-auto flex items-center justify-center"
+                    className="btn-primary w-full justify-center bg-slate-900 p-3 hover:bg-slate-800 md:w-auto"
                 >
                     <Plus size={20} />
                 </button>
@@ -206,7 +205,7 @@ export const StaffCodeManager: React.FC = () => {
                                 setError('CSV export failed. Please retry or check browser download settings.');
                             }
                         }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50 transition-all"
+                        className="btn-secondary"
                     >
                         <Download size={14} /> Export CSV
                     </button>
@@ -227,19 +226,24 @@ export const StaffCodeManager: React.FC = () => {
                                     <div className="flex items-center gap-2">
                                         <span className="font-bold text-slate-800">{code.id}</span>
                                         <button 
+                                            type="button"
                                             onClick={() => copyToClipboard(code.id)}
-                                            className="text-slate-400 hover:text-teal-600 transition-colors"
+                                            className="btn-ghost px-1.5 py-1.5 text-slate-400 hover:bg-teal-50 hover:text-teal-600"
                                             title="Copy to clipboard"
                                         >
                                             {copiedId === code.id ? <Check size={14} className="text-teal-600" /> : <Copy size={14} />}
                                         </button>
                                     </div>
-                                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{code.role}</span>
+                                    <span className="badge-muted">{code.role}</span>
                                 </div>
                             </div>
                             <button 
-                                onClick={() => handleDeleteCode(code.id)}
-                                className="text-slate-300 hover:text-red-500 p-2 transition-colors"
+                                type="button"
+                                onClick={() => {
+                                    setCodePendingDelete(code.id);
+                                    setDeleteReason('');
+                                }}
+                                className="btn-ghost px-2 py-2 text-slate-300 hover:bg-red-50 hover:text-red-500"
                                 title="Delete code"
                             >
                                 <Trash2 size={18} />
@@ -248,6 +252,59 @@ export const StaffCodeManager: React.FC = () => {
                     ))
                 )}
             </div>
+
+            {codePendingDelete ? (
+                <AppDialog
+                    title="Delete staff registration code"
+                    description={`Record why code ${codePendingDelete} should be deleted.`}
+                    onClose={() => {
+                        if (!isLoading) {
+                            setCodePendingDelete(null);
+                            setDeleteReason('');
+                        }
+                    }}
+                    footer={
+                        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setCodePendingDelete(null);
+                                    setDeleteReason('');
+                                }}
+                                className="btn-secondary"
+                                disabled={isLoading}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void handleDeleteCode(codePendingDelete, deleteReason.trim())}
+                                className="btn-danger"
+                                disabled={isLoading || !deleteReason.trim()}
+                            >
+                                {isLoading ? 'Deleting...' : 'Delete code'}
+                            </button>
+                        </div>
+                    }
+                >
+                    <div className="space-y-4">
+                        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                            Deleted registration codes can no longer be used for onboarding.
+                        </div>
+                        <div className="space-y-2">
+                            <label htmlFor="staff-code-delete-reason" className="field-label">Deletion reason</label>
+                            <textarea
+                                id="staff-code-delete-reason"
+                                value={deleteReason}
+                                onChange={(event) => setDeleteReason(event.target.value)}
+                                className="field-input min-h-[110px] px-3 py-3 text-sm font-medium text-slate-900"
+                                placeholder="Enter the required reason for deleting this code."
+                                disabled={isLoading}
+                            />
+                        </div>
+                    </div>
+                </AppDialog>
+            ) : null}
         </div>
     );
 };

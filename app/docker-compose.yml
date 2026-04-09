@@ -35,7 +35,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       AUTH_STRATEGY: ${AUTH_STRATEGY:-openmrs-standard}
       ENABLE_LEGACY_AUTH: ${ENABLE_LEGACY_AUTH:-false}
-      OPENMRS_API_USERNAME: ${OPENMRS_API_USERNAME:-admin}
+      OPENMRS_API_USERNAME: ${OPENMRS_API_USERNAME:?OPENMRS_API_USERNAME is required}
       OPENMRS_API_PASSWORD: ${OPENMRS_API_PASSWORD:?OPENMRS_API_PASSWORD is required}
       CORS_ORIGIN: ${CORS_ORIGIN:?CORS_ORIGIN is required}
     command: sh -c "npx tsx server.ts"

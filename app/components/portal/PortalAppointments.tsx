@@ -4,11 +4,12 @@ import { Appointment, AppointmentStatus, AdminConfig, DoctorSchedule } from '../
 import { 
     Calendar, 
     Plus, 
-    X, 
+    X,
     Clock, 
     CheckCircle2,
     AlertCircle
 } from 'lucide-react';
+import { AppDialog } from '../AppDialog';
 
 interface PortalAppointmentsProps {
     appointments: Appointment[];
@@ -25,8 +26,8 @@ interface PortalAppointmentsProps {
     doctorSchedules: DoctorSchedule[];
     adminConfig: AdminConfig;
     doctors: string[];
-    onCancelAppointment: (id: string) => void;
-    onRequestAppointment: (apt: any) => void;
+    onCancelAppointment: (id: string) => Promise<void> | void;
+    onRequestAppointment: (apt: any) => Promise<void> | void;
 }
 
 export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({ 
@@ -48,6 +49,9 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
     onRequestAppointment
 }) => {
     const [modalError, setModalError] = React.useState<string | null>(null);
+    const [actionError, setActionError] = React.useState<string | null>(null);
+    const [isSubmittingRequest, setIsSubmittingRequest] = React.useState(false);
+    const [cancellingAppointmentId, setCancellingAppointmentId] = React.useState<string | null>(null);
 
     const normalizeTimeTo24h = (value: string): string | null => {
         const raw = (value || '').trim().toUpperCase();
@@ -149,9 +153,47 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
         return null;
     };
 
+    const handleCancelAppointment = async (appointmentId: string) => {
+        setActionError(null);
+        try {
+            setCancellingAppointmentId(appointmentId);
+            await onCancelAppointment(appointmentId);
+        } catch (error: any) {
+            setActionError(error?.message || 'Could not cancel appointment. Please try again.');
+        } finally {
+            setCancellingAppointmentId(null);
+        }
+    };
+
+    const handleConfirmRequest = async () => {
+        const validationError = validateAppointmentRequest();
+        if (validationError) {
+            setModalError(validationError);
+            return;
+        }
+
+        setModalError(null);
+        setActionError(null);
+
+        try {
+            setIsSubmittingRequest(true);
+            await onRequestAppointment({
+                ...newApt,
+                reason: newApt.reason.trim(),
+                patientId: 'CURRENT_PATIENT',
+                patientName: 'CURRENT_PATIENT',
+            });
+            setShowAptModal(false);
+        } catch (error: any) {
+            setModalError(error?.message || 'Could not submit appointment request. Please try again.');
+        } finally {
+            setIsSubmittingRequest(false);
+        }
+    };
+
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
-            <div className="flex items-center justify-between">
+            <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Appointments</h2>
                 {(!doctors || doctors.length === 0) && (
                     <div className="text-red-600 font-semibold text-sm bg-red-50 border border-red-200 rounded-xl px-4 py-2 mr-4">
@@ -170,7 +212,7 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
                             setModalError(null);
                             setShowAptModal(true);
                         }}
-                        className="bg-[#0f766e] text-white px-6 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-sm hover:bg-teal-800 transition-all"
+                        className="btn-primary px-6"
                     >
                         <Plus size={18} />
                         Request Appointment
@@ -178,26 +220,30 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
                 )}
             </div>
 
+            {actionError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">
+                    {actionError}
+                </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                    <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Upcoming</h3>
+                    <h3 className="px-2 text-sm font-semibold text-slate-500">Upcoming</h3>
                     {upcomingAppointments.length > 0 ? (
                         upcomingAppointments.map(apt => (
                             <div key={apt.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-6 group">
                                 <div className="w-16 h-16 bg-teal-50 rounded-2xl flex flex-col items-center justify-center text-[#0f766e] shrink-0">
-                                    <div className="text-[10px] font-bold uppercase">{new Date(apt.date).toLocaleDateString('en-US', { month: 'short' })}</div>
+                                    <div className="text-xs font-semibold">{new Date(apt.date).toLocaleDateString('en-US', { month: 'short' })}</div>
                                     <div className="text-2xl font-bold">{new Date(apt.date).getDate()}</div>
                                 </div>
                                 <div className="flex-1">
                                     <div className="flex items-center gap-2 mb-1">
-                                        <span className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md ${
-                                            apt.status === AppointmentStatus.CONFIRMED ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
-                                        }`}>
+                                        <span className={apt.status === AppointmentStatus.CONFIRMED ? 'badge-success' : 'badge-warning'}>
                                             {apt.status}
                                         </span>
                                         <span className="text-slate-500 text-xs font-medium">{apt.time}</span>
                                         {apt.queueNumber && (
-                                            <span className="bg-[#102a3a] text-white text-[10px] font-semibold px-2.5 py-1 rounded-md uppercase tracking-wider">
+                                            <span className="inline-flex items-center rounded-md border border-[#102a3a] bg-[#102a3a] px-2.5 py-1 text-xs font-semibold text-white">
                                                 Queue: #{apt.queueNumber}
                                             </span>
                                         )}
@@ -213,18 +259,20 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
                                         </div>
                                     )}
                                     {apt.queueLifecycleStatus && apt.queueLifecycleStatus !== 'WAITING' && (
-                                        <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 inline-block">
-                                            {apt.queueLifecycleStatus.replace(/_/g, ' ')}
+                                        <div className="mt-2">
+                                            <span className="badge-warning">{apt.queueLifecycleStatus.replace(/_/g, ' ')}</span>
                                         </div>
                                     )}
                                 </div>
                                 {apt.status !== AppointmentStatus.CANCELLED && (
                                     <button 
                                         type="button"
-                                        onClick={() => onCancelAppointment(apt.id)}
-                                        className="p-3 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                                        onClick={() => void handleCancelAppointment(apt.id)}
+                                        disabled={cancellingAppointmentId === apt.id}
+                                        className="btn-icon hover:bg-rose-50 hover:text-rose-600"
+                                        aria-label={`Cancel appointment with ${apt.doctorName} on ${apt.date}`}
                                     >
-                                        <X size={20} />
+                                        {cancellingAppointmentId === apt.id ? '...' : <X size={20} />}
                                     </button>
                                 )}
                             </div>
@@ -238,7 +286,7 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
                 </div>
 
                 <div className="space-y-4">
-                    <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Past & Cancelled</h3>
+                    <h3 className="px-2 text-sm font-semibold text-slate-500">Past & Cancelled</h3>
                     <div className="space-y-3">
                         {patientAppointments.filter(a => a.status === AppointmentStatus.CANCELLED || a.status === AppointmentStatus.COMPLETED).map(apt => (
                             <div key={apt.id} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 opacity-75 hover:opacity-100 transition-opacity">
@@ -257,19 +305,36 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
 
             {/* Request Modal */}
             {showAptModal && (
-                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-[#102a3a] text-white shrink-0">
-                            <div>
-                                <h3 className="text-xl font-bold tracking-tight">Request Appointment</h3>
-                                <p className="text-slate-400 text-sm font-medium">Select your preferred slot</p>
-                            </div>
-                            <button type="button" onClick={() => setShowAptModal(false)} className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition-all">
-                                <X size={24} />
+                <AppDialog
+                    title="Request Appointment"
+                    description="Select your preferred slot"
+                    onClose={() => setShowAptModal(false)}
+                    maxWidthClassName="max-w-lg"
+                    footer={
+                        <div className="flex gap-4">
+                            <button 
+                                type="button"
+                                onClick={() => {
+                                    setModalError(null);
+                                    setShowAptModal(false);
+                                }}
+                                className="btn-secondary flex-1"
+                                disabled={isSubmittingRequest}
+                            >
+                                Cancel
+                            </button>
+                            <button 
+                                type="button"
+                                disabled={!newApt.date || !newApt.time || !newApt.doctorName || !newApt.reason}
+                                onClick={() => void handleConfirmRequest()}
+                                className="btn-primary flex-1 disabled:opacity-50"
+                            >
+                                {isSubmittingRequest ? 'Submitting...' : 'Confirm Request'}
                             </button>
                         </div>
-                        
-                        <div className="p-8 space-y-6 overflow-y-auto flex-1">
+                    }
+                >
+                        <div className="space-y-6">
                             {modalError && (
                                 <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
                                     {modalError}
@@ -277,16 +342,16 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
                             )}
 
                             <div className="space-y-2">
-                                <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Filters</label>
+                                <label className="px-2 text-sm font-semibold text-slate-500">Filters</label>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Filter by Doctor</label>
+                                    <label className="px-2 text-sm font-semibold text-slate-500">Filter by Doctor</label>
                                     <select
                                         value={newApt.doctorName || ''}
                                         onChange={(e) => setNewApt({ ...newApt, doctorName: e.target.value, time: '' })}
-                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-medium text-slate-700 outline-none focus:bg-white focus:border-[#0f766e]"
+                                        className="field-input bg-slate-50 px-3 py-3 font-medium text-slate-700"
                                     >
                                         <option value="">All Doctors</option>
                                         {(doctors || []).map(doc => (
@@ -294,20 +359,20 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
                                         ))}
                                     </select>
                                     {newApt.doctorName && doctorWorkingDays.length > 0 && (
-                                        <div className="text-[10px] font-medium text-slate-400 px-2">
+                                        <div className="px-2 text-xs font-medium text-slate-400">
                                             Working days: {doctorWorkingDays.join(', ')}
                                         </div>
                                     )}
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Filter by Date</label>
+                                    <label className="px-2 text-sm font-semibold text-slate-500">Filter by Date</label>
                                     <div className="flex flex-wrap gap-2">
                                         {nextAvailableDates.map(d => (
                                             <button
                                                 type="button"
                                                 key={d.date}
                                                 onClick={() => setNewApt({ ...newApt, date: d.date, time: '' })}
-                                                className={`px-3 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wider border-2 transition-all ${
+                                                className={`rounded-xl border-2 px-3 py-2 text-sm font-semibold transition-all ${
                                                     newApt.date === d.date
                                                     ? 'border-[#0f766e] bg-teal-50 text-[#0f766e]'
                                                     : 'border-slate-100 hover:border-slate-200 text-slate-500'
@@ -322,9 +387,9 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
 
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between px-2">
-                                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Available Time Slots</label>
+                                    <label className="text-sm font-semibold text-slate-500">Available Time Slots</label>
                                     {newApt.date && (
-                                        <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                                        <span className="text-xs font-semibold text-slate-400">
                                             {filteredSlots.length} slot{filteredSlots.length === 1 ? '' : 's'}
                                         </span>
                                     )}
@@ -348,8 +413,8 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
                                                         : 'border-slate-100 hover:border-slate-200 text-slate-700'
                                                     }`}
                                                 >
-                                                    <div className="text-xs font-bold">{time}</div>
-                                                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{doctorName}</div>
+                                                    <div className="text-sm font-bold">{time}</div>
+                                                    <div className="text-xs font-semibold text-slate-500">{doctorName}</div>
                                                 </button>
                                             );
                                         })}
@@ -363,51 +428,17 @@ export const PortalAppointments: React.FC<PortalAppointmentsProps> = ({
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Reason for Visit</label>
+                                <label className="px-2 text-sm font-semibold text-slate-500">Reason for Visit</label>
                                 <textarea 
                                     value={newApt.reason}
                                     onChange={(e) => setNewApt({ ...newApt, reason: e.target.value })}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm font-medium text-slate-900 focus:border-[#3b8b88] focus:ring-4 focus:ring-teal-50 outline-none transition-all placeholder:text-slate-400"
+                                    className="field-input rounded-2xl bg-slate-50 p-4 text-sm font-medium text-slate-900 placeholder:text-slate-400"
                                     placeholder="Briefly describe your concern..."
                                     rows={3}
                                 />
                             </div>
                         </div>
-
-                        <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-4 shrink-0">
-                            <button 
-                                type="button"
-                                onClick={() => setShowAptModal(false)}
-                                className="flex-1 px-6 py-3 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-200 transition-all"
-                            >
-                                Cancel
-                            </button>
-                            <button 
-                                type="button"
-                                disabled={!newApt.date || !newApt.time || !newApt.doctorName || !newApt.reason}
-                                onClick={() => {
-                                    const validationError = validateAppointmentRequest();
-                                    if (validationError) {
-                                        setModalError(validationError);
-                                        return;
-                                    }
-
-                                    onRequestAppointment({
-                                        ...newApt,
-                                        reason: newApt.reason.trim(),
-                                        patientId: 'CURRENT_PATIENT', // Will be handled by parent
-                                        patientName: 'CURRENT_PATIENT', // Will be handled by parent
-                                    });
-                                    setModalError(null);
-                                    setShowAptModal(false);
-                                }}
-                                className="flex-2 bg-[#0f766e] text-white px-8 py-3 rounded-xl font-semibold text-sm shadow-sm hover:bg-teal-800 disabled:opacity-50 transition-all"
-                            >
-                                Confirm Request
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                </AppDialog>
             )}
         </div>
     );

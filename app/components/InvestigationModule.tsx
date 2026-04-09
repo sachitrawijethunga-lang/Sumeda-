@@ -113,8 +113,9 @@ export const InvestigationModule: React.FC<InvestigationModuleProps> = ({
             <div className="bg-white border-b border-slate-200 px-8 py-6 flex flex-col md:flex-row md:items-center justify-between sticky top-0 z-10 gap-6">
                 <div className="flex items-center gap-4">
                     <button 
+                        type="button"
                         onClick={onBack}
-                        className="w-10 h-10 flex items-center justify-center hover:bg-slate-50 rounded-xl transition-all text-slate-400 hover:text-slate-600 border border-slate-200"
+                        className="btn-icon hover:bg-slate-50 hover:text-slate-600"
                     >
                         <ArrowLeft size={20} />
                     </button>
@@ -122,7 +123,7 @@ export const InvestigationModule: React.FC<InvestigationModuleProps> = ({
                         <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
                             <FlaskConical className="text-indigo-600" /> Investigation Center
                         </h2>
-                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+                        <p className="mt-0.5 text-sm font-medium text-slate-500">
                             {patient.fullName} • {patient.patientNumber}
                         </p>
                     </div>
@@ -130,21 +131,24 @@ export const InvestigationModule: React.FC<InvestigationModuleProps> = ({
 
                 <div className="flex bg-slate-100 p-1 rounded-xl">
                     <button 
+                        type="button"
                         onClick={() => setActiveTab('history')}
-                        className={`px-6 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold transition-all ${activeTab === 'history' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                         <History size={14} /> History
                     </button>
                     <button 
+                        type="button"
                         onClick={() => setActiveTab('trends')}
-                        className={`px-6 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'trends' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold transition-all ${activeTab === 'trends' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                         <TrendingUp size={14} /> Trends
                     </button>
                     {role !== Role.PATIENT && (
                         <button 
+                            type="button"
                             onClick={() => setActiveTab('entry')}
-                            className={`px-6 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'entry' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                            className={`flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold transition-all ${activeTab === 'entry' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                         >
                             <Plus size={14} /> New Entry
                         </button>
@@ -180,7 +184,7 @@ export const InvestigationModule: React.FC<InvestigationModuleProps> = ({
                                     value={dateRange.start}
                                     onChange={e => setDateRange({...dateRange, start: e.target.value})}
                                 />
-                                <span className="text-slate-300 font-bold text-[10px] uppercase tracking-widest">to</span>
+                                <span className="text-xs font-semibold text-slate-300">to</span>
                                 <input 
                                     type="date"
                                     className="flex-1 px-3 py-3 bg-slate-50 border border-transparent rounded-xl text-sm font-medium focus:bg-white focus:border-indigo-500/20 focus:ring-4 focus:ring-indigo-500/5 transition-all outline-none"
@@ -212,7 +216,7 @@ export const InvestigationModule: React.FC<InvestigationModuleProps> = ({
                                             showAppToast({ message: 'Export failed. Please retry.', type: 'error' });
                                         }
                                     }}
-                                    className="flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-indigo-600 rounded-xl text-[11px] font-bold text-white uppercase tracking-widest transition-all shadow-lg shadow-slate-100"
+                                    className="btn-secondary bg-slate-900 px-6 text-white hover:bg-indigo-600 hover:text-white"
                                 >
                                     <Download size={16} /> Export Results
                                 </button>
@@ -249,7 +253,7 @@ export const InvestigationModule: React.FC<InvestigationModuleProps> = ({
                             <div className="flex justify-end gap-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                                 <button 
                                     onClick={() => setNewInvestigations([])}
-                                    className="px-6 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-widest hover:text-rose-500 transition-all"
+                                    className="btn-ghost px-6 py-3 text-sm hover:text-rose-500"
                                 >
                                     Discard All
                                 </button>
@@ -272,7 +276,7 @@ export const InvestigationModule: React.FC<InvestigationModuleProps> = ({
                                             setActiveTab('history');
                                         }
                                     }}
-                                    className="px-10 py-3 bg-indigo-600 text-white rounded-xl text-[11px] font-bold uppercase tracking-widest shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all active:scale-95"
+                                    className="btn-primary bg-indigo-600 px-10 py-3 hover:bg-indigo-700"
                                 >
                                     Commit Results
                                 </button>
@@ -290,7 +294,7 @@ export const InvestigationModule: React.FC<InvestigationModuleProps> = ({
                                 <AlertCircle size={20} />
                             </div>
                             <div>
-                                <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-widest mb-1">Entry Protocol</h4>
+                                <h4 className="mb-1 text-sm font-semibold text-indigo-900">Entry Protocol</h4>
                                 <p className="text-xs font-medium text-indigo-700/70 leading-relaxed">
                                     Investigations entered here will be recorded as a "Standalone Investigation Visit". 
                                     Ensure all values are double-checked against the physical report. 

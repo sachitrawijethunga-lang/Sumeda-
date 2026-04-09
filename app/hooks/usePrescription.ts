@@ -1,9 +1,15 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Prescription, Medication, DrugGroup, Visit } from '../types';
 import { FREQUENCY_OPTIONS } from '../constants';
 
 const DRUG_MEMORY: Record<string, any> = {};
+const normalizeMedicationLabel = (value: string) =>
+    value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 
 export const usePrescription = (initialPrescriptions: Prescription[] = [], drugStocks: Medication[] = []) => {
     const [prescriptions, setPrescriptions] = useState<Prescription[]>(initialPrescriptions);
@@ -18,6 +24,35 @@ export const usePrescription = (initialPrescriptions: Prescription[] = [], drugS
         isExternalPrescription: false,
     }); 
     const [localFormulary, setLocalFormulary] = useState<Medication[]>(drugStocks);
+    const lastInitialSignatureRef = useRef<string | null>(null);
+
+    const initialPrescriptionSignature = useMemo(
+        () => JSON.stringify(
+            (initialPrescriptions || []).map((item) => ({
+                medicationName: item.medicationName,
+                strength: item.strength,
+                form: item.form,
+                dosageValue: item.dosageValue,
+                frequency: item.frequency,
+                durationValue: item.durationValue,
+                durationUnit: item.durationUnit,
+                instructions: item.instructions,
+                totalQty: item.totalQty,
+                isExternalPrescription: item.isExternalPrescription,
+            }))
+        ),
+        [initialPrescriptions]
+    );
+
+    useEffect(() => {
+        if (lastInitialSignatureRef.current === initialPrescriptionSignature) {
+            return;
+        }
+
+        lastInitialSignatureRef.current = initialPrescriptionSignature;
+        setPrescriptions(initialPrescriptions);
+        setSelectedDrugName('');
+    }, [initialPrescriptions, initialPrescriptionSignature]);
 
     useEffect(() => {
         setLocalFormulary(drugStocks.filter(drug => drug.active !== false));
@@ -31,7 +66,34 @@ export const usePrescription = (initialPrescriptions: Prescription[] = [], drugS
 
     const addPrescription = () => {
         if(!selectedDrugName) return;
+        const normalizedSelection = normalizeMedicationLabel(selectedDrugName);
         let drug = localFormulary.find(d => `${d.name} ${d.strength}` === selectedDrugName);
+
+        if (!drug) {
+            const rankedMatches = localFormulary
+                .filter((candidate) => candidate.active !== false)
+                .map((candidate) => {
+                    const nameStrengthLabel = `${candidate.name} ${candidate.strength}`.trim();
+                    const normalizedName = normalizeMedicationLabel(candidate.name || '');
+                    const normalizedNameStrength = normalizeMedicationLabel(nameStrengthLabel);
+                    const exactLabelMatch = normalizedNameStrength === normalizedSelection ? 4 : 0;
+                    const exactNameMatch = normalizedName === normalizedSelection ? 3 : 0;
+                    const looseMatch = (
+                        normalizedNameStrength.includes(normalizedSelection) ||
+                        normalizedSelection.includes(normalizedName)
+                    ) ? 2 : 0;
+                    const hasStrength = candidate.strength && candidate.strength !== '-' ? 1 : 0;
+
+                    return {
+                        candidate,
+                        score: exactLabelMatch + exactNameMatch + looseMatch + hasStrength,
+                    };
+                })
+                .filter((entry) => entry.score > 0)
+                .sort((left, right) => right.score - left.score);
+
+            drug = rankedMatches[0]?.candidate;
+        }
         
         const freqOpt = FREQUENCY_OPTIONS.find(f => f.value === rxConfig.frequency);
         const freqMult = freqOpt ? freqOpt.multiplier : 1;

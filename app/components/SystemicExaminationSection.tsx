@@ -30,8 +30,9 @@ export const SystemicExaminationSection: React.FC<SystemicExaminationSectionProp
             <div className="flex justify-between items-center">
                 <h3 className="font-black text-slate-800 text-lg tracking-tight">Systemic Examination</h3>
                 <button 
+                    type="button"
                     onClick={handleNormalReset} 
-                    className="px-5 py-2 bg-teal-50 text-teal-700 font-black rounded-lg text-[10px] transition-all hover:bg-teal-100 uppercase tracking-widest"
+                    className="btn-secondary bg-teal-50 text-teal-700 hover:bg-teal-100"
                 >
                     Normal Reset
                 </button>
@@ -40,17 +41,18 @@ export const SystemicExaminationSection: React.FC<SystemicExaminationSectionProp
                 {Object.entries(physicalExam).map(([key, val]) => (
                     <div key={key} className="space-y-2">
                         <div className="flex justify-between items-center">
-                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">{key.replace(/([A-Z])/g, ' $1')}</label>
+                            <label className="field-label block">{key.replace(/([A-Z])/g, ' $1')}</label>
                             <button 
+                                type="button"
                                 onClick={() => setPhysicalExam({...physicalExam, [key]: normals[key] || 'Normal'})}
-                                className="text-[9px] font-black text-teal-600 uppercase hover:underline"
+                                className="btn-ghost px-2 py-2 text-teal-600 hover:bg-teal-50"
                             >
                                 Normal
                             </button>
                         </div>
                         <textarea 
                             rows={2} 
-                            className="w-full border border-slate-200 rounded-2xl p-4 text-sm outline-none transition-all shadow-sm focus:ring-4 focus:ring-teal-50" 
+                            className="field-input w-full p-4 text-sm shadow-sm" 
                             value={val as string} 
                             onChange={e => setPhysicalExam({...physicalExam, [key]: e.target.value})} 
                         />

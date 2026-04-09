@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { AdminConfig as AdminConfigType, DoctorSchedule } from '../types';
 import { DEFAULT_ADMIN_CONFIG } from '../constants';
+import { dispatchSessionExpired } from '../utils/authEvents';
 
 import { User } from '../types';
 
@@ -61,6 +62,15 @@ export const useAdmin = (
                         credentials: 'include'
                     });
 
+                    if (response.status === 401) {
+                        dispatchSessionExpired({ message: 'Your session expired while loading portal settings. Please sign in again.' });
+                        if (isMounted) {
+                            setAdminConfigState(DEFAULT_ADMIN_CONFIG);
+                            setDoctorSchedulesState([]);
+                        }
+                        return;
+                    }
+
                     if (!response.ok) {
                         throw new Error(`Failed to fetch portal config (${response.status})`);
                     }
@@ -99,6 +109,15 @@ export const useAdmin = (
                         credentials: 'include'
                     })
                 ]);
+
+                if (configRes.status === 401 || scheduleRes.status === 401) {
+                    dispatchSessionExpired({ message: 'Your session expired while loading admin settings. Please sign in again.' });
+                    if (isMounted) {
+                        setAdminConfigState(syncDoctorsIntoConfig(DEFAULT_ADMIN_CONFIG));
+                        setDoctorSchedulesState([]);
+                    }
+                    return;
+                }
 
                 if (!configRes.ok) {
                     throw new Error(`Failed to fetch admin config (${configRes.status})`);
@@ -147,6 +166,10 @@ export const useAdmin = (
                 body: JSON.stringify({ ...adminConfig, ...newConfig })
             });
 
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while saving system configuration. Please sign in again.' });
+            }
+
             if (!response.ok) {
                 throw new Error(`Failed to save admin config (${response.status})`);
             }
@@ -164,6 +187,10 @@ export const useAdmin = (
             credentials: 'include',
             body: JSON.stringify(schedules)
         });
+
+        if (response.status === 401) {
+            dispatchSessionExpired({ message: 'Your session expired while saving doctor schedules. Please sign in again.' });
+        }
 
         if (!response.ok) {
             let message = `Failed to save schedules (${response.status})`;

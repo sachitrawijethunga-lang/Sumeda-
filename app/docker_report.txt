@@ -1,0 +1,38 @@
+=== DOCKER DIAGNOSTIC REPORT ===
+DATE: Sun Apr  5 03:15:33 CEST 2026
+
+--- RUNNING & STOPPED CONTAINERS ---
+NAMES                      STATUS                  IMAGE                                          PORTS
+emr-production_nginx_1     Up 20 hours             nginx:alpine                                   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+emrflex-app                Up 8 hours              emr-production_app                             3000/tcp
+emr-production_openmrs_1   Up 20 hours             openmrs/openmrs-reference-application:latest   8080/tcp
+emr-production_db_1        Up 20 hours             postgres:15                                    5432/tcp
+emrflex-nginx              Created                 nginx:1.27-alpine                              
+inspiring_bartik           Exited (1) 6 days ago   99f9e0f1930d                                   
+
+--- RAM & CPU USAGE (Snapshot) ---
+NAME                       CPU %     MEM USAGE / LIMIT     MEM %
+emr-production_nginx_1     0.00%     8.785MiB / 7.755GiB   0.11%
+emrflex-app                0.20%     139.1MiB / 7.755GiB   1.75%
+emr-production_openmrs_1   0.37%     1.18GiB / 7.755GiB    15.22%
+emr-production_db_1        0.03%     301.9MiB / 7.755GiB   3.80%
+
+--- PERSISTENT DATA VOLUMES ---
+DRIVER    VOLUME NAME
+local     0c52d6928e5b6cae47e100859ffad857d01fcf6b3e90737e1eca49744ac66527
+local     6a8d0e7d4a9452d297f2f592927ae4d6ef74f4a97e8c1de6185a87f5677ed33b
+local     6f433e3428e85cf2801a172d47be588ed8d27ed45e68b875794e2c90f97e172e
+local     7f1556f82c1ffb8978447837aee6e7b93b0710d9694edeb95c015b7a4f553426
+local     18bb1ff4f8a26046142bd53278e1cda126c18f33e689e421e526659f661c53e7
+local     31d089fdb27c60ed572dd315eea5e60081d44f015d90d30134e21a5614c85df3
+local     41f7dd7ce8b62e046d9936a42a76d5b0536ea988cbbefa0b71bf021a84830a1b
+local     51b81af36e494cb701199c685b731e7b8e8279d2e6ec450bebdbdf4dcdc94844
+local     72a8d66294b6a2e03e253790d3fd10252383f2f9ca2d295bf3f0435b6f4e4c27
+local     293df3cf78e09c6e5c7a1f4e0ee232836c085da98e28c0d2dd234675255d80b9
+local     6931657546ff9bffb71378177b4e6e39045faa009afae7410e7e868704c50477
+local     app_postgres_data
+local     b0253ec3268119eacef1b41da983a23f2ec1dbee3bd6d164e952933c682dc70a
+local     d176b6c3fdb2ebd1808f657d07fbbfa8a3e759d1af124b4154a55e9ff3ec6800
+local     emr-production_db_data
+local     f48c4d2213d1c4f0c74b7678d8be578425b9ab9866c3a9c4c81a4ff615aa4e24
+local     fbd6dda370d5fb7fdc5b9e1ed9db6cc85b76758873af389b5c0f81708b0cc9ff

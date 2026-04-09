@@ -38,7 +38,7 @@ interface DoctorConsultationProps {
 }
 
 export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, patient, history, onComplete, onAutosave, onBack, onViewInvestigations, config, readOnly = false, drugStocks }) => {
-    const [activeTab, setActiveTab] = useState('overview');
+    const [activeTab, setActiveTab] = useState(readOnly ? 'clerking' : 'overview');
     const [showPreview, setShowPreview] = useState(false);
     const [previewType, setPreviewType] = useState<'encounter' | 'certificate' | 'referral'>('encounter');
     const [viewHistoryVisit, setViewHistoryVisit] = useState<Visit | null>(null);
@@ -87,9 +87,9 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
     };
 
     // --- Persistent Longitudinal States ---
-    const [allergies, setAllergies] = useState<string[]>(patient.allergies || []);
-    const [familyHistory, setFamilyHistory] = useState<string[]>(patient.familyHistory || []);
-    const [chronicConditions, setChronicConditions] = useState<string[]>(patient.chronicConditions || []);
+    const [allergies, setAllergies] = useState<string[]>(visit.medicalHistory?.allergies || patient.allergies || []);
+    const [familyHistory, setFamilyHistory] = useState<string[]>(visit.medicalHistory?.familyHistory || patient.familyHistory || []);
+    const [chronicConditions, setChronicConditions] = useState<string[]>(visit.medicalHistory?.chronicConditions || patient.chronicConditions || []);
     const [regularMeds] = useState<Prescription[]>(patient.regularMeds || []);
 
     // --- Session-Specific States ---
@@ -99,6 +99,9 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
     const [presentingComplaints, setPresentingComplaints] = useState(visit.presentingComplaints || '');
     const [socialLifestyleHistory, setSocialLifestyleHistory] = useState(visit.socialLifestyleHistory || ''); 
     const [physicalExam, setPhysicalExam] = useState<PhysicalExam>(visit.physicalExam || { generalAppearance: 'Satisfactory', cvs: 'Normal', respiratory: 'Normal', abdomen: 'Normal', cns: 'Normal', musculoskeletal: 'Normal', focusedExam: '' });
+    const initialPrescriptions = useMemo(() => visit.prescriptions ?? [], [visit.id, visit.prescriptions]);
+    const initialMentalHealthAssessments = useMemo(() => visit.mentalHealth?.assessments ?? [], [visit.id, visit.mentalHealth?.assessments]);
+    const initialMentalHealthNotes = useMemo(() => visit.mentalHealth?.notes ?? '', [visit.id, visit.mentalHealth?.notes]);
     
     // --- Custom Hooks for Complex Logic ---
     const {
@@ -113,13 +116,15 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
         addPrescription,
         addDrugGroup,
         handleRepeatLastRx
-    } = usePrescription(visit.prescriptions || [], drugStocks);
+    } = usePrescription(initialPrescriptions, drugStocks);
 
     const {
         mhAssessments,
+        setMhAssessments,
         mhNotes,
+        setMhNotes,
         handleScoreMH
-    } = useMentalHealth(visit.mentalHealth?.assessments || [], visit.mentalHealth?.notes || '');
+    } = useMentalHealth(initialMentalHealthAssessments, initialMentalHealthNotes);
     
     // --- Plan & Treatment ---
     const [orders, setOrders] = useState<InvestigationOrder[]>(visit.investigationOrders || []);
@@ -148,13 +153,17 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
     const [newAdvice, setNewAdvice] = useState('');
 
     const draftStorageKey = useMemo(() => `doctor-consult-draft:${visit.id || patient.id}`, [visit.id, patient.id]);
+    const areStringListsEqual = (left: string[] = [], right: string[] = []) =>
+        left.length === right.length && left.every((value, index) => value === right[index]);
 
     useEffect(() => {
-        setLocalFHList(config.familyHistoryCatalog || []);
+        const nextFamilyHistoryCatalog = config.familyHistoryCatalog || [];
+        setLocalFHList((prev) => (areStringListsEqual(prev, nextFamilyHistoryCatalog) ? prev : nextFamilyHistoryCatalog));
     }, [config.familyHistoryCatalog]);
 
     useEffect(() => {
-        setLocalConditionsList(config.chronicConditionsCatalog || []);
+        const nextChronicConditionsCatalog = config.chronicConditionsCatalog || [];
+        setLocalConditionsList((prev) => (areStringListsEqual(prev, nextChronicConditionsCatalog) ? prev : nextChronicConditionsCatalog));
     }, [config.chronicConditionsCatalog]);
 
     const handleVitalsChange = (field: keyof Vitals, value: any) => {
@@ -319,6 +328,40 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
             return `${Date.now()}`;
         }
     }, [localDraftData]);
+
+    useEffect(() => {
+        setVitals(visit.vitals || {
+            height: 0, weight: 0, bmi: 0, systolicBP: 0, diastolicBP: 0, heartRate: 0, pulseVolume: 'Normal', pulseRhythm: 'Regular', spo2: 98, visionLeft: '6/6', visionRight: '6/6'
+        });
+        setPresentingComplaints(visit.presentingComplaints || '');
+        setSocialLifestyleHistory(visit.socialLifestyleHistory || '');
+        setPhysicalExam(visit.physicalExam || { generalAppearance: 'Satisfactory', cvs: 'Normal', respiratory: 'Normal', abdomen: 'Normal', cns: 'Normal', musculoskeletal: 'Normal', focusedExam: '' });
+        setAllergies(visit.medicalHistory?.allergies || patient.allergies || []);
+        setFamilyHistory(visit.medicalHistory?.familyHistory || patient.familyHistory || []);
+        setChronicConditions(visit.medicalHistory?.chronicConditions || patient.chronicConditions || []);
+        setPrescriptions(visit.prescriptions || []);
+        setOrders(visit.investigationOrders || []);
+        setProblems(visit.problems || []);
+        setAdvice(visit.advice || []);
+        setDoctorSummary(visit.doctorSummary || '');
+        setNextReviewDate(visit.nextReviewDate || '');
+        setDoctorCharge(visit.doctorCharge || (visit.assignedDoctorName ? config.doctorCharges[visit.assignedDoctorName] || 1500 : 1500));
+        setNoteForNurse(visit.noteForNurse || '');
+        setMhAssessments(visit.mentalHealth?.assessments || []);
+        setMhNotes(visit.mentalHealth?.notes || '');
+        setNewOrderName('');
+        setTempAllergy('');
+        setTempFH('');
+        setTempCondition('');
+        setTempDiagnosis('');
+        setNewAdvice('');
+        setActiveTab(readOnly ? 'clerking' : 'overview');
+        setIsEditingVitals(false);
+        setVitalErrors({});
+    // This reset should only happen when we actually switch encounter/patient mode.
+    // Depending on whole prop objects here can create render loops when parent objects
+    // are recreated with the same values.
+    }, [visit.id, patient.id, readOnly]);
 
     useEffect(() => {
         autosaveSignatureRef.current = currentEncounterSignature;
@@ -564,7 +607,7 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
     };
 
     const TabButton = ({ id, label, icon: Icon }: any) => (
-        <button onClick={() => setActiveTab(id)} className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all shrink-0 ${activeTab === id ? 'bg-[#102a3a] text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'}`}>
+        <button type="button" onClick={() => setActiveTab(id)} className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all shrink-0 ${activeTab === id ? 'bg-[#102a3a] text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'}`}>
             <Icon size={16} /> {label}
         </button>
     );
@@ -582,15 +625,16 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
                     medicalCertificate={medicalCertificate}
                     medicalReferral={medicalReferral}
                     onPreview={(type) => { setPreviewType(type); setShowPreview(true); }}
+                    onOpenInvestigations={onViewInvestigations}
                     onFinalize={handleSaveSession}
                     saveState={saveState}
                     lastSavedAt={lastSavedAt}
                     readOnly={readOnly}
                 />
 
-                <div onBlurCapture={handleFormBlurCapture} className={`flex-1 overflow-auto pr-2 -mr-2 scroll-smooth ${readOnly ? 'pointer-events-none opacity-90 select-none' : ''}`}>
+                <div onBlurCapture={handleFormBlurCapture} className={`flex-1 overflow-auto pr-2 -mr-2 scroll-smooth ${readOnly ? 'opacity-95' : ''}`}>
                     {saveError && (
-                        <div className="bg-red-50 border border-red-200 p-2 text-center text-[10px] font-bold text-red-700 uppercase tracking-widest sticky top-0 z-40 no-print rounded-t-xl">
+                        <div className="sticky top-0 z-40 rounded-t-xl border border-red-200 bg-red-50 p-2 text-center text-sm font-semibold text-red-700 no-print">
                             {saveError}
                         </div>
                     )}
@@ -618,7 +662,7 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
                         </div>
                     )}
                     {readOnly && (
-                        <div className="bg-amber-50 border-b border-amber-200 p-2 text-center text-[10px] font-bold text-amber-700 uppercase tracking-widest sticky top-0 z-40 no-print rounded-t-xl">
+                        <div className="sticky top-0 z-40 rounded-t-xl border-b border-amber-200 bg-amber-50 p-2 text-center text-sm font-semibold text-amber-700 no-print">
                             Read Only Mode - Encounter Finalized
                         </div>
                     )}
@@ -636,10 +680,10 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
                             {isEditingVitals && !readOnly && (
                                 <div className="mb-6 bg-white p-6 rounded-2xl shadow-xl border-2 border-teal-100 animate-in zoom-in-95 duration-200">
                                     <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-                                        <h3 className="text-xs font-black text-teal-700 flex items-center gap-2 uppercase tracking-widest">
+                                        <h3 className="flex items-center gap-2 text-sm font-semibold text-teal-700">
                                             <HeartPulse size={18} /> Update Vital Signs
                                         </h3>
-                                        <button onClick={() => setIsEditingVitals(false)} className="text-slate-400 hover:text-red-500 transition-colors">
+                                        <button type="button" onClick={() => setIsEditingVitals(false)} className="text-slate-400 hover:text-red-500 transition-colors" aria-label="Close vital signs editor">
                                             <X size={20} />
                                         </button>
                                     </div>
@@ -656,8 +700,9 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
                                     </div>
                                     <div className="mt-6 flex justify-end">
                                         <button 
+                                            type="button"
                                             onClick={() => setIsEditingVitals(false)}
-                                            className="px-6 py-2 bg-teal-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-teal-100 hover:bg-teal-700 transition-all active:scale-95"
+                                            className="btn-primary px-6 py-2"
                                         >
                                             Done Updating
                                         </button>
@@ -674,8 +719,9 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
                             <div className="h-4 w-[1px] bg-slate-200 mx-2"></div>
                             {onViewInvestigations && (
                                 <button 
+                                    type="button"
                                     onClick={onViewInvestigations}
-                                    className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all shrink-0 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-100"
+                                    className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition-all shrink-0 hover:bg-indigo-100"
                                 >
                                     <FlaskConical size={16} /> Investigation Center
                                 </button>
@@ -698,6 +744,48 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
 
                             <LabResultsReview results={visit.investigationResults || []} />
 
+                            {(prescriptions.length > 0 || orders.length > 0) && (
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    {prescriptions.length > 0 && (
+                                        <div className="border border-slate-100 rounded-2xl p-6 bg-white shadow-sm">
+                                            <h3 className="mb-4 text-sm font-semibold text-slate-600">Prescription summary</h3>
+                                            <div className="space-y-3">
+                                                {prescriptions.map((rx) => (
+                                                    <div key={`review-rx-${rx.id}`} className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+                                                        <div className="text-sm font-black text-slate-900">{rx.medicationName} {rx.strength}</div>
+                                                        <div className="mt-1 text-xs font-medium text-slate-500">
+                                                            {rx.dosage} • {rx.frequency} • {rx.duration}
+                                                        </div>
+                                                        {rx.instructions ? (
+                                                            <div className="text-[11px] text-slate-500 mt-2">{rx.instructions}</div>
+                                                        ) : null}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {orders.length > 0 && (
+                                        <div className="border border-slate-100 rounded-2xl p-6 bg-white shadow-sm">
+                                            <h3 className="mb-4 text-sm font-semibold text-slate-600">Investigation orders</h3>
+                                            <div className="space-y-3">
+                                                {orders.map((order) => (
+                                                    <div key={`review-order-${order.id}`} className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+                                                        <div className="text-sm font-black text-slate-900">{order.testName}</div>
+                                                        <div className="mt-1 text-xs font-medium text-slate-500">
+                                                            {order.priority} • {order.status}
+                                                        </div>
+                                                        {order.reason ? (
+                                                            <div className="text-[11px] text-slate-500 mt-2">{order.reason}</div>
+                                                        ) : null}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
                             <div className="border border-slate-100 rounded-2xl p-6 bg-white shadow-sm">
                                 <TrendAnalysis visits={[...(history || []), visit]} />
                             </div>
@@ -705,7 +793,7 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
                     )}
 
                     {activeTab === 'clerking' && (
-                        <div className="space-y-10 animate-in fade-in duration-300">
+                        <div className={`space-y-10 animate-in fade-in duration-300 ${readOnly ? 'select-text' : ''}`}>
                             <ClerkingSection 
                                 presentingComplaints={presentingComplaints}
                                 setPresentingComplaints={setPresentingComplaints}
@@ -814,11 +902,11 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
                             <div className="bg-indigo-600 p-2 rounded-xl text-white shadow-lg">
                                 <Printer size={20} />
                             </div>
-                            <h2 className="text-lg font-bold text-slate-900 tracking-tight uppercase tracking-widest">Report Preview</h2>
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900">Report preview</h2>
                         </div>
                         <div className="flex gap-3">
-                            <button onClick={() => setShowPreview(false)} className="px-6 py-2 border border-slate-200 rounded-xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-sm">Dismiss</button>
-                            <button onClick={handlePrint} className="px-8 py-2 bg-indigo-600 text-white rounded-xl flex items-center gap-2 font-bold shadow-lg hover:bg-indigo-700 transition-all active:scale-95 text-sm"><Printer size={18} /> Print to PDF</button>
+                            <button type="button" onClick={() => setShowPreview(false)} className="px-6 py-2 border border-slate-200 rounded-xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-sm">Dismiss</button>
+                            <button type="button" onClick={handlePrint} className="px-8 py-2 bg-indigo-600 text-white rounded-xl flex items-center gap-2 font-bold shadow-lg hover:bg-indigo-700 transition-all active:scale-95 text-sm"><Printer size={18} /> Print to PDF</button>
                         </div>
                     </div>
                     <div className="flex-1 overflow-auto p-8 flex justify-center bg-slate-800/30">
@@ -836,9 +924,9 @@ export const DoctorConsultation: React.FC<DoctorConsultationProps> = ({ visit, p
                             <div className="bg-slate-800 p-2 rounded-xl text-white shadow-lg">
                                 <Eye size={20} />
                             </div>
-                            <h2 className="text-lg font-bold text-slate-900 tracking-tight uppercase tracking-widest">Visit Summary: {new Date(viewHistoryVisit.date).toLocaleDateString('en-GB')}</h2>
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900">Visit summary: {new Date(viewHistoryVisit.date).toLocaleDateString('en-GB')}</h2>
                         </div>
-                        <button onClick={() => setViewHistoryVisit(null)} className="px-8 py-2 bg-slate-800 text-white rounded-xl font-bold shadow-lg hover:bg-black transition-all text-sm">Close</button>
+                        <button type="button" onClick={() => setViewHistoryVisit(null)} className="px-8 py-2 bg-slate-800 text-white rounded-xl font-bold shadow-lg hover:bg-black transition-all text-sm">Close</button>
                     </div>
                     <div className="flex-1 overflow-auto p-8 flex justify-center bg-slate-800/20">
                         <div className="bg-white shadow-2xl rounded-sm">

@@ -1,0 +1,31 @@
+sr_code,source_name,stage_display_name,stage_generic_name,previous_ciel_uuid,matched_uuid,matched_ocl_name,match_type,will_update
+00501502,Adrenaline/Epinephrin Inj BP/USP 1mg/1ml Amp.,Adrenaline hydrochloride,Adrenaline hydrochloride,264b49d3-da2b-ad23-b1ca-3fc49d6fd10b,264b49d3-da2b-ad23-b1ca-3fc49d6fd10b,Adrenaline hydrochloride,EXISTING_UUID,yes
+00902901,"Bimatoprost Ophthalmic Susp.300mcg/ml,3ml Vial",Bimatoprost,Bimatoprost,ef0db38c-ef60-5456-c16d-8a7a3eb1699a,ef0db38c-ef60-5456-c16d-8a7a3eb1699a,Bimatoprost,EXISTING_UUID,yes
+01203602,Carboplatin Inj. BP/USP 450mg/45mLVial,Carboplatin,Carboplatin,9f4040bd-1782-f174-1890-af4928375bc2,9f4040bd-1782-f174-1890-af4928375bc2,Carboplatin,EXISTING_UUID,yes
+00101502,Cefotaxime for Inj. USP/BP 1g Vial,Cefotaxime sodium,Cefotaxime sodium,3fb4a5ed-81f9-89cc-427c-b2c837e36a18,3fb4a5ed-81f9-89cc-427c-b2c837e36a18,Cefotaxime sodium,EXISTING_UUID,yes
+00101704,Ceftriaxone for Inj USP 1g Vial,Ceftriaxone sodium,Ceftriaxone sodium,0aa0a36a-c5cc-c56d-db5e-806338390310,0aa0a36a-c5cc-c56d-db5e-806338390310,Ceftriaxone sodium,EXISTING_UUID,yes
+00101406,Cefuroxime Inj USP/BP 750mg Vial,Cefuroxime,Cefuroxime,a2a0b629-9326-1336-3dc6-9c391afa5ba3,a2a0b629-9326-1336-3dc6-9c391afa5ba3,Cefuroxime,EXISTING_UUID,yes
+00101602,Ceftazidime for Inj. 1g USP/BP Vial,Avibactam / ceftazidime,Avibactam / ceftazidime,44b6317e-9f7a-a8ee-a442-a489b8479a13,44b6317e-9f7a-a8ee-a442-a489b8479a13,Avibactam / ceftazidime,EXISTING_UUID,yes
+00900101,"Ciprofloxacin Eye drop BP/USP 0.3%, 5ml Vial",Ciprofloxacin / dexamethasone,Ciprofloxacin / dexamethasone,ea129da9-f9b4-437d-a072-cdd9d46b3605,ea129da9-f9b4-437d-a072-cdd9d46b3605,Ciprofloxacin / dexamethasone,EXISTING_UUID,yes
+01203702,Cisplatin Inj BP/USP 50mg/50ml Vial,Cisplatin,Cisplatin,cf9f47d6-65fa-6fc5-ebb0-3f071f8bcee8,cf9f47d6-65fa-6fc5-ebb0-3f071f8bcee8,Cisplatin,EXISTING_UUID,yes
+00204701,Enoxaparin Inj USP 4000IU/0.4mLPFS/Vial BP/Eur Ph,Enoxaparin,Enoxaparin,5668f2a8-4fde-b745-237c-d22a21f0fd89,5668f2a8-4fde-b745-237c-d22a21f0fd89,Enoxaparin,EXISTING_UUID,yes
+00204702,Enoxaparin Inj USP 6000IU/0.6mLPFS/Vial BP/Eur Ph,Enoxaparin,Enoxaparin,5668f2a8-4fde-b745-237c-d22a21f0fd89,5668f2a8-4fde-b745-237c-d22a21f0fd89,Enoxaparin,EXISTING_UUID,yes
+01206101,"Filgrastim Inj 300mcg in0.5mL-1ml, PFS/Vial",Filgrastim,Filgrastim,2dcfdf6a-3445-f1f5-b37b-60eee3e32a17,2dcfdf6a-3445-f1f5-b37b-60eee3e32a17,Filgrastim,EXISTING_UUID,yes
+00200302,Furosemide (Frusemide) Inj. BP/USP 20mg/2ml Amp.,Amiloride / furosemide,Amiloride / furosemide,c2928501-f983-43d0-9e42-857d937a83b1,c2928501-f983-43d0-9e42-857d937a83b1,Amiloride / furosemide,EXISTING_UUID,yes
+01202001,Gemcitabine HCl Inj USP 200mg Vial,Gemcitabine,Gemcitabine,ac07c596-d885-ac89-c6cd-306e14550dec,ac07c596-d885-ac89-c6cd-306e14550dec,Gemcitabine,EXISTING_UUID,yes
+00401101,"Glucose/Dextrose Injection 5%, BP/USP 500ml Bot.",Glucose 50 MG/ML / Sodium Chloride 0.0769 MEQ/ML Injectable Solution,Glucose 50 MG/ML / Sodium Chloride 0.0769 MEQ/ML Injectable Solution,53910728-f891-4ea3-d6d4-e0bc288c89bb,53910728-f891-4ea3-d6d4-e0bc288c89bb,Glucose 50 MG/ML / Sodium Chloride 0.0769 MEQ/ML Injectable Solution,EXISTING_UUID,yes
+00405301,Human Albumin Sol. 20% BP 50ml Bot.,Human Albumin Sol. 20% BP 50ml Bot.,Human Albumin Sol. 20% BP 50ml Bot.,,,,NO_MATCH,no
+01502102,Lidocaine (Lignocaine)HCl Inj. 2% BP 20ml Vial,Lidocaine / tetracaine,Lidocaine / tetracaine,56ddfea8-4696-4495-ad17-0865d47f3543,56ddfea8-4696-4495-ad17-0865d47f3543,Lidocaine / tetracaine,EXISTING_UUID,yes
+00702601,Medroxyprogesterone Inj USP/BP 150mg/1ml Vial,Medroxyprogesterone,Medroxyprogesterone,388fe7f7-f63f-4886-a01f-f1b01208c815,388fe7f7-f63f-4886-a01f-f1b01208c815,Medroxyprogesterone,EXISTING_UUID,yes
+00102102,Meropenem Inj USP/BP 1g Vial,Meropenem,Meropenem,470974f1-8c0d-fbc1-6351-6a0d53dfe7b6,470974f1-8c0d-fbc1-6351-6a0d53dfe7b6,Meropenem,EXISTING_UUID,yes
+00105203,Metronidazole Inj USP/BP 500mg/100ml Bot.,Metronidazole,Metronidazole,34f30085-a7bc-478b-80f0-2153fffa96bb,34f30085-a7bc-478b-80f0-2153fffa96bb,Metronidazole,EXISTING_UUID,yes
+00904101,Moxifloxacin HCl ophthalmicsol. 0.5% USP 5ml Vial,Moxifloxacin hydrochloride,Moxifloxacin hydrochloride,29e132cc-664d-a6c1-ab92-2c6c5481782c,29e132cc-664d-a6c1-ab92-2c6c5481782c,Moxifloxacin hydrochloride,EXISTING_UUID,yes
+00903201,"Nepafenac Ophthalmic Susp.0.1%,3ml -5ml Vial",Nepafenac,Nepafenac,41c9496a-fefd-b697-0bb9-60ab6186c21b,41c9496a-fefd-b697-0bb9-60ab6186c21b,Nepafenac,EXISTING_UUID,yes
+00303103,Ondansetron Inj 8mg/4ml Amp.,Ondansetron,Ondansetron,46031922-78b5-4e42-8f88-66417abeb8d1,46031922-78b5-4e42-8f88-66417abeb8d1,Ondansetron,EXISTING_UUID,yes
+00303307,"Paracetamol Infu. 10mg/ml,100ml",Paracetamol,Paracetamol,2f2247d7-febe-93c3-a9c8-4a5a4f62ef6a,2f2247d7-febe-93c3-a9c8-4a5a4f62ef6a,Acetaminophen,EXISTING_UUID,yes
+01104601,Povidone Iodine Sol.10% USP/BP 500ml Bot.,Povidone-iodine,Povidone-iodine,f1a73169-40eb-4bb9-9711-7c5016bce081,f1a73169-40eb-4bb9-9711-7c5016bce081,Povidone-iodine,EXISTING_UUID,yes
+00800701,Ranitidine Inj USP/BP 50mg/2ml Amp.,Ranitidine,Ranitidine,556bb645-225d-9828-1d0e-91f7caed5395,556bb645-225d-9828-1d0e-91f7caed5395,Ranitidine,EXISTING_UUID,yes
+00401003,Sodium Chloride for IV Infu.0.9% BP/USP 500ml Bott.,Monopotassium phosphate 0.259% / sodium phosphate 2.9% injection solution,Monopotassium phosphate 0.259% / sodium phosphate 2.9% injection solution,f648c120-95c8-a107-f3d3-7044b49d0ef0,f648c120-95c8-a107-f3d3-7044b49d0ef0,Monopotassium phosphate 0.259% / sodium phosphate 2.9% injection solution,EXISTING_UUID,yes
+00205903,Tranexamic acid Inj BP 500mg/5ml Amp.,Tranexamic acid,Tranexamic acid,3d0ea319-7b23-0e63-e0bb-50a88b8876e4,3d0ea319-7b23-0e63-e0bb-50a88b8876e4,Tranexamic acid,EXISTING_UUID,yes
+01205102,Trastuzumab Inj. 440mgVial in 20ml (With Solvent),Trastuzumab,Trastuzumab,ef5bb57f-7aa9-60c3-da58-eea074316ae2,ef5bb57f-7aa9-60c3-da58-eea074316ae2,Trastuzumab,EXISTING_UUID,yes
+00103501,Vancomycin Inj USP/BP 500mg Vial,Vancomycin,Vancomycin,3df27adf-4224-8f94-e443-e7c02f307bfd,3df27adf-4224-8f94-e443-e7c02f307bfd,Vancomycin,EXISTING_UUID,yes

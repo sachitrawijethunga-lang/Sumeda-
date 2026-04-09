@@ -47,7 +47,7 @@ const getAllowedConceptClasses = (searchEndpoint?: string) => {
     const endpoint = (searchEndpoint || '').toLowerCase();
 
     if (endpoint.includes('/tests/')) {
-        return ['test', 'procedure'];
+        return ['test', 'procedure', 'labset', 'convset', 'misc order'];
     }
 
     if (endpoint.includes('/diagnoses/')) {
@@ -55,7 +55,7 @@ const getAllowedConceptClasses = (searchEndpoint?: string) => {
     }
 
     if (endpoint.includes('/allergies/')) {
-        return ['finding', 'drug', 'symptom/finding', 'symptom', 'allergy'];
+        return ['allergy'];
     }
 
     if (endpoint.includes('/drugs/')) {

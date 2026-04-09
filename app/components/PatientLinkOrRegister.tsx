@@ -141,7 +141,7 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
     if (mode === 'REGISTER') {
         return (
             <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100 mb-8">
-                <button onClick={() => setMode('CHOICE')} className="text-teal-600 font-bold text-sm mb-6 hover:underline">
+                <button type="button" onClick={() => setMode('CHOICE')} className="text-teal-600 font-semibold text-sm mb-6 hover:underline">
                     &larr; Back
                 </button>
                 <PatientRegistration 
@@ -157,7 +157,7 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
     if (mode === 'LINK') {
         return (
             <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100 mb-8 max-w-md mx-auto">
-                <button onClick={() => setMode('CHOICE')} className="text-teal-600 font-bold text-sm mb-6 hover:underline">
+                <button type="button" onClick={() => setMode('CHOICE')} className="text-teal-600 font-bold text-sm mb-6 hover:underline">
                     &larr; Back
                 </button>
                 <h2 className="text-2xl font-black text-slate-800 mb-2">Link Existing Record</h2>
@@ -180,7 +180,7 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
 
                 <div className="space-y-4">
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">NIC / Passport Number *</label>
+                        <label className="field-label ml-1">NIC or passport number</label>
                         <input 
                             type="text" 
                             value={nic}
@@ -191,11 +191,11 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
                             className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-teal-50 focus:border-teal-400 transition-all mt-1"
                             placeholder="e.g., 851234567V"
                         />
-                        {fieldErrors.nic ? <p className="text-xs text-red-600 mt-1">{fieldErrors.nic}</p> : null}
+                        {fieldErrors.nic ? <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.nic}</p> : null}
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Email *</label>
+                        <label className="field-label ml-1">Email</label>
                         <input 
                             type="email" 
                             value={email}
@@ -206,11 +206,11 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
                             className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-teal-50 focus:border-teal-400 transition-all mt-1"
                             placeholder="you@example.com"
                         />
-                        {fieldErrors.email ? <p className="text-xs text-red-600 mt-1">{fieldErrors.email}</p> : null}
+                        {fieldErrors.email ? <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.email}</p> : null}
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Full Name *</label>
+                        <label className="field-label ml-1">Full name</label>
                         <input
                             type="text"
                             value={fullName}
@@ -221,11 +221,11 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
                             className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-teal-50 focus:border-teal-400 transition-all mt-1"
                             placeholder="Enter your full name"
                         />
-                        {fieldErrors.fullName ? <p className="text-xs text-red-600 mt-1">{fieldErrors.fullName}</p> : null}
+                        {fieldErrors.fullName ? <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.fullName}</p> : null}
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Date of Birth *</label>
+                        <label className="field-label ml-1">Date of birth</label>
                         <input
                             type="date"
                             value={dob}
@@ -236,10 +236,11 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
                             max={new Date().toISOString().split('T')[0]}
                             className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-teal-50 focus:border-teal-400 transition-all mt-1"
                         />
-                        {fieldErrors.dob ? <p className="text-xs text-red-600 mt-1">{fieldErrors.dob}</p> : null}
+                        {fieldErrors.dob ? <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.dob}</p> : null}
                     </div>
                     
                     <button 
+                        type="button"
                         onClick={handleLink}
                         disabled={isLoading}
                         className="w-full flex items-center justify-center gap-2 p-4 bg-teal-600 text-white rounded-2xl hover:bg-teal-700 transition-all font-black shadow-xl shadow-teal-200 disabled:opacity-50"
@@ -258,6 +259,7 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <button 
+                    type="button"
                     onClick={() => setMode('LINK')}
                     className="flex flex-col items-center p-8 border-2 border-slate-100 rounded-3xl hover:border-teal-500 hover:bg-teal-50 transition-all group"
                 >
@@ -272,6 +274,7 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
                 </button>
 
                 <button 
+                    type="button"
                     onClick={() => setMode('REGISTER')}
                     className="flex flex-col items-center p-8 border-2 border-slate-100 rounded-3xl hover:border-teal-500 hover:bg-teal-50 transition-all group"
                 >
@@ -286,8 +289,8 @@ export const PatientLinkOrRegister: React.FC<PatientLinkOrRegisterProps> = ({ on
                 </button>
             </div>
             
-            <button onClick={onCancel} className="mt-10 text-slate-400 hover:text-slate-600 font-medium text-sm transition-colors">
-                Cancel and Sign Out
+            <button type="button" onClick={onCancel} className="mt-10 text-slate-500 hover:text-slate-700 font-medium text-sm transition-colors">
+                Back to Login
             </button>
         </div>
     );

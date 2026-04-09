@@ -1,20 +1,83 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# EMRFlex App
 
-# Run and deploy your AI Studio app
+Production EMR frontend + backend service (Vite + React + Express + Prisma).
 
-This contains everything you need to run your app locally.
+## Prerequisites
 
-View your app in AI Studio: https://ai.studio/apps/8260683b-794c-4570-9abf-9e54418c6df8
+- Node.js `>=20 <21`
+- npm
+- PostgreSQL/OpenMRS endpoints configured via environment variables
 
-## Run Locally
+## Environment
 
-**Prerequisites:**  Node.js
+Copy and adjust:
 
+```bash
+cp .env.example .env
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Required runtime variables include:
+
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `OPENMRS_API_USERNAME`
+- `OPENMRS_API_PASSWORD`
+- `CORS_ORIGIN`
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+## Production Start
+
+```bash
+npm run build
+npm run start
+```
+
+## Validation Commands
+
+```bash
+npm run lint
+npm run test:unit
+npm run build
+npm run smoke
+```
+
+Note: `npm run smoke` requires the app to be running at `http://localhost:3000` (or configure `BASE_URL`).
+
+## Baseline Regression Run
+
+Create a dedicated test env file first:
+
+```bash
+cp tests/.env.test.example tests/.env.test
+```
+
+Then fill in the real database, OpenMRS, and seeded test-account credentials. The baseline runner will:
+
+- start the app on the test port from `tests/.env.test`
+- pre-clean old `Playwright Baseline Patient` records
+- run the focused Playwright safety-net suite
+- write JSON output to `test-results/baseline-report.json`
+- post-clean test-created patient records
+
+Run it with:
+
+```bash
+npm run test:baseline
+```
+
+Set `EMR_BASELINE_PROJECTS=chromium` in `tests/.env.test` if you want the first baseline capture to stay on a single browser.
+
+## Deployment And Migration Safety
+
+```bash
+npm run deploy:validate
+npm run db:backup:check -- /absolute/path/to/openmrs-backup.sql
+```
+
+See `docs/SAFE_ROLLOUT.md` and `docs/PRISMA_MIGRATION_GUARDRAILS.md` before changing the production rollout or Prisma workflow.

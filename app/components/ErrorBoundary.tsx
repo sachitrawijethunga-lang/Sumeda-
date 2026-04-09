@@ -69,21 +69,21 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             
             <button
               onClick={this.handleRetry}
-              className="w-full px-4 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-all active:scale-95 text-sm tracking-wider uppercase"
+              className="btn-danger w-full"
             >
               Try Again
             </button>
 
             <button
               onClick={() => window.location.reload()}
-              className="w-full px-4 py-3 mt-3 border border-red-200 text-red-700 font-bold rounded-xl hover:bg-red-50 transition-all text-sm tracking-wider uppercase"
+              className="btn-secondary mt-3 w-full border-red-200 text-red-700 hover:bg-red-50"
             >
               Reload Page
             </button>
 
             <button
               onClick={() => window.location.assign('/')}
-              className="w-full px-4 py-3 mt-3 border border-slate-200 text-slate-700 font-bold rounded-xl hover:bg-slate-50 transition-all text-sm tracking-wider uppercase"
+              className="btn-secondary mt-3 w-full"
             >
               Return to Dashboard
             </button>

@@ -49,9 +49,6 @@ const OCL_IP_FALLBACKS = [
   "3.18.188.68",
 ];
 
-const OPENMRS_DEFAULT_DB_URL =
-  "postgresql://openmrs:StrongCommercialPassword123!@db:5432/openmrs";
-
 const CREATOR_USER_ID = Number(process.env.OPENMRS_CREATOR_USER_ID || "1");
 const DIAGNOSIS_TARGET = 50;
 const ALLERGY_TARGET = 30;
@@ -752,7 +749,10 @@ const injectSriLankanGPConcepts = async (client: Client, ids: any) => {
 async function main() {
   requireDangerConfirmation("sync-clinical-dictionary");
 
-  const dbUrl = process.env.OPENMRS_DB_URL || process.env.DATABASE_URL || OPENMRS_DEFAULT_DB_URL;
+  const dbUrl = process.env.OPENMRS_DB_URL || process.env.DATABASE_URL;
+  if (!dbUrl) {
+    throw new Error("OPENMRS_DB_URL (or DATABASE_URL) is required.");
+  }
   const dbConfig = parseDbUrl(dbUrl);
 
   const client = new Client(dbConfig);

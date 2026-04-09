@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const UI_EMAIL = process.env.EMR_UI_SMOKE_EMAIL || 'nurse@emrflex.local';
-const UI_PASSWORD = process.env.EMR_UI_SMOKE_PASSWORD || 'password123';
+const UI_PASSWORD = process.env.EMR_UI_SMOKE_PASSWORD;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -39,6 +39,10 @@ async function loginIfVisible(page, email, password) {
 }
 
 async function run() {
+  if (!UI_PASSWORD) {
+    throw new Error('EMR_UI_SMOKE_PASSWORD is required.');
+  }
+
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext();
   const page = await context.newPage();

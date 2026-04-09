@@ -33,12 +33,12 @@ export const InvestigationTrends: React.FC<InvestigationTrendsProps> = ({
                         <h3 className="text-lg font-black text-slate-800 tracking-tight flex items-center gap-2">
                             <TrendingUp className="text-teal-600" /> Longitudinal Trend Analysis
                         </h3>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Visualize patient progress over time</p>
+                        <p className="mt-1 text-sm text-slate-500">Visualize patient progress over time.</p>
                     </div>
                     <div className="w-full md:w-72">
-                        <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-widest">Select Parameter</label>
+                        <label className="field-label">Select parameter</label>
                         <select 
-                            className="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-teal-500/20 transition-all outline-none"
+                            className="field-input bg-slate-50 px-4 py-3 text-sm font-semibold"
                             value={selectedTest || ''}
                             onChange={e => onSelectTest(e.target.value)}
                         >
@@ -103,15 +103,15 @@ export const InvestigationTrends: React.FC<InvestigationTrendsProps> = ({
             {/* Quick Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm">
-                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Tests</div>
+                    <div className="text-sm font-medium text-slate-500">Total tests</div>
                     <div className="text-3xl font-black text-slate-800">{allInvestigationsCount}</div>
                 </div>
                 <div className="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm">
-                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Abnormal Flags</div>
+                    <div className="text-sm font-medium text-slate-500">Abnormal flags</div>
                     <div className="text-3xl font-black text-red-600">{abnormalCount}</div>
                 </div>
                 <div className="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm">
-                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Last Updated</div>
+                    <div className="text-sm font-medium text-slate-500">Last updated</div>
                     <div className="text-xl font-black text-slate-800">{lastUpdated}</div>
                 </div>
             </div>

@@ -39,7 +39,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
     return (
         <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="font-black text-slate-400 uppercase text-[10px] tracking-widest underline decoration-slate-200 underline-offset-4">Diagnoses / Impressions</h3>
+                <h3 className="text-base font-black tracking-tight text-slate-700 underline decoration-slate-200 underline-offset-4">Diagnoses / Impressions</h3>
                 {lastPrescriptionVisit && lastPrescriptionVisit.problems && lastPrescriptionVisit.problems.length > 0 && (
                     <button 
                         type="button"
@@ -51,7 +51,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                             }));
                             setProblems(prev => [...prev, ...repeated]);
                         }}
-                        className="text-[9px] font-black text-slate-400 uppercase hover:text-slate-600 transition-all flex items-center gap-1"
+                        className="btn-ghost px-2 py-2 text-slate-500 hover:bg-slate-50 hover:text-slate-700"
                     >
                         <Clock size={12} /> Repeat Last
                     </button>
@@ -77,28 +77,28 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                         if(tempDiagnosis) setProblems([...problems, { id: Date.now().toString(), diagnosis: tempDiagnosis, isNew: true }]); 
                         setTempDiagnosis(''); 
                     }} 
-                    className="bg-slate-800 text-white px-5 h-[40px] rounded-xl hover:bg-black transition-all shadow-md active:scale-95"
+                    className="btn-primary h-[40px] px-5 bg-slate-800 hover:bg-black"
                 >
                     <Plus size={20}/>
                 </button>
             </div>
-            {searchError && <p className="text-[10px] font-black uppercase tracking-widest text-rose-500 mb-4">{searchError}</p>}
+            {searchError && <p className="mb-4 text-sm font-medium text-rose-500">{searchError}</p>}
             <div className="space-y-2">
                 <div className="flex justify-between items-center mb-1">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Active Diagnoses</span>
+                    <span className="app-kicker">Active Diagnoses</span>
                     {problems.length > 0 && (
-                        <button type="button" onClick={() => setProblems([])} className="text-[9px] font-black text-red-400 uppercase hover:text-red-600 transition-all">Clear All</button>
+                        <button type="button" onClick={() => setProblems([])} className="btn-ghost px-2 py-2 text-red-400 hover:bg-red-50 hover:text-red-600">Clear All</button>
                     )}
                 </div>
                 {(problems || []).map(p => (
-                    <div key={p.id} className="flex justify-between items-center bg-teal-50/40 border border-teal-100 px-5 py-3 rounded-2xl text-[11px] font-black text-teal-950 shadow-sm animate-in slide-in-from-left-2 uppercase tracking-tighter">
+                    <div key={p.id} className="flex items-center justify-between rounded-2xl border border-teal-100 bg-teal-50/40 px-5 py-3 text-sm font-semibold text-teal-950 shadow-sm animate-in slide-in-from-left-2">
                         <span>{p.diagnosis}</span>
-                        <button type="button" onClick={() => setProblems(problems.filter(x => x.id !== p.id))} className="text-teal-200 hover:text-red-500 transition-all">
+                        <button type="button" onClick={() => setProblems(problems.filter(x => x.id !== p.id))} className="btn-ghost px-2 py-2 text-teal-200 hover:bg-transparent hover:text-red-500" aria-label={`Remove diagnosis ${p.diagnosis}`}>
                             <X size={18}/>
                         </button>
                     </div>
                 ))}
-                {problems.length === 0 && <p className="text-[10px] text-slate-300 italic text-center py-4">No active diagnoses recorded.</p>}
+                {problems.length === 0 && <p className="py-4 text-center text-sm italic text-slate-300">No active diagnoses recorded.</p>}
             </div>
         </div>
     );

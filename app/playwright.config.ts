@@ -1,4 +1,32 @@
 import { defineConfig, devices } from '@playwright/test';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const resolveChromiumExecutablePath = () => {
+  const explicitPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  if (explicitPath && existsSync(explicitPath)) {
+    return explicitPath;
+  }
+
+  const cacheRoot = process.env.PLAYWRIGHT_BROWSERS_PATH || '/root/.cache/ms-playwright';
+  if (!existsSync(cacheRoot)) {
+    return undefined;
+  }
+
+  const chromiumDir = readdirSync(cacheRoot)
+    .filter((entry) => entry.startsWith('chromium-') && !entry.includes('headless'))
+    .sort()
+    .at(-1);
+
+  if (!chromiumDir) {
+    return undefined;
+  }
+
+  const binaryPath = join(cacheRoot, chromiumDir, 'chrome-linux64', 'chrome');
+  return existsSync(binaryPath) ? binaryPath : undefined;
+};
+
+const chromiumExecutablePath = resolveChromiumExecutablePath();
 
 /**
  * Read environment variables from file.
@@ -26,10 +54,16 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
 	use: {
 	  /* Base URL to use in actions like `await page.goto('')`. */
-	  baseURL: 'http://localhost:3000',
+	  baseURL: process.env.BASE_URL || 'http://localhost:3000',
 
 	  /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
 	  trace: 'on-first-retry',
+
+	  /* FIX FOR DOCKER: Disable Chromium Sandbox */
+	  launchOptions: {
+		args: ['--no-sandbox', '--disable-setuid-sandbox'],
+		...(chromiumExecutablePath ? { executablePath: chromiumExecutablePath } : {})
+	  }
 	},
 
   /* Configure projects for major browsers */

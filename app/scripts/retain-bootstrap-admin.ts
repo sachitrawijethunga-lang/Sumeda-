@@ -5,7 +5,10 @@ import { getPrismaClient, closePrismaClient } from '../lib/prisma.ts';
 import { requireDangerConfirmation } from './script-guards.ts';
 
 const ADMIN_IDENTIFIER = 'admin@emrflex.local';
-const ADMIN_PASSWORD = process.env.EMR_ADMIN_PASSWORD || 'Admin@2026!';
+const ADMIN_PASSWORD = process.env.EMR_ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD || ADMIN_PASSWORD.trim().length < 12) {
+  throw new Error('EMR_ADMIN_PASSWORD is required and must be at least 12 characters.');
+}
 
 async function main() {
   requireDangerConfirmation('retain-bootstrap-admin');

@@ -65,27 +65,52 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         setIsOpen(false);
     };
 
+    const listboxId = React.useId();
+    const triggerId = React.useId();
+    const activeOptionId = highlightedIndex >= 0 ? `${listboxId}-option-${highlightedIndex}` : undefined;
+
     return (
         <div className={`relative ${className}`} ref={containerRef}>
-            <div 
+            <button
+                id={triggerId}
+                type="button"
+                role="combobox"
+                aria-haspopup="listbox"
+                aria-expanded={isOpen}
+                aria-controls={listboxId}
+                aria-activedescendant={isOpen ? activeOptionId : undefined}
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full border rounded-md p-2 bg-white flex justify-between items-center cursor-pointer min-h-[40px] text-sm"
+                onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setIsOpen(true);
+                    }
+                    if (e.key === 'Escape') {
+                        setIsOpen(false);
+                    }
+                }}
+                className="field-input flex min-h-[48px] items-center justify-between px-4 py-3 text-left"
             >
-                <span className={value ? "text-gray-900" : "text-gray-400"}>
+                <span className={value ? 'text-slate-900' : 'text-slate-400'}>
                     {value ? toDisplayLabel(value) : placeholder}
                 </span>
-                <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-            </div>
+                <ChevronDown size={16} className={`transition-transform text-slate-500 ${isOpen ? 'rotate-180' : ''}`} />
+            </button>
 
             {isOpen && (
-                <div className="absolute z-50 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-hidden flex flex-col">
-                    <div className="p-2 border-b bg-gray-50 flex items-center gap-2">
-                        <Search size={14} className="text-gray-400" />
-                        <input 
+                <div className="absolute z-50 w-full mt-2 app-card max-h-72 overflow-hidden flex flex-col">
+                    <div className="p-3 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
+                        <Search size={14} className="text-slate-400" />
+                        <input
                             autoFocus
                             type="text" 
-                            className="w-full bg-transparent outline-none text-sm" 
-                            placeholder="Type to search..."
+                            role="combobox"
+                            aria-controls={listboxId}
+                            aria-expanded={isOpen}
+                            aria-autocomplete="list"
+                            aria-activedescendant={activeOptionId}
+                            className="w-full bg-transparent outline-none text-sm text-slate-800"
+                            placeholder="Search options"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             onKeyDown={(e) => {
@@ -119,43 +144,54 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                                         handleSelect(searchTerm);
                                     }
                                 }
+
+                                if (e.key === 'Escape') {
+                                    e.preventDefault();
+                                    setIsOpen(false);
+                                }
                             }}
                         />
                     </div>
-                    <div className="overflow-y-auto flex-1">
+                    <div id={listboxId} role="listbox" aria-labelledby={triggerId} className="overflow-y-auto flex-1">
                         {isLoading ? (
-                            <div className="p-4 text-center text-sm text-gray-400 italic">
+                            <div className="p-4 text-center text-sm text-slate-500">
                                 Searching...
                             </div>
                         ) : filteredOptions.length > 0 ? (
                             filteredOptions.map((opt, idx) => (
-                                <div 
+                                <button
+                                    id={`${listboxId}-option-${idx}`}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={highlightedIndex === idx}
                                     key={`${opt}-${idx}`}
+                                    onMouseEnter={() => setHighlightedIndex(idx)}
                                     onMouseDown={(e) => {
                                         e.preventDefault();
                                         handleSelect(opt);
                                     }}
-                                    className={`p-2 text-sm cursor-pointer ${highlightedIndex === idx ? 'bg-teal-50 text-teal-700' : 'hover:bg-teal-50 hover:text-teal-700'}`}
+                                    className={`w-full px-4 py-3 text-left text-sm transition-colors ${highlightedIndex === idx ? 'bg-teal-50 text-teal-800' : 'text-slate-700 hover:bg-teal-50 hover:text-teal-800'}`}
                                 >
                                     {toDisplayLabel(opt)}
-                                </div>
+                                </button>
                             ))
                         ) : (
-                            <div className="p-4 text-center text-sm text-gray-400 italic">
+                            <div className="p-4 text-center text-sm text-slate-500">
                                 {emptyMessage}
                             </div>
                         )}
                         
                         {allowCustom && searchTerm && !(options || []).includes(searchTerm) && (
-                            <div 
+                            <button
+                                type="button"
                                 onClick={() => {
                                     if(onCustomAdd) onCustomAdd(searchTerm);
                                     handleSelect(searchTerm);
                                 }}
-                                className="p-2 text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer flex items-center gap-2 font-medium border-t"
+                                className="w-full px-4 py-3 text-left text-sm bg-teal-50 text-teal-800 hover:bg-teal-100 flex items-center gap-2 font-medium border-t border-slate-100"
                             >
                                 <Plus size={14} /> Add "{searchTerm}" as new
-                            </div>
+                            </button>
                         )}
                     </div>
                 </div>

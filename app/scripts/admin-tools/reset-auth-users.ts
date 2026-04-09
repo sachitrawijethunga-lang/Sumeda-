@@ -2,7 +2,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto";
 import { Client } from "pg";
-import { requireDangerConfirmation } from './script-guards.ts';
+import { requireDangerConfirmation } from '../script-guards.ts';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -11,7 +11,10 @@ if (!databaseUrl) {
 
 const client = new Client({ connectionString: databaseUrl });
 
-const DEFAULT_PASSWORD = process.env.EMR_RESET_PASSWORD || "Admin@2026!";
+const DEFAULT_PASSWORD = process.env.EMR_RESET_PASSWORD;
+if (!DEFAULT_PASSWORD || DEFAULT_PASSWORD.trim().length < 12) {
+  throw new Error("EMR_RESET_PASSWORD is required and must be at least 12 characters.");
+}
 
 type StaffRole = "ADMIN" | "DOCTOR" | "NURSE";
 

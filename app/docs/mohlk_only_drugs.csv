@@ -1,0 +1,598 @@
+sr_code,drug_name,dose,route_or_form,uuid_present
+00700103,Dapagliflozin Tablet 10mg,10mg,Tablet,Yes
+00700102,Empagliflozin Tablet 10mg,10mg,Tablet,Yes
+00504505,"Formoterol Fumarate 6microgram with Budesonide 400microgram, Dry powder capsule (for breath induced device)",6microgram,Powder,Yes
+00504504,"Formoterol Fumarate 6microgram with Budesonide 200microgram, Dry powder capsule (for breath induced device)",6microgram,Powder,Yes
+00504503,"Budesonide 400microgram with Formoterol Fumarate 6microgram / metered dose,120 dose unit",400microgram,,Yes
+00504502,"Budesonide 200microgram with Formoterol Fumarate 6microgram / metered dose,120 dose unit",200microgram,,Yes
+00504501,"Budesonide100microgram with Formoterol Fumarate 6microgram / metered dose,120 dose unit",6microgram,,Yes
+00504201,Indacaterol 110microgram and Glycopyrronium 50microgram Dry Powder Capsule,110microgram,Powder,Yes
+00502901,Talc powder sterile 4g bottle (Sclerosing agent) single use glass bottle/vial,4g,Powder,Yes
+00502501,Pirfenidone Tablets 200mg,200mg,,Yes
+00502404,Fexofenadine Tablet 30mg,30mg,Tablet,Yes
+00502403,Fexofenadine Hydrochloride Tablet 120mg,120mg,Tablet,Yes
+00502402,Fexofenadine Hydrochloride Tablet 60mg,60mg,Tablet,Yes
+00502201,Desloratidine Tablet 5mg,5mg,Tablet,Yes
+00502001,"Plastic,  mask to compatible with  Spacer device",,,Yes
+00501402,Promethazine Hydrochloride Tablet  25mg,25mg,Tablet,Yes
+00501401,Promethazine Hydrochloride Tablet 10mg,10mg,Tablet,Yes
+00501102,"Cetirizine Oral Solution/Syrup 5mg/5mL, 60mL Bottle",5mg/5mL,Oral Solution,Yes
+00501003,Montelukast Sodium Chewable Tablet 4mg,4mg,Tablet,Yes
+00501002,Montelukast Sodium Tablet 10mg,10mg,Tablet,Yes
+00501001,Montelukast Sodium Chewable Tablet 5mg,5mg,Tablet,Yes
+00500902,Tiotropium Bromide dry powder Capsule 18mcg,18mcg,Powder,Yes
+00500801,Budesonide Respiratory Suspension 0.5mg in 2mL  Respule,0.5mg,Suspension,Yes
+00500704,"Beclomethasone Dipropionate aerosol Inhaler 50mcg/metered dose, 200 dose unit",50mcg,Inhaler,Yes
+00500703,Beclomethasone Dry Powder Capsule 400microgram,400microgram,Powder,Yes
+00500702,Beclomethasone Dry Powder Capsule 200microgram,200microgram,Powder,Yes
+00500701,Beclometazone dipropionate dry powder capsule100mcg for breath induced device,,Powder,Yes
+00500505,Theophylline Oral solution/Syrup 25mg/5mL in 60mL Bottle,25mg/5mL,Oral Solution,Yes
+00500501,Theophylline Extended Release Tablet 125mg,125mg,Tablet,Yes
+00500404,"Ipratropium Bromide 20mcg/dose, 200 metered doses aerosol inhaler",20mcg,Inhaler,Yes
+00500401,Ipratropium Bromide dry powder Capsules 40mcg,40mcg,Powder,Yes
+00500301,Fluticasone Propionate 125mcg/dose 120 metered doses aerasol inhaler,125mcg,Inhaler,Yes
+00500206,"Fluticasone propionate 50mcg with Salmeterol xinafoate 25mcg / metered dose,120 dose unit",50mcg,,Yes
+00500203,"Salmeterol Xinafoate 50mcg + Fluticasone Propionate 500mcg, Dry powder capsules (for breath induced device)",50mcg,Powder,Yes
+00500202,"Salmeterol Xinafoate 50mcg + Fluticasone Propionate 250mcg, dry powder capsules for breath induced device.",50mcg,Powder,Yes
+00500201,Salmeterol Xinafoate 50mcg + Fluticasone Propionate 100mcg dry powder Capsule,50mcg,Powder,Yes
+00500109,Salbutamol Respiratory Solution 0.5% in 15mL Vial,15mL,Solution,Yes
+00500101,Salbutamol (Albutarol) Tablet 2mg,2mg,Tablet,Yes
+00407301,Pyridoxal Phosphate Tablet 50mg,50mg,Tablet,Yes
+00406901,Magnesium Glycinate tablet 400mg (200mg of elemental Magnesium),400mg,Tablet,Yes
+00406705,"Cholecalciferol Tablet 50,000IU-60,000IU (Colecalciferol)",000IU,Tablet,Yes
+00406703,"Cholecalciferol (Colecalciferol) Tablet 5,000 IU (Colecalciferol)",000 IU,Tablet,Yes
+00406702,Cholecalciferol (Colecalciferol) Capsule/Tablet 1000IU (25 micrograms),1000IU,Capsule,Yes
+00406501,Phosphate Tablet 500 mg,500 mg,Tablet,Yes
+00406202,Calcium polystyrene sulphonate 15g-17g powder sachet,15g,Powder,Yes
+00406102,Calcium Acetate Oral solution 169mg/5mL Bottle,169mg/5mL,Oral Solution,Yes
+01600202,N-Acetyl Cystine Capsule 600mg,600mg,Capsule,Yes
+00406101,Calcium Acetate Tablet 1000 mg,1000 mg,Tablet,Yes
+00405902,Biotin tablet 5mg,5mg,Tablet,Yes
+01503501,Ketorolac Tromethamine Gel 2%w/w 30g Tube,2%,Gel,Yes
+00405901,Biotin Capsule 5mg,5mg,Capsule,Yes
+00405802,Eltrombopag Tablet  25mg,25mg,Tablet,Yes
+01503001,Dexmedetomidine Hydrochloride Injection 200microgram/2mL Vial,200microgram/2mL,Injection,Yes
+00405801,Eltrombopag Tablet 50mg,50mg,Tablet,Yes
+00405604,Zinc Sulfate Dispersible Tablet 20mg,20mg,Tablet,Yes
+01502301,Lidocaine 2.5% w/w and Prilocaine 2.5% w/w Cream 5g Tube,5g,Cream,Yes
+00405602,Zinc sulphate effervescent Tablet 20mg,20mg,Tablet,Yes
+01502105,"Lidocaine Hydrochloride Gel 2% w/v (Sterile), 30g Tube",30g,Gel,Yes
+00405401,Calcium 500mg + Vitamin D3 250IU Tablet,500mg,Tablet,Yes
+00404702,Deferasirox Tablet 400mg,400mg,Tablet,Yes
+00404701,Deferasirox Tablet 100mg,100mg,Tablet,Yes
+00404602,Deferiprone Capsule 500mg,500mg,Capsule,Yes
+00404301,Oxymetholone Tablet 50mg,50mg,Tablet,Yes
+00404202,Trientine Hydrochloride Capsule  300mg,300mg,Capsule,Yes
+01501002,Glycopyrronium Bromide Tablet 0.5mg,0.5mg,Tablet,Yes
+01500901,Midazolam Maleate Tablet 7.5mg,7.5mg,Tablet,Yes
+00404001,"Epoetin Injection 2,000 IU Pre-filled syringe",000 IU,Injection,Yes
+00403601,Multivitamin Drops 15ml Bottle,15ml,Drops,Yes
+00403202,Phytomenadione Injection 1mg in 0.5mL Ampoule,1mg,Injection,Yes
+00403201,Phytomenadione Tablet 5mg,5mg,Tablet,Yes
+01403501,Tizanidine (as Hydrochloride) Tablet 2mg,2mg,Tablet,Yes
+01403001,Etoricoxib Tablet 90mg,90mg,Tablet,Yes
+00403001,Calcitriol Capsule 250ng,,Capsule,Yes
+01402601,Colchicine Tablet 500microgram,500microgram,Tablet,Yes
+00402804,Pyridoxine Hydrochloride Tablet 100mg,100mg,Tablet,Yes
+01402501,Febuxostat Tablet 40mg,40mg,Tablet,Yes
+01402401,Meloxicam Tablet 7.5mg,7.5mg,Tablet,Yes
+00402802,Pyridoxine Tablet 25mg,25mg,Tablet,Yes
+01402302,Celecoxib Capsule 200mg,200mg,Capsule,Yes
+00402801,Pyridoxine Tablet 10mg,10mg,Tablet,Yes
+00402704,Thiamine Rablet 100mg,100mg,,Yes
+01402201,Naproxen Tablet 250mg,250mg,Tablet,Yes
+00402701,Vitamin B1 Tablet 10mg,10mg,Tablet,Yes
+00402601,Vitamin B complex Tablet,,Tablet,Yes
+00402401,Vitamin A & D Capsule,,Capsule,Yes
+01401601,Mefenamic Acid Tablet 500mg,500mg,Tablet,Yes
+01401301,Baclofen Tablet 5mg,5mg,Tablet,Yes
+01401201,Pyridostigmine Tablet 60mg,60mg,Tablet,Yes
+01401101,Neostigmine Tablet 15mg,15mg,Tablet,Yes
+01401001,Allopurinol Tablet 100mg,100mg,Tablet,Yes
+01400903,Leflunomide Tablet 20 mg,20 mg,Tablet,Yes
+00401903,Magnesium Sulphate Injection  50% in 10mL Ampoule/Vial,10mL,Injection,Yes
+01400901,Leflunomide Tablet 10 mg,10 mg,Tablet,Yes
+00401803,Calcium Carbonate Chewable Tablet 1.25g,1.25g,Tablet,Yes
+01400701,Penicillamine Tablet/Capsule 250mg,250mg,Tablet,Yes
+00401801,Calcium Carbonate Tablet 1.25g,1.25g,Tablet,Yes
+00401601,Calcium Lactate Tablet 300mg,300mg,Tablet,Yes
+01400401,Indomethacin Capsule 25mg,25mg,Capsule,Yes
+01400307,"Diclofenac Sodium Gel 1% 20g, Tube",20g,Gel,Yes
+01400306,Diclofenac Sodium Suppository 100mg,100mg,Suppository,Yes
+01400305,Diclofenac Sodium Suppository 50mg,50mg,Suppository,Yes
+01400304,Diclofenac Sodium Suppository 25mg,25mg,Suppository,Yes
+01400303,Diclofenac Sodium Suppository 12.5mg,12.5mg,Suppository,Yes
+01400301,Diclofenac Sodium Tablet 25 mg,25 mg,Tablet,Yes
+01400101,Methyl Salicylate,,,Yes
+01302401,"Estrogen Vaginal Cream 0.01%, 15g Tube",15g,Cream,Yes
+01302201,Sevelamer Hydrochloride Tablet 800mg,800mg,Tablet,Yes
+01302101,Tadalafil Tablet 10mg,10mg,Tablet,Yes
+01302003,Oxybutynine Tablet 5mg,5mg,Tablet,Yes
+01302001,Oxybutynine Tablet 2.5mg,2.5mg,Tablet,Yes
+00400901,Sodium Bicarbonate Tablet 600mg,600mg,Tablet,Yes
+00400802,Oral Rehydration Powder 200ml sachet,200ml,Powder,Yes
+01301802,Tolterodine Sustained Release Capsule 2mg,2mg,Capsule,Yes
+00400801,Oral rehydration powder sachets 1 Liter (non flavored),,Powder,Yes
+01301801,Tolterodine Tablet 1mg,1mg,Tablet,Yes
+01301603,Terazosin Tablet 5mg,5mg,Tablet,Yes
+01301602,Terazosin Tablet 2mg,2mg,Tablet,Yes
+00400701,Potassium Chloride Extended release Tablet  600mg,600mg,Tablet,Yes
+01301601,Terazosin Tablet 1mg,1mg,Tablet,Yes
+00400506,Ferrous Fumarate+Folic Acid Tablet (91.2mg+400mcg) (Maternal and School Health Programme),91.2mg,Tablet,Yes
+01301403,Misoprostol Tablet 25microgram,25microgram,Tablet,Yes
+00400501,Ferrous Fumarate and Folic Acid Tablet (182.4 mg + 400mcg) (Maternal & School Health Programme),182.4 mg,Tablet,Yes
+01301201,Clotrimazole Pessaries 100mg,100mg,,Yes
+01301101,Citric Acid Crystals,,,Yes
+00400307,"Iron Syrup 50mg/5mL, 100mL-150mL Bottle",50mg/5mL,Syrup,Yes
+01300802,Levonorgestrel 0.15 mg + Ethinylestradiol 0.03mg Tablet,0.15 mg,Tablet,Yes
+00400303,"Iron Drops 50mg/mL, in  15mL Dropper bottle",50mg,Drops,Yes
+01300702,Sodium Citrate Oral Solution 500mg/334mg per 5mL in 100mL Bottle,500mg/334mg,Oral Solution,Yes
+01300701,Sodium Citrate (in powder form),,Powder,Yes
+01300603,Potassium cCitrate Oral Solution 200mL Bottle,200mL,Oral Solution,Yes
+00400203,Ferrous Fumarate Tablet 210mg,210mg,Tablet,Yes
+01300602,Potassium Citrate Extended Release Tablet 1080mg,1080mg,Tablet,Yes
+01300601,Potassium Citrate (As powder),,Powder,Yes
+00400201,Ferrous Fumarate chewable Tablet 100mg  (eqivalant to 33mg of Ferrous ion),100mg,Tablet,Yes
+00400101,Ferrous sulphate Tablet 200mg,200mg,Tablet,Yes
+00309601,Memantine Hydrochloride Tablet  5mg,5mg,Tablet,Yes
+00309502,Rivastigmine Capsule 3mg,3mg,Capsule,Yes
+00309501,Rivastigmine Capsule 1.5mg,1.5mg,Capsule,Yes
+01300302,"Dinoprostone Vaginal Gel 400microgram/mL, 2.5mL (1mg/2.5mL) Tube",400microgram,Gel,Yes
+00308001,Pramipexole Tablet 0.5mg,0.5mg,Tablet,Yes
+00307901,Entacepone Tablet 200mg,200mg,Tablet,Yes
+00307401,Pizotifen Tablet 0.5mg,0.5mg,Tablet,Yes
+00307301,Ropinirole Tablet 0.5mg,0.5mg,Tablet,Yes
+00307201,Amantadine  Capsule 100mg,100mg,Capsule,Yes
+00307101,Tetrabenazine Tablet 25mg,25mg,Tablet,Yes
+00307001,Primidone Tablet 250mg,250mg,Tablet,Yes
+00306901,Aripiprazole Tablet 10mg,10mg,Tablet,Yes
+01211701,Enzalutamide Capsule 40mg,40mg,Capsule,Yes
+00306802,Alprazolam Tablet 0.5mg,0.5mg,Tablet,Yes
+00306801,Alprazolam Tablet 0.25mg,0.25mg,Tablet,Yes
+01211501,Olaparib Capsule 50mg,50mg,Capsule,Yes
+00306703,Quetiapine  Tablet 100mg,100mg,Tablet,Yes
+00306702,Quetiapine  Extended Release Tablet 200mg,200mg,Tablet,Yes
+01211301,Palbociclib Capsule 125mg,125mg,Capsule,Yes
+00306401,Oxcarbazepine Tablet 150mg,150mg,Tablet,Yes
+00306101,Melatonin Tablet 3mg,3mg,Tablet,Yes
+00305904,Levetiracetam Injection  500mg in 5mL Vial/Ampoule,500mg,Injection,Yes
+00305803,Duloxetine Hydrochloride Capsule  60mg,60mg,Capsule,Yes
+00305802,Duloxetine Hydrochloride Capsule  30mg,30mg,Capsule,Yes
+01209901,Osimertinib (as mesylate) Tablet 80 mg,80 mg,Tablet,Yes
+00305801,Duloxetine (as hydrochloride) Capsule 20 mg,20 mg,Capsule,Yes
+00305701,Paracetamol 500mg + Codein phosphate 8mg Tablet,500mg,Tablet,Yes
+00305601,Betahistine Tablet 8mg,8mg,Tablet,Yes
+00305501,Atomoxetine Hydrochloride Capsule/Tablet 10mg,10mg,Capsule,Yes
+00305403,Naltrexone Tablet 50mg,50mg,Tablet,Yes
+01209501,Tretinoin Capsule 10mg,10mg,Capsule,Yes
+00305402,Disulfiram Tablet 250mg,250mg,Tablet,Yes
+01209303,Ruxolitinib Tablet 15mg,15mg,Tablet,Yes
+01209302,Ruxolitinib Tablet 5mg,5mg,Tablet,Yes
+01209301,Ruxolitinib Tablet 20mg,20mg,Tablet,Yes
+01208902,Nilotinib Hydrochloride Monohydrate Capsule 200mg,200mg,Capsule,Yes
+00305004,Co-careldopa Modified Release Tablet 50mg/200mg,50mg/200mg,Tablet,Yes
+01208901,Nilotinib Hydrochloride Monohydrate Capsule 150mg,150mg,Capsule,Yes
+00305003,Co-careldopa Modified Release Tablet 25mg/100mg,25mg/100mg,Tablet,Yes
+01208802,Mycophenolic Acid Tablet 360mg,360mg,Tablet,Yes
+00305002,Co-Careldopa Tablet 25mg/250mg,25mg/250mg,Tablet,Yes
+01208701,Mycophenolic Acid Tablet 180mg,180mg,Tablet,Yes
+00305001,Co-careldopa Tablet 25mg/100mg,25mg/100mg,Tablet,Yes
+00304901,Benzhexol Tablet 2mg,2mg,Tablet,Yes
+00304801,Vigabatrin Tablet 500mg,500mg,Tablet,Yes
+00304601,Ethosuximide Capsule 250mg,250mg,Capsule,Yes
+01208101,Pazopanib Tablet 200mg,200mg,Tablet,Yes
+01207901,Exemestane Tablet 25mg,25mg,Tablet,Yes
+00304501,Topiramate Tablet 25mg,25mg,Tablet,Yes
+00304403,Lamotrigine Tablet 100mg,100mg,Tablet,Yes
+00304402,Lamotrigine Tablet 50mg,50mg,Tablet,Yes
+00304401,Lamotrigine Tablet 25mg,25mg,Tablet,Yes
+00304202,Clobazam Tablet 10mg,10mg,Tablet,Yes
+00304201,Clobazam Tablet 5mg,5mg,Tablet,Yes
+00304101,Paraldehyde Rectal solution 10mL Single dose unit,10mL,Solution,Yes
+00304005,Sodium Valproate Prolonged-release Tablet 300mg,300mg,Tablet,Yes
+00304004,"Sodium Valproate Oral Solution 200mg/5mL, 100mL Bottle",200mg/5mL,Oral Solution,Yes
+00304001,Sodium Valproate Tablet 100mg,100mg,Tablet,Yes
+00303903,"Clonazepam Drops 2.5mg/mL, 10mL Bottle",2.5mg,Drops,Yes
+00303902,Clonazepam Tablet 2mg,2mg,Tablet,Yes
+01207101,Flutamide Tablet 250mg,250mg,Tablet,Yes
+00303901,Clonazepam Tablet 0.5mg,0.5mg,Tablet,Yes
+00303805,Carbamazepine Extended release Tablet 200mg,200mg,Tablet,Yes
+01207001,Bicalutamide Tablet 50mg,50mg,Tablet,Yes
+00303804,"Carbamazepine Oral suspension 100mg/5mL,100mL Bottle",100mg/5mL,Suspension,Yes
+01206802,Tamoxifen Tablet 20mg,20mg,Tablet,Yes
+00303802,Carbamazepine Tablet 200mg,200mg,Tablet,Yes
+00303801,Carbamazepine Tablet 100mg,100mg,Tablet,Yes
+01206701,Anastrozole Tablet 1mg,1mg,Tablet,Yes
+00303703,Phenytoin Sodium Tablet 100 mg,100 mg,Tablet,Yes
+00303702,Phenytoin Sodium Tablet 50mg,50mg,Tablet,Yes
+01206501,Megestrol Acetate Tablet 40mg,40mg,Tablet,Yes
+01206402,Thalidomide Capsule 50mg,50mg,Capsule,Yes
+01206401,Thalidomide Capsule 100mg,100mg,Capsule,Yes
+00303602,Phenobarbital Tablet 30 mg,30 mg,Tablet,Yes
+01206302,Lenalidomide Capsule 10mg,10mg,Capsule,Yes
+00303601,Phenobarbital Tablet 15 mg,15 mg,Tablet,Yes
+01206301,Lenalidomide Capsule 5mg,5mg,Capsule,Yes
+00303501,Sumatriptan Tablet 50mg,50mg,Tablet,Yes
+00303401,Tramadol Hydrochloride Capsule 50mg,50mg,Capsule,Yes
+00303306,Paracetamol Suppository 500mg,500mg,Suppository,Yes
+00303305,Paracetamol Suppository 250mg,250mg,Suppository,Yes
+00303304,Paracetamol Suppository 125mg,125mg,Suppository,Yes
+00303201,Aspirin Tablet 300mg,300mg,Tablet,Yes
+00303001,Cinnarizine Tablet 25mg,25mg,Tablet,Yes
+00302902,Venlafaxine Hydrochloride Extended release Capsules 75mg,75mg,,Yes
+00302901,Venlafaxine Hydrochloride Extended release Capsule 37.5mg,37.5mg,Capsule,Yes
+00302802,Sertraline Tablet 25mg,25mg,Tablet,Yes
+01205404,"Cyclosporin Syrup 100mg in 1mL, 50mL Bottle",100mg,Syrup,Yes
+00302801,Sertraline Tablet 50mg,50mg,Tablet,Yes
+01205403,Cyclosporin Capsule 100mg,100mg,Capsule,Yes
+01205402,Cyclosporin Capsule 50mg,50mg,Capsule,Yes
+00302603,Escitalopram Tablet 10mg,10mg,Tablet,Yes
+01205401,Cyclosporin Capsule 25mg,25mg,Capsule,Yes
+00302602,Escitalopram Tablet 5mg,5mg,Tablet,Yes
+01205306,Mycophenolate Mofetil Oral suspension1g/5mL in175mL Bottle,5mL,,Yes
+00302503,Mirtazapine Tablet 15mg,15mg,Tablet,Yes
+01205301,Mycophenolate Mofetil Capsule/Tablet 250mg,250mg,Capsule,Yes
+00302402,Clomipramine Hydrochloride Tablet 25 mg,25 mg,Tablet,Yes
+01205201,Azathioprine Tablet 50mg,50mg,Tablet,Yes
+00302301,Imipramine Tablet 25 mg,25 mg,Tablet,Yes
+00302202,Amitriptyline Tablet 25mg,25mg,Tablet,Yes
+00302201,Amitriptyline Tablet 10mg,10mg,Tablet,Yes
+00302101,Lithium Carbonate Tablet 250mg,250mg,Tablet,Yes
+00302003,Risperidone Tablet 1mg,1mg,Tablet,Yes
+00301904,Olanzapine Orodispersible Tablet 10mg,10mg,Tablet,Yes
+00301903,Olanzapine Orodispersible Tablet 5mg,5mg,Tablet,Yes
+00301901,Olanzapine Tablet 5mg,5mg,Tablet,Yes
+01204702,Sunitinib Malate Capsule 12.5mg,12.5mg,Capsule,Yes
+00301801,Clozapine Tablet 100mg,100mg,Tablet,Yes
+01204701,Sunitinib Malate Capsules 50mg,50mg,,Yes
+00301701,Trifluoperazine Tablet 5mg,5mg,Tablet,Yes
+00301602,Dexamphetamine Tablet 5mg,5mg,Tablet,Yes
+01204501,Lapatinib Tablet 250mg,250mg,Tablet,Yes
+00301501,Prochlorperazine Tablet 5mg,5mg,Tablet,Yes
+01204403,Imatinib Mesilate Capsule/Tablet 400mg,400mg,Capsule,Yes
+00301303,Amisulpride Tablet 200mg,200mg,Tablet,Yes
+00301302,Amisulpride Tablet 100mg,100mg,Tablet,Yes
+01204301,Gefitinib Tablet 250mg,250mg,Tablet,Yes
+01204201,Everolimus Tablet 0.25mg,0.25mg,Tablet,Yes
+01204101,Erlotinib Hydrochloride Tablet 150mg,150mg,Tablet,Yes
+01204003,Dasatinib Tablet 20mg,20mg,Tablet,Yes
+01204002,Dasatinib Tablet 50mg,50mg,Tablet,Yes
+01203901,Procarbazine Capsule 50mg,50mg,Capsule,Yes
+00300902,Chlorpromazine Tablet 50mg,50mg,Tablet,Yes
+00300802,Haloperidol Tablet 5mg,5mg,Tablet,Yes
+00300801,Haloperidol Tablet 1.5mg,1.5mg,Tablet,Yes
+00300602,Methylphenidate Hydrochloride Tablet 10mg,10mg,Tablet,Yes
+01203502,Hydroxyurea (Hydroxycarbamide) Tablet/Capsule 100mg,100mg,Tablet,Yes
+01203501,Hydroxyurea /Hydroxycarbamide Capsule 500mg,500mg,Capsule,Yes
+01203402,Temozolomide Capsule 250mg,250mg,Capsule,Yes
+01203401,Temozolomide Capsule 100mg,100mg,Capsule,Yes
+00300502,"Chloral hydrate Oral Solution,   500mg/5mL in 200mL Bottle",500mg/5mL,Oral Solution,Yes
+00300301,Lorazepam Tablet 1mg,1mg,Tablet,Yes
+00300201,Chlordiazepoxide Tablet 10mg,10mg,Tablet,Yes
+00300102,Diazepam Tablet 5mg,5mg,Tablet,Yes
+01202801,Lecucovorin Calcium (Folinic acid ) Tablet 15mg,15mg,Tablet,Yes
+01202703,Etoposide Capsule 50mg,50mg,Capsule,Yes
+00209801,Sacubitril with Valsartan Tablet 50mg (24mg/26mg),50mg,Tablet,Yes
+01202701,Etoposide Capsule 100mg,100mg,Capsule,Yes
+00209501,Rivaroxaban Tablet 10mg,10mg,Tablet,Yes
+00209201,Flecainide Acetate Tablet 50mg,50mg,Tablet,Yes
+01202201,Methotrexate Tablet 2.5mg,2.5mg,Tablet,Yes
+01202101,Mercaptopurine Tablet 50mg,50mg,Tablet,Yes
+00208801,Sotalol Hydrochloride Tablet 80mg,80mg,Tablet,Yes
+00208601,Metolazone Tablet 5mg,5mg,Tablet,Yes
+00207403,Clonidine Hydrochloride Tablet 100 microgram,100 microgram,Tablet,Yes
+01200601,Lomustine Capsule 40mg,40mg,Capsule,Yes
+01200501,Melphalan Tablet 2mg,2mg,Tablet,Yes
+00206601,Fenofibrate Capsule 200mg,200mg,Capsule,Yes
+00206503,Atorvastatin Tablet  40mg,40mg,Tablet,Yes
+01200301,Cyclophosphamide Tablet 50mg,50mg,Tablet,Yes
+01200201,Chlorambucil Tablet 2mg,2mg,Tablet,Yes
+01200101,Busulphan Tablet 2mg,2mg,Tablet,Yes
+01108801,Beclomethasone 0.025% and Miconazole 2% Lotion 30mL Bottle,30mL,Lotion,Yes
+01108501,"Calcipotriol (without Betamethasone) 0.005%, 15g Tube",15g,,Yes
+01108301,"Azelaic Acid Cream 20%w/w, 15g Tube",20%,Cream,Yes
+01108001,"Amorolfine Cream 0.25%, 30g Tube",30g,Cream,Yes
+01107701,Hydrating wound Gel Appli pack (Hydro gel),,Gel,Yes
+01107601,Cadexsomer Powder with Iodine 3g Sachet,3g,Powder,Yes
+01107501,"Metronidazole Gel 0.75%-1% w/w, 30g Tube",30g,Gel,Yes
+01107302,Fusidic acid 2%+Betamethasone 0.1% cream 10g-15g Tube,10g,Cream,Yes
+01107301,Fusidic Acid 2%+Betamethasone 0.1% Cream 10g-15g Tube,10g,Cream,Yes
+01107203,"Adapalene Gel 0.1%w/w,10g-15g Tube",0.1%,Gel,Yes
+01107102,"Clindamycin Gel 1% w/w ,10g Tube",10g,Gel,Yes
+01107003,"Benzoyl Peroxide Gel 5%, 20g Tube",20g,Gel,Yes
+01107002,"Benzoyl Peroxide Gel 2.5%, 20g Tube",20g,Gel,Yes
+01106901,Malathion Lotion 0.5% w/v 50mL Bottle,50mL,Lotion,Yes
+01106804,Pentoxifylline Modified Release Tablet 400mg,400mg,Tablet,Yes
+00205904,Tranexamic acid Tablet/Capsule 250mg,250mg,Tablet,Yes
+01106801,"Tacrolimus Ointment 0.1%,15g Tube",15g,Ointment,Yes
+01106601,Acitretin Capsule 10mg,10mg,Capsule,Yes
+00205601,Dipyridamole Tablet 100mg,100mg,Tablet,Yes
+00205503,Prasugrel (as hydrochloride) Tablet 10mg,10mg,Tablet,Yes
+00205502,Ticagrelor Tablet 90mg,90mg,Tablet,Yes
+00205406,Aspirin Dispersible Tablet  100mg,100mg,Tablet,Yes
+00205404,Aspirin Enteric coated Tablet 75mg,75mg,Tablet,Yes
+00205104,Warfarin Sodium Tablet 5 mg,5 mg,Tablet,Yes
+01105702,"Mometasone Furoate Cream/Ointment 0.1%,15g Tube",15g,Cream,Yes
+00205103,Warfarin Sodium Tablet 3mg,3mg,Tablet,Yes
+01105701,"Mometasone Furoate Cream 0.1%, 5g Tube",5g,Cream,Yes
+00205102,Warfarin Sodium Tablet 1mg,1mg,Tablet,Yes
+00205101,Warfarin Sodium Tablet 0.5mg,0.5mg,Tablet,Yes
+00204902,Dabigatran etexilate Capsule 150mg,150mg,Capsule,Yes
+01105201,Podophyllin resin,,,Yes
+01105102,Calcipotriol 50mcg/g + Betamethasone 0.5mg/g Gel 30g,50mcg,Gel,Yes
+01105101,"Calcipotriol 50microgram/g with Betamethasone Ointment 0.05%,15g Tube",50microgram,Ointment,Yes
+01105001,"Tretinoin Cream 0.025%,15g Tube",15g,Cream,Yes
+01104901,Precipitated Sulphur Powder,,Powder,Yes
+01104801,Zinc Oxide Powder,,Powder,Yes
+00203801,Nicorandil Tablet 10mg,10mg,Tablet,Yes
+01104301,Silver Nitrate Crystals,,,Yes
+00203703,Verapamil Hydrochloride Modified Release Tablet 240mg,240mg,Tablet,Yes
+01104201,Potassium Permanganate Crystal,,,Yes
+00203701,Verapamil Tablet 40mg,40mg,Tablet,Yes
+01104001,Hydrogen Peroxide Solution 6% w/v 400mL-500mL Bottle,400mL,Solution,Yes
+00203601,Nimodipine Tablet 30mg,30mg,Tablet,Yes
+01103901,Sodium Chloride Crystals,,,Yes
+01103802,Chlorhexidine Gluconate Solution 0.5% w/v,,Solution,Yes
+00203403,Diltiazem Tablet (Long acting) 90mg,90mg,Tablet,Yes
+01103801,Chlorhexidine Gluconate Solution 4%w/v (20% v/v) 500mL Bottle,4%,Solution,Yes
+00203402,Diltiazem Hydrochloride Tablet 60mg,60mg,Tablet,Yes
+00203401,Diltiazem Hydrochloride Tablet 30mg,30mg,Tablet,Yes
+00203302,Amlodipine Besylate Tablet 2.5mg,2.5mg,Tablet,Yes
+01103601,Cetrimide powder 500g Tin,500g,Powder,Yes
+00203203,Prolong-released Isosorbide Mononitrate Tablet 30mg,30mg,Tablet,Yes
+00203202,Prolong-released Isosorbide Mononitrate Tablet 60mg,60mg,Tablet,Yes
+01103403,"Permethrin Lotion 5%w/v, 60mL  Bottle",5%,Lotion,Yes
+00203004,"Glyceryl Trinitrate sublingual spray 400microgram in metered dose, 200 Dose unit",400microgram,Spray,Yes
+01103401,"Permethrin cream 5%, 15g tube",15g,Cream,Yes
+01103301,"Benzyl benzoate application, 25% w/v, 500mL Bottle",500mL,,Yes
+00203001,Glyceryl Trinitrate Tablet 0.5 mg,0.5 mg,Tablet,Yes
+00202902,Losartan Potassium 50mg + Hydrochlorothiazide  12.5mg Tablet,50mg,Tablet,Yes
+01103101,Selenium Sulfide Lotion (Scalp solution) 2.5% w/v 60mL Bott.,60mL,Lotion,Yes
+01103001,Thymol Crystals,,,Yes
+01102901,Magenta crystals (Basic Fuchsin),,,Yes
+00202703,"Captopril Oral solution 5mg/mL,100mL Bottle",5mg,Oral Solution,Yes
+01102802,"Miconazole Cream 2% w/w, 15g Tube",15g,Cream,Yes
+00202702,Captopril Tablet  12.5 mg,12.5 mg,Tablet,Yes
+01102601,Salicylic Acid (Fine Powder),,Powder,Yes
+01102501,Benzoic acid (As fine powder),,Powder,Yes
+01102402,Mupirocin 2% Cream 5g Tube,5g,Cream,Yes
+00202301,Prazosin Tablet 1 mg,1 mg,Tablet,Yes
+01102301,Fusidic Acid Cream 2%  w/w 5g Tube,5g,Cream,Yes
+00202102,Bosentan Tablet 62.5mg,62.5mg,Tablet,Yes
+01102201,"Silver Sulphadiazine Cream 1%, w/w 500g Jar",500g,Cream,Yes
+01102101,Framycetin Sulphate Cream 1% w/w 20g Tube,20g,Cream,Yes
+00201902,Sildenafil Tablet 25mg,25mg,Tablet,Yes
+01101901,"Fluocinolone Cream 0.025%, w/w in 15g Tube",15g,Cream,Yes
+01101804,"Desonide 0.05%w/w  Lotion, 30mL Bottle",0.05%,Lotion,Yes
+00201701,Hydralazine Tablet 50mg,50mg,Tablet,Yes
+00201604,Metoprolol Tartrate Tablet  25mg,25mg,Tablet,Yes
+00201601,Metoprolol Tartrate Tablet  50mg,50mg,Tablet,Yes
+01101702,"Betamethasone Dipropionate Lotion 0.05% w/v, 30mL Bottle",30mL,Lotion,Yes
+00201501,Labetalol Hydrochloride Tablet 100mg,100mg,Tablet,Yes
+00201303,Bisoprolol Fumarate Tablet 10mg,10mg,Tablet,Yes
+01101601,"Betamethasone Ointment 0.1%,5g tube",5g,Ointment,Yes
+00201302,Bisoprolol Fumarate Tablet 2.5mg,2.5mg,Tablet,Yes
+01101501,"Hydrocortisone 0.5% with Clioquinol 3% Cream,15g Tube",15g,Cream,Yes
+00201203,Carvedilol Tablet 3.125mg,3.125mg,Tablet,Yes
+01101403,"Hydrocortisone Cream 1% ,5g Tube",5g,Cream,Yes
+00201202,Carvedilol Tablet 12.5mg,12.5mg,Tablet,Yes
+01101402,"Hydrocortisone Ointment 1%, w/w in 15g Collapsible Tube",15g,Ointment,Yes
+00201201,Carvedilol Tablet 6.25mg,6.25mg,Tablet,Yes
+01101401,"Hydrocortisone Ointment 1%, (w/w) in 5g Tube",5g,Ointment,Yes
+01101301,Crotamitone Cream 10% w/w for topical use Tube,,Cream,Yes
+01101201,Bentonite (as fine powder),,Powder,Yes
+01101101,Calamine (As fine powder),,Powder,Yes
+00201102,Propranolol Tablet 40 mg,40 mg,Tablet,Yes
+00201101,Propranolol Tablet 10 mg,10 mg,Tablet,Yes
+00201001,Atenolol Tablet 50 mg,50 mg,Tablet,Yes
+01100701,Methoxsalen Tablet 10mg,10mg,Tablet,Yes
+01100601,Dithranol (As fine powder),,Powder,Yes
+01100501,Coal Tar solution 20% w/v,,Solution,Yes
+01100401,Pure Coconut oil,,,Yes
+00200801,Mexiletine Capsule 50 mg,50 mg,Capsule,Yes
+01100201,Emulsifying Wax,,,Yes
+01100103,White Soft Paraffin,,,Yes
+00200701,Amiodarone Tablet 100mg,100mg,Tablet,Yes
+01100102,Yellow Soft Paraffin,,,Yes
+01100101,Liquid Paraffin (Heavy),,,Yes
+01002101,"Fluoride Mouth Wash 0.05%, 60mL-100mL Bottle",60mL,,Yes
+01002003,1% Chlorhexidine Gluconate gel 15g tube,15g,Gel,Yes
+00200403,"Spironolactone Oral Suspension 10mg/5mL, 100mL Bottle",10mg/5mL,Suspension,Yes
+01002001,Chlorhexidine 0.2% Mouth Wash 60mL-100mL Bottle,60mL,,Yes
+01001901,"Ciprofloxacin Ear drop 0.3% w/v, 5mL Dropper bottle",5mL,Drop,Yes
+00200306,Furosemide Oral solution 20mg/5mL Sugar free150mL Bottle,20mg/5mL,Oral Solution,Yes
+00200305,Furosemide (Frusemide) Tablet 10 mg,10 mg,Tablet,Yes
+01001801,Miconazole Oromucosal gel 40g Tube/Container,40g,Gel,Yes
+00200304,Furosemide (Frusemide) Tablet 250 mg,250 mg,Tablet,Yes
+01001701,"Betamethasone Sodium Phosphate 0.1% with Neomycin Sulphate 0.5% for Eye,Ear or Nasal drops 5mL-7.5mL Dropper Bottle",5mL,Drops,Yes
+01001601,"Clotrimazole Mouth paint 1%, 15mL Bottle",15mL,,Yes
+00200301,Furosemide (Frusemide) Tablet 40 mg,40 mg,Tablet,Yes
+00200201,Hydrochlorothiazide Tablet 25mg,25mg,Tablet,Yes
+01001501,"Triamcinolone Acetonide Oral past 0.1%, 5g Tube",5g,,Yes
+00200103,"Digoxin Oral solution 50microgram/1mL, 60mL Bottle",50microgram/1mL,Oral Solution,Yes
+00200101,Digoxin Tablet 0.25 mg,0.25 mg,Tablet,Yes
+01001401,"Fluticasone Nasal Spray 50microgram/metered dose, 120 dose unit",50microgram,Spray,Yes
+00114001,Atovaquone 250mg and Proguanil Hydrochloride 100mg film coated Tablet,250mg,Tablet,Yes
+01001301,"Beclometasone Nasal Spray 100microgram/metered dose, 200 dose unit",100microgram,Spray,Yes
+00113201,Inosine Pranobex Tablet 500mg,500mg,Tablet,Yes
+01001104,"Tobramycin 0.3% w/v  with Dexamethasone 0.1% w/v Ear drops, 5mL-10mL Dropper bottle",5mL,Drops,Yes
+01001001,"Tobramycin Ear drops 0.3%, 5mL Dropper bottle",5mL,Drops,Yes
+01000901,Oxytetracycline 3% and Hydrocortisone acetate 1% Ointment 15g Tube,15g,Ointment,Yes
+01000801,Ofloxacin Ear drops 0.6% in 5mL Dropper bottle,5mL,Drops,Yes
+00112501,Valpatasvir 100mg + Sofosbuvir 400mg Tablet,100mg,Tablet,Yes
+01000702,Xylometazoline Nasal drops 0.05% w/v in 10mL Dropper Bottle,10mL,Drops,Yes
+01000701,Xylometazoline Hydrochloride Nasal drops 0.1% in 10mL Dropper bottle,10mL,Drops,Yes
+00112201,Ketoconazole Tablet 200mg,200mg,Tablet,Yes
+01000601,"Betamethasone Sodium phosphate for Eye,Ear or Nasal drops 0.1% in 5mL-7.5mL Dropper bottle",5mL,Drops,Yes
+01000501,"Docusate Sodium Ear drops 0.5%, 10mL Dropper bottle",10mL,Drops,Yes
+00111901,Valaciclovir Tablet 500mg,500mg,Tablet,Yes
+01000401,Clotrimazole 1% with Lidocaine 2% w/v Ear drops 10mL-20mL Dropper bottle,10mL,Drops,Yes
+00111401,Praziquantel Tablet 600mg,600mg,Tablet,Yes
+00942301,"Loteprednol Etabonate Ophthalmic Suspension 0.5%, 5mL Vial",5mL,Suspension,Yes
+00905801,"Tobramycin 0.3% Sterile Opthalmic Solution, 5mL",5mL,Solution,Yes
+00905701,"Carbomer 0.3% Sterile Ophthalmic Gel, 10g Tube",10g,Gel,Yes
+00905301,Brinzolamide 10mg/1mL with  Timolol Maleate 5mg /1mL Eye drop in 5mL Dropper bottle,10mg/1mL,Drop,Yes
+00905201,Lidocaine Hydrochloride(Lignocaine)  Ophthalmic gel 2%  in 30g Tube,30g,Gel,Yes
+00904901,Natamycin Ophthalmic Suspension 5% in  5mL-15mL Dropper Bottle,5mL,Suspension,Yes
+00904801,Proparacaine Hydrochloride Ophthalmic Solution 0.5% in  5mL-15mL Dropper Bottle,5mL,Solution,Yes
+00904702,"Cyclosporin Opthalmic emulsion 0.05% w/v, 5mL Dropper bottle",5mL,,Yes
+00904102,"Moxifloxacin hydrochloride Ophthalmic solution 0.5% w/v, 5mL Dropper bottle (Preservative free)",5mL,Solution,Yes
+00904003,"Chloramphenicol Eye Ointment 1%, 3.5g Tube",3.5g,Ointment,Yes
+00108901,Artemether 20mg with Lumefantrine 120mg Tablet,20mg,Tablet,Yes
+00108802,"Albendazole Oral suspension 200mg/5mL, 30mL Bottle",200mg/5mL,Suspension,Yes
+00903601,"Carbachol Intraoccular solution 0.01%,1mL Dropper bottle",1mL,Solution,Yes
+00903302,"Ketorolac tromethamine Sterile Opthalmic Solution 0.4%, 5mL Dropper bottle",5mL,Solution,Yes
+00108205,Oseltamivir Oral suspension 30mg/5mL in 65mL Bottle,30mg/5mL,Suspension,Yes
+00903001,"Brinzolamide Eye drops 1%, in 5mL Dropper bottle",5mL,Drops,Yes
+00108203,Oseltamivir Phosphate Capsule 75mg,75mg,Capsule,Yes
+00108202,Oseltamivir Phosphate Capsule 45mg,45mg,Capsule,Yes
+00108201,Oseltamivir Phosphate Capsule 30mg,30mg,Capsule,Yes
+00108102,"Valganciclovir Oral suspension 250mg/ 5mL, 100mL Bottle",250mg/ 5mL,Suspension,Yes
+00108101,Valganciclovir Tablet 450mg,450mg,Tablet,Yes
+00902502,Silicone oil 1000/CST 10mL Bottle,10mL,,Yes
+00107904,"Acyclovir  Oral suspension 200mg/5mL, 125mL Bottle",200mg/5mL,Suspension,Yes
+00107902,Aciclovir Tablet 800mg,800mg,Tablet,Yes
+00107702,Zidovudine Oral solution 100mL Bottle,100mL,Oral Solution,Yes
+00107701,Zidovudine Tablet 300mg,300mg,Tablet,Yes
+00107601,Griseofulvin Tablet 500mg,500mg,Tablet,Yes
+00107501,"Nystatin Tablet 500,000IU",000IU,Tablet,Yes
+00107301,Voriconazole Tablet 200mg,200mg,Tablet,Yes
+00107202,"Itraconazole Oral suspension 10mg/mL,150mL Bottle",10mg,Suspension,Yes
+00901801,Acetazolamide Tablet 250mg,250mg,Tablet,Yes
+00107103,Fluconazole Capsule 200mg,200mg,Capsule,Yes
+00107101,Fluconazole Capsule 50mg,50mg,Capsule,Yes
+00901501,Tropicamide 0.8% with Phenylephrine Hydrochloride 5% Eye drops 5mL - 15mL Dropper Bottle,5mL,Drops,Yes
+00106901,Diethylcarbamazine Tablet 50mg,50mg,Tablet,Yes
+00106802,"Pyrantel Pamoate Oral suspnsion 50mg/mL,10mL Bottle",50mg,,Yes
+00901401,"Tropicamide Eye Drops 1% , 5mL-15mL Dropper bottle",5mL,Drops,Yes
+00106801,Pyrentel Pamoate Tablet 125mg,125mg,Tablet,Yes
+00106701,Levamisole Hydrochloride Tablet 40mg,40mg,Tablet,Yes
+00901302,"Cyclopentolate Eye drop 1%, 5mL-15mL Dropper bottle",5mL,Drop,Yes
+00106401,Pyrimethamine Tablet 25 mg,25 mg,Tablet,Yes
+00901201,"Atropine Sulphate Eye Drops 1%, 5mL-10mL Dropper bottle",5mL,Drops,Yes
+00106301,Mefloquine Tablet 250mg,250mg,Tablet,Yes
+00901101,"Fluorometholone Eye drops 0.1% w/v, 5mL Dropper bottle",5mL,Drops,Yes
+00901001,"Prednisolone Acetate Ophthalmic Suspension 1% w/v, 5mL Dropper bottle",5mL,Suspension,Yes
+00106201,Quinine sulphate Tablet 300 mg,300 mg,Tablet,Yes
+00106101,Primaquine Tablet 7.5 mg,7.5 mg,Tablet,Yes
+00106001,Chloroquine Phosphate Tablet 250mg,250mg,Tablet,Yes
+00105903,Nitrofurantoin Oral suspension 25mg/5mL in 300mL Bottle,25mg/5mL,Suspension,Yes
+00900602,"Acyclovir Eye Ointment 3% w/w, 4.5g-5g Tube",4.5g,Ointment,Yes
+00105901,Nitrofurantoin Tablet 50mg,50mg,Tablet,Yes
+00900401,"Gentamicin Eye/Ear Drops 0.3% w/v 5mL-10mL, Dropper bottle",5mL,Drops,Yes
+00105702,Ofloxacin  Tablet 400 mg,400 mg,Tablet,Yes
+00105701,Ofloxacin Tablet 200 mg,200 mg,Tablet,Yes
+00900301,"Tetracycline Hydrochloride Ophthalmic Ointment 1% w/w, 3.5g-5g Tube",3.5g,Ointment,Yes
+00105601,Norfloxacin Tablet 400 mg,400 mg,Tablet,Yes
+00900201,Fusidic acid Eye Drops 1% w/w (Sustain released) Dropper bottle,,Drops,Yes
+00105503,Nalidixic Acid Oral suspension 300mg/5mL in 100mL Bottle,300mg/5mL,Suspension,Yes
+00105502,Nalidixic Acid Tablet 500mg,500mg,Tablet,Yes
+00105501,Nalidixic Acid Tablet 250mg,250mg,Tablet,Yes
+00802402,Macrogol 3350/4000 (10g-13.125g of PEG) Oral powder sachets (with or without electrolytes),10g,Powder,Yes
+00105302,"Furazolidone Oral suspension 25mg/5mL,100mL Bottle",25mg/5mL,Suspension,Yes
+00802401,Macrogol 3350/4000 (polyethylene glycol) Oral Powder Sachets (with or without electrolytes),,Powder,Yes
+00105301,Furazolidone Tablet 100mg,100mg,Tablet,Yes
+00802301,Budesonide Capsule 3mg,3mg,Capsule,Yes
+00802201,Loperamide Tablet/Capsule 2mg,2mg,Tablet,Yes
+00105204,Metronidazole Oral suspension 200mg/5mL in 100mL Bottle,200mg/5mL,Suspension,Yes
+00802102,Esomeprazole Tablet /Capsule 40mg,40mg,Tablet,Yes
+00802101,Esomeprazole Tablet /Capsule 20mg,20mg,Tablet,Yes
+00105103,Clofazimine Capsule/Tablet 50mg,50mg,Capsule,Yes
+00802001,Pantoprazole Tablet 40mg,40mg,Tablet,Yes
+00105101,Clofazimine Capsule/Tablet 100mg,100mg,Capsule,Yes
+00105002,MDT-PB Adult,,,Yes
+00801702,"Pancreatic enzyme Capsule (Protease 1000U, Lipase 25000U, Amylase 40000U)",,Capsule,Yes
+00105001,MDT-PB Paediatric,,,Yes
+00801701,"Pancreatic enzyme capsule (protease 600U, lipase 10000U, amylase 8000U)",,Capsule,Yes
+00104902,MDT-MB Adult,,,Yes
+00104901,MDT-MB Paediatric,,,Yes
+00801604,Rifaximin Tablet 550mg,550mg,Tablet,Yes
+00801603,Ursodeoxycholic Acid (Ursodiol) Tablet 300mg,300mg,Tablet,Yes
+00104801,Dapsone Tablet 50mg,50mg,Tablet,Yes
+00801601,Ursodeoxycholic Acid (Ursodiol) Tablet 150mg,150mg,Tablet,Yes
+00104601,Cycloserine capsule 250mg,250mg,Capsule,Yes
+00801304,"Lactulose Oral solution  (3.0g-3.7g)/5mL, 500mL Bottle",3.0g,Oral Solution,Yes
+00801204,Bisacodyl Suppository 5mg,5mg,Suppository,Yes
+00801203,Bisacodyl Suppository 10mg (Adult),10mg,Suppository,Yes
+00801202,Bisacodyl Tablet 10mg,10mg,Tablet,Yes
+00801101,Sodium Bicarbonate Powder,,Powder,Yes
+00801002,Mesalazine  Suppository 500mg,500mg,Suppository,Yes
+00103903,Trimethoprim Tablet 200mg,200mg,Tablet,Yes
+00801001,Mesalazine (Mesalamine) Tablet 400mg,400mg,Tablet,Yes
+00103902,"Trimethoprim Syrup 50mg/5mL, 100mL Bottle",50mg/5mL,Syrup,Yes
+00103901,Trimethoprim Tablet 100mg,100mg,Tablet,Yes
+00800901,SulphasalazineTablet 500mg,500mg,,Yes
+00103801,Sulphadiazine Tablet 500mg,500mg,Tablet,Yes
+00800803,Omeprazole Sodium Injection 40mg Vial,40mg,Injection,Yes
+00103703,Co-Trimoxazole paediatric oral suspension 50mL bottle ( Trimethoprim 40mg + Sulfamethoxazole 200mg in 5mL),50mL,Suspension,Yes
+00800801,Omeprazole Capsule/Tablet 10mg,10mg,Capsule,Yes
+00103702,Co-Trimoxazole Tablet 480 mg,480 mg,Tablet,Yes
+00800501,Metoclopramide Tablet 10mg,10mg,Tablet,Yes
+00800406,Domperidone Suppository 10mg,10mg,Suppository,Yes
+00800404,Domperidone Suppository 30mg,30mg,Suppository,Yes
+00103401,Sodium Fusidate Tablet 250mg,250mg,Tablet,Yes
+00800403,"Domperidone syr. 5mg/5ml,100ml bot",5mg/5ml,,Yes
+00103301,Chloramphenicol Capsule 250mg,250mg,Capsule,Yes
+00800301,Mebeverine Hydrochloride Tablet 135mg,135mg,Tablet,Yes
+00800201,Hyoscine Butylbromide Tablet 10mg,10mg,Tablet,Yes
+00103001,Clarithromycin Tablet 250mg,250mg,Tablet,Yes
+00102903,"Erythromycin Oral suspension 125 mg/5mL, 100mL Bottle",125 mg/5mL,Suspension,Yes
+00102901,Erythromycin Stearate Tablets 250mg,250mg,,Yes
+00706602,Estradiol valerate Tablet 2mg,2mg,Tablet,Yes
+00706601,Estradiol valerate Tablet 1mg,1mg,Tablet,Yes
+00706503,Linagliptin Tablet 5mg,5mg,Tablet,Yes
+00706502,Sitagliptin Tablet  50mg,50mg,Tablet,Yes
+00706201,Dutasteride Capsule 0.5 mg,0.5 mg,Capsule,Yes
+00705501,Diazoxide Tablet 50mg,50mg,Tablet,Yes
+00101802,Cefixime Tablet 200mg,200mg,Tablet,Yes
+00101801,Cefixime Dispersible Tablet 100mg,100mg,Tablet,Yes
+00704301,Potassium Iodide Tablet 5 mg,5 mg,Tablet,Yes
+00101401,Cefuroxime Axetil Tablet 125mg,125mg,Tablet,Yes
+00704001,Danazole Capsule 100mg,100mg,Capsule,Yes
+00101304,Cefalexin (Cephalexin) Capsule 500mg,500mg,Capsule,Yes
+00703901,Cabergoline Tablet 500mcicrogram,,Tablet,Yes
+00101303,Cefalexin Dispersible Tablet 125mg,125mg,Tablet,Yes
+00703801,Bromocriptine Tablet 2.5mg,2.5mg,Tablet,Yes
+00101302,"Cefalexin (Cephalexin) Syrup 125mg in 5mL,100mL Bottle",125mg,Syrup,Yes
+00703304,Desmopressin acetate Nasal spray 10 microgram/metered spray (50 metered spray),10 microgram,Spray,Yes
+00100906,Co-Amoxiclav Dispersible Tablet 156.25mg,156.25mg,Tablet,Yes
+00703301,Desmopressin Tablets 100microgram,100microgram,,Yes
+00100804,"Flucloxacillin Oral Solution125mg/5mL, 100mL Bottle",5mL,,Yes
+00100502,Pivmecillinam Hydrochloride Tablet 200mg,200mg,Tablet,Yes
+00702201,"Oestradiol valerate 2mg, 11 Tablets and Oestradiol valerate 2mg + Cyproterone acetate 1mg, 10 Tablets in a Calendar Pack",2mg,,Yes
+00702101,Dydrogesterone Tablet 10mg,10mg,Tablet,Yes
+00100404,PhenoxymethylPenicillin Tablet 500mg,500mg,Tablet,Yes
+00100402,Phenoxymethylpenicillin Tablet 250 mg,250 mg,Tablet,Yes
+00100401,Phenoxymethyl penicillin Tablet 125mg,125mg,Tablet,Yes
+00701902,Conjugated Oestrogens Tablet  625microgram,625microgram,Tablet,Yes
+00100103,Amoxicillin Tablet (Soluble) 125mg,125mg,Tablet,Yes
+00701801,Methylprednisolone Tablet 4mg,4mg,Tablet,Yes
+00701703,Prednisolone Tablet 20mg,20mg,Tablet,Yes
+00701702,Prednisolone Tablet 1mg,1mg,Tablet,Yes
+00701604,Dexamethasone Tablet 8mg,8mg,Tablet,Yes
+00701603,Dexamethasone Tablet 4 mg,4 mg,Tablet,Yes
+00701502,Hydrocortisone Tablet 10mg,10mg,Tablet,Yes
+00000810,"Morphine Sulfate Oral solution 2mg/1mL, 100mL Bottle",2mg/1mL,Oral Solution,Yes
+00701501,Hydrocortisone Tablet 5mg,5mg,Tablet,Yes
+00000809,Morphine Sulphate Controlled Release Tablet 15mg,15mg,Tablet,Yes
+00701401,Fludrocortisone Acetate Tablet 0.1mg,0.1mg,Tablet,Yes
+00701301,Propylthiouracil Tablet 50mg,50mg,Tablet,Yes
+00701202,Carbimazole Tablet 10mg,10mg,Tablet,Yes
+00000805,Morphine Sulphate Controlled Release Tablet 30mg,30mg,Tablet,Yes
+00701103,Thyroxine Tablet  25microgram,25microgram,Tablet,Yes
+00000804,Morphine Sulphate Controlled Release Tablet 10mg,10mg,Tablet,Yes
+00701102,Thyroxine Tablet 100microgram,100microgram,Tablet,Yes
+00000803,Morphine Tablet 30mg,30mg,Tablet,Yes
+00000802,Morphine Tablet 15mg,15mg,Tablet,Yes
+00000801,Morphine Tablet 10mg,10mg,Tablet,Yes
+00000501,Methadone Tablet 5mg,5mg,Tablet,Yes
+00700801,Insulin Injection (Soluble Insulin) 1000 IU in 10ml derived from human,1000 IU,Injection,Yes
+00700701,Isophane Insulin Injection (NPH Insulin) derived from human 1000IU in 10mL,1000IU,Injection,Yes
+00000403,Fentanyl Citrate Transdermal self adhesive patches 25microgram/h,25microgram,,Yes
+00000402,Fentanyl Citrate Transdermal Self Adhesive Patches 12microgram/h - 12.5microgram/h,12microgram,,Yes
+00700601,Biphasic Isophane Insulin Injection (Human) 30% Soluble/70% Isophane,,Injection,Yes
+00000401,"Fentanyl Citrate Transdermal Self adhesive patches 50microgram/h, 20cm x 20cm",50microgram,,Yes
+00700403,Metformin Modified release Tablet 500mg,500mg,Tablet,Yes
+00000203,"Codeine Phosphate  Oral solution/Syrup 25mg/5mL, 100mL Bottle",25mg/5mL,Oral Solution,Yes
+00700303,Gliclazide Modified released Tablet 30mg,30mg,Tablet,Yes
+00000101,Cocaine Hydrochloride Powder,,Powder,Yes

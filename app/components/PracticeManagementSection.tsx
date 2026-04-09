@@ -19,17 +19,18 @@ export const PracticeManagementSection: React.FC<PracticeManagementSectionProps>
         <div className="space-y-3">
             <div className="flex justify-between items-center">
                 <div className="flex items-center gap-3">
-                    <h3 className="font-black text-slate-400 uppercase text-[10px] tracking-widest ml-1">Practice Management Summary</h3>
+                    <h3 className="ml-1 text-base font-black tracking-tight text-slate-700">Practice Management Summary</h3>
                     <button 
+                        type="button"
                         onClick={() => setDoctorSummary('Stable, follow up as planned.')}
-                        className="text-[9px] font-black text-teal-600 uppercase hover:underline"
+                        className="btn-ghost px-2 py-2 text-teal-600 hover:bg-teal-50"
                     >
                         Normal
                     </button>
                 </div>
                 <div className="flex items-center gap-2">
                     <Clock size={14} className="text-slate-400" />
-                    <span className="text-[10px] font-black text-slate-400 uppercase">Next Review</span>
+                    <span className="text-sm font-medium text-slate-400">Next review</span>
                 </div>
             </div>
             <textarea 
@@ -41,9 +42,9 @@ export const PracticeManagementSection: React.FC<PracticeManagementSectionProps>
             
             <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
                 <div className="flex justify-between items-center">
-                    <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Plan Next Review Date</label>
+                    <label className="field-label">Plan next review date</label>
                     {nextReviewDate && (
-                        <span className="text-[10px] font-black text-teal-600 bg-teal-50 px-2 py-0.5 rounded-lg border border-teal-100">
+                        <span className="badge-info">
                             {new Date(nextReviewDate).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
                         </span>
                     )}
@@ -67,8 +68,9 @@ export const PracticeManagementSection: React.FC<PracticeManagementSectionProps>
                                         return (
                                             <button
                                                 key={opt.label}
+                                                type="button"
                                                 onClick={() => setNextReviewDate(dateStr)}
-                                                className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${
+                                                className={`rounded-xl border px-3 py-1.5 text-sm font-semibold transition-all ${
                                                     isActive 
                                                     ? 'bg-teal-600 text-white border-teal-600 shadow-md scale-[1.05]' 
                                                     : 'bg-white text-slate-500 border-slate-200 hover:border-teal-300 hover:text-teal-600'
@@ -83,14 +85,15 @@ export const PracticeManagementSection: React.FC<PracticeManagementSectionProps>
                 <div className="flex items-center gap-3 pt-2">
                     <input 
                         type="date" 
-                        className="flex-1 bg-white border border-slate-200 rounded-xl p-2 text-[11px] font-black outline-none focus:ring-2 focus:ring-teal-200"
+                        className="field-input flex-1 bg-white p-2 text-sm font-semibold"
                         value={nextReviewDate}
                         onChange={e => setNextReviewDate(e.target.value)}
                     />
                     {nextReviewDate && (
                         <button 
+                            type="button"
                             onClick={() => setNextReviewDate('')}
-                            className="p-2 text-slate-400 hover:text-red-500 transition-all"
+                            className="btn-ghost px-2 py-2 text-slate-400 hover:bg-red-50 hover:text-red-500"
                             title="Clear Date"
                         >
                             <X size={18} />

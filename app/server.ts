@@ -7,7 +7,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import { ZodError, z } from "zod";
 import { DEFAULT_ADMIN_CONFIG } from "./constants.ts";
@@ -35,8 +35,30 @@ import {
   toFhirPatientResource,
   toFhirSearchBundle,
 } from "./utils/fhirMappers.ts";
+import { ApiError } from "./lib/api-error.ts";
 import { createAuthService } from "./lib/auth.service.ts";
+import {
+  applyMedicationDispenseToRows,
+  normalizeMedicationInventoryItem,
+  normalizeMedicationLookupKey,
+  syncMedicationInventoryRows,
+} from "./lib/medication-inventory.ts";
+import {
+  openmrsRequest,
+  parseOpenmrsErrorMessage,
+} from "./lib/openmrs-client.ts";
+import {
+  fetchOpenmrsPatientById,
+  generateOpenmrsIdentifier,
+  getOpenmrsPatientCreateConfig,
+  type OpenmrsPatientSummary,
+} from "./lib/openmrs-patient.service.ts";
+import { registerAppointmentRoutes } from "./lib/routes/appointment.routes.ts";
+import { registerEncounterRoutes } from "./lib/routes/encounter.routes.ts";
 import { closePrismaClient, getPrismaClient } from "./lib/prisma.ts";
+import { registerMedicationInventoryRoutes } from "./lib/routes/medication-inventory.routes.ts";
+import { logger, serializeError } from "./lib/logger.ts";
+import { getRequestId, withRequestContext } from "./lib/request-context.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,37 +77,6 @@ const LEGACY_AUTH_DISPLAY_NAME = process.env.LEGACY_AUTH_DISPLAY_NAME || "";
 
 const NOT_IMPLEMENTED_RESPONSE = { error: "Not implemented yet - Pending OpenMRS integration" };
 
-const serializeError = (error: unknown) => {
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: error.message,
-      stack: error.stack,
-    };
-  }
-  return { value: String(error) };
-};
-
-const logger = {
-  info: (message: string, context?: Record<string, unknown>) => {
-    console.log(JSON.stringify({ level: "info", message, ...context, ts: new Date().toISOString() }));
-  },
-  warn: (message: string, context?: Record<string, unknown>) => {
-    console.warn(JSON.stringify({ level: "warn", message, ...context, ts: new Date().toISOString() }));
-  },
-  error: (message: string, error?: unknown, context?: Record<string, unknown>) => {
-    console.error(
-      JSON.stringify({
-        level: "error",
-        message,
-        error: error ? serializeError(error) : undefined,
-        ...context,
-        ts: new Date().toISOString(),
-      })
-    );
-  },
-};
-
 type AuthTokenPayload = JwtPayload & {
   sub: string;
   identifier: string;
@@ -97,6 +88,7 @@ type AuthTokenPayload = JwtPayload & {
 
 type AuthenticatedRequest = express.Request & {
   authUser?: AuthTokenPayload;
+  requestId?: string;
 };
 
 type AuthUserRecord = {
@@ -218,6 +210,17 @@ type DiscrepancyReviewRequest = {
   grantAccess?: boolean;
 };
 
+type PatientLinkCandidate = {
+  patientId: string;
+  fullName: string;
+  patientNumber?: string;
+  nic?: string;
+  dob?: string;
+  sex?: "Male" | "Female";
+  score: number;
+  matchReasons: string[];
+};
+
 type QueueSettings = {
   consultationMinutes: number;
   lateGraceMinutes: number;
@@ -228,15 +231,6 @@ type DiscrepancySettings = {
   requireAdminApprovalForIdentityMismatch: boolean;
   allowApproveWithRestriction: boolean;
 };
-
-class ApiError extends Error {
-  public readonly status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
 
 const getJwtSecret = () => {
   if (!JWT_SECRET) {
@@ -288,72 +282,6 @@ const sanitizeAuditDetails = (value: unknown): unknown => {
   }
 
   return value;
-};
-
-type OpenmrsPatientIdentifierType = {
-  uuid: string;
-  name?: string;
-  required?: boolean;
-  retired?: boolean;
-};
-
-type OpenmrsLocation = {
-  uuid: string;
-  name?: string;
-  retired?: boolean;
-};
-
-type OpenmrsIdentifierSource = {
-  uuid: string;
-  name?: string;
-  retired?: boolean;
-};
-
-type OpenmrsPatientCreateConfig = {
-  identifierTypeUuid: string;
-  locationUuid: string;
-  identifierSourceUuid: string;
-};
-
-type OpenmrsPatientSummary = {
-  uuid: string;
-  display?: string;
-  voided?: boolean;
-  identifiers?: Array<{
-    uuid?: string;
-    identifier?: string;
-    display?: string;
-    preferred?: boolean;
-    voided?: boolean;
-    identifierType?: {
-      uuid?: string;
-      name?: string;
-    };
-    location?: {
-      uuid?: string;
-      name?: string;
-    };
-  }>;
-  person?: {
-    uuid?: string;
-    gender?: string;
-    birthdate?: string;
-    preferredName?: {
-      uuid?: string;
-      givenName?: string;
-      middleName?: string;
-      familyName?: string;
-    };
-    preferredAddress?: {
-      uuid?: string;
-      address1?: string;
-      address2?: string;
-      cityVillage?: string;
-      stateProvince?: string;
-      country?: string;
-      postalCode?: string;
-    };
-  };
 };
 
 type OpenmrsListResponse<T> = {
@@ -476,6 +404,7 @@ type PatientDiscoveryCache = {
 };
 
 let openmrsPatientDiscoveryCache: PatientDiscoveryCache | null = null;
+const PATIENT_PROFILE_STORE_KEY = "patient_profile_overrides";
 
 const getDefaultDiscoveryTokens = () =>
   Array.from({ length: 100 }, (_, index) => index.toString().padStart(2, "0"));
@@ -484,60 +413,6 @@ const OPENMRS_PATIENT_LIST_REPRESENTATION =
   "custom:(uuid,display,voided,identifiers:(uuid,identifier,display,preferred,voided,identifierType:(uuid,name),location:(uuid,name)),person:(uuid,gender,birthdate,preferredName:(uuid,givenName,middleName,familyName),preferredAddress:(uuid,address1,address2,cityVillage,stateProvince,country,postalCode)))";
 
 const OPENMRS_PATIENT_DETAIL_REPRESENTATION = OPENMRS_PATIENT_LIST_REPRESENTATION;
-
-let openmrsPatientCreateConfigCache: OpenmrsPatientCreateConfig | null = null;
-
-const getOpenmrsRestBaseUrl = () => {
-  const base = OPENMRS_URL.replace(/\/+$/, "");
-  if (base.endsWith("/openmrs")) {
-    return `${base}/ws/rest/v1`;
-  }
-  return `${base}/openmrs/ws/rest/v1`;
-};
-
-const parseOpenmrsErrorMessage = async (response: Response): Promise<string> => {
-  try {
-    const contentType = (response.headers.get("content-type") || "").toLowerCase();
-    if (contentType.includes("application/json") || contentType.includes("+json")) {
-      const payload = (await response.json()) as {
-        error?: { message?: string };
-      };
-      if (payload?.error?.message) {
-        return payload.error.message;
-      }
-    } else {
-      const bodyText = await response.text();
-      if (bodyText.trim()) {
-        return bodyText.trim().slice(0, 300);
-      }
-    }
-  } catch {
-    // Fall through to generic message when parsing fails.
-  }
-
-  return `OpenMRS request failed with status ${response.status}.`;
-};
-
-const openmrsRequest = async (pathName: string, init: RequestInit = {}) => {
-  const url = `${getOpenmrsRestBaseUrl()}${pathName.startsWith("/") ? pathName : `/${pathName}`}`;
-  const headers = new Headers(init.headers || {});
-  if (!headers.has("Authorization")) {
-    const basic = Buffer.from(`${OPENMRS_API_USERNAME}:${OPENMRS_API_PASSWORD}`).toString("base64");
-    headers.set("Authorization", `Basic ${basic}`);
-  }
-  if (!headers.has("Accept")) {
-    headers.set("Accept", "application/json");
-  }
-  if (init.body !== undefined && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  return fetch(url, {
-    ...init,
-    headers,
-    redirect: "follow",
-  });
-};
 
 const splitPatientName = (payload: {
   fullName?: string;
@@ -710,6 +585,47 @@ const sanitizeAdminConfigCatalogs = <T extends Record<string, unknown>>(config: 
   };
 };
 
+const ALLERGY_SOURCE_CLASSES = ["Allergy", "Finding", "Symptom/Finding", "Symptom"] as const;
+
+const ALLERGY_PRIORITY_PATTERN = /\b(allergy|allergic|hypersensitivity|intolerance)\b/i;
+
+const isPriorityAllergyTerm = (value?: string | null): boolean =>
+  ALLERGY_PRIORITY_PATTERN.test(normalizeConceptLabel(value || ""));
+
+const sanitizeAllergyCatalog = (entries: unknown): string[] => sanitizeEnglishCatalog(entries);
+
+const resolveAllergyCatalogFromConceptClass = async (limit = 300): Promise<string[]> => {
+  const prisma = getPrismaClient();
+  const rows = await prisma.$queryRawUnsafe<Array<{ name: string }>>(
+    `
+      SELECT DISTINCT ON (LOWER(cn.name)) cn.name
+      FROM public.concept c
+      JOIN public.concept_class cc ON cc.concept_class_id = c.class_id
+      JOIN public.concept_name cn ON cn.concept_id = c.concept_id
+      WHERE c.retired = false
+        AND cn.voided = false
+        AND LOWER(cc.name) = ANY($2::text[])
+        AND (LOWER(cn.locale) = 'en' OR LOWER(cn.locale) LIKE 'en_%' OR LOWER(cn.locale) LIKE 'en-%')
+      ORDER BY LOWER(cn.name), cn.locale_preferred DESC NULLS LAST, cn.concept_name_id ASC
+      LIMIT $1
+    `,
+    limit,
+    ALLERGY_SOURCE_CLASSES.map((item) => item.toLowerCase())
+  );
+
+  const rawNames = rows.map((row) => normalizeConceptLabel(row.name)).filter(Boolean);
+  return sanitizeAllergyCatalog(rawNames);
+};
+
+const hydrateAdminCatalogFallbacks = async <T extends Record<string, unknown>>(config: T): Promise<T> => {
+  const sanitized = sanitizeAdminConfigCatalogs(config);
+  const allergyCatalog = sanitizeAllergyCatalog(sanitized.allergyCatalog);
+  return {
+    ...sanitized,
+    allergyCatalog,
+  } as T;
+};
+
 const isPrismaNotFoundError = (error: unknown): boolean =>
   typeof error === "object" &&
   error !== null &&
@@ -760,13 +676,98 @@ const resolveConceptGenericName = (concept: OpenmrsConceptSummary): string => {
   return fallback.trim().replace(/\s+/g, " ");
 };
 
+const resolveDrugDisplayNameFromSummary = (concept: OpenmrsConceptSummary): string => {
+  const conceptNames = Array.isArray(concept.names)
+    ? concept.names.filter((entry) => !entry?.voided)
+    : [];
+
+  const englishNames = conceptNames.filter(
+    (entry) => typeof entry?.name === "string" && isEnglishLocale(entry?.locale)
+  );
+
+  const preferredEnglish =
+    englishNames.find((entry) => entry?.conceptNameType === "FULLY_SPECIFIED") ||
+    englishNames.find((entry) => entry?.localePreferred) ||
+    englishNames[0];
+
+  if (preferredEnglish?.name) {
+    return normalizeConceptLabel(preferredEnglish.name);
+  }
+
+  const preferredAny =
+    conceptNames.find((entry) => entry?.conceptNameType === "FULLY_SPECIFIED" && typeof entry.name === "string") ||
+    conceptNames.find((entry) => entry?.localePreferred && typeof entry.name === "string") ||
+    conceptNames.find((entry) => typeof entry.name === "string");
+
+  if (preferredAny?.name) {
+    return normalizeConceptLabel(preferredAny.name);
+  }
+
+  return normalizeConceptLabel(concept.display || concept.uuid);
+};
+
 const normalizeConceptLabel = (value?: string | null) => (value || "").trim().replace(/\s+/g, " ");
 
 const normalizeConceptClassName = (value?: string | null) => normalizeConceptLabel(value).toLowerCase();
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const isUuidLike = (value?: string | null) => UUID_PATTERN.test(String(value || "").trim());
+
 const isConceptClassAllowed = (concept: OpenmrsConceptSummary, allowedClasses: string[]) => {
   const className = normalizeConceptClassName(concept.conceptClass?.name);
   return allowedClasses.some((allowedClass) => normalizeConceptClassName(allowedClass) === className);
+};
+
+const resolveDrugDisplayByConceptUuid = async (conceptUuid?: string | null): Promise<string | null> => {
+  const uuid = String(conceptUuid || "").trim();
+  if (!uuid) {
+    return null;
+  }
+
+  // Handle MOHLK UUID references (e.g., mohlk-00700103)
+  if (uuid.startsWith("mohlk-")) {
+    const mohlkId = uuid.replace(/^mohlk-/, "");
+    const prisma = getPrismaClient();
+    const mohlkRows = await prisma.$queryRawUnsafe<Array<{ display_name: string }>>(
+      `SELECT display_name FROM emrflex_inventory.mohlk_drug WHERE id = $1 LIMIT 1`,
+      mohlkId
+    );
+    const candidate = mohlkRows[0]?.display_name;
+    if (candidate) {
+      return normalizeConceptLabel(candidate);
+    }
+    return null;
+  }
+
+  if (!isUuidLike(uuid)) {
+    return null;
+  }
+
+  const prisma = getPrismaClient();
+  const rows = await prisma.$queryRawUnsafe<Array<{ name: string }>>(
+    `
+      SELECT cn.name
+      FROM public.concept c
+      JOIN public.concept_class cc ON cc.concept_class_id = c.class_id
+      JOIN public.concept_name cn ON cn.concept_id = c.concept_id
+      WHERE c.uuid::text = $1
+        AND c.retired = false
+        AND cn.voided = false
+        AND LOWER(cc.name) = 'drug'
+        AND (LOWER(cn.locale) = 'en' OR LOWER(cn.locale) LIKE 'en_%' OR LOWER(cn.locale) LIKE 'en-%')
+      ORDER BY cn.locale_preferred DESC NULLS LAST, cn.concept_name_id ASC
+      LIMIT 1
+    `,
+    uuid
+  );
+
+  const candidate = rows[0]?.name;
+  if (!candidate) {
+    return null;
+  }
+
+  return normalizeConceptLabel(candidate);
 };
 
 const DRUG_STRENGTH_SUFFIX = /\s*(?:[-/,]?\s*)\b\d+(?:\.\d+)?\s?(?:mg|mcg|g|gram(?:s)?|ml|mL|millilitre(?:s)?|milliliter(?:s)?|iu|units?)\b\s*$/i;
@@ -802,13 +803,18 @@ const resolveDrugGenericNameFromLabel = (value: string): string => stripDrugDesc
 const resolveDrugGenericName = (concept: OpenmrsConceptSummary): string => resolveDrugGenericNameFromLabel(resolveConceptGenericName(concept));
 
 const resolveDrugStrengthFromLabel = (value: string): string => {
-  const match = stripDrugDescriptors(value).match(/\b\d+(?:\.\d+)?\s?(?:mg|mcg|g|gram(?:s)?|ml|mL|iu|units?)\b/i);
-  if (match?.[0]) {
-    return match[0].replace(/\s+/g, '');
-  }
-
   const rawMatch = value.match(/\b\d+(?:\.\d+)?\s?(?:mg|mcg|g|gram(?:s)?|ml|mL|iu|units?)\b/i);
   return rawMatch ? rawMatch[0].replace(/\s+/g, '') : '';
+};
+
+const inferFormFromDisplay = (display: string) => {
+  const normalized = (display || "").toLowerCase();
+  const knownForms = ["tablet", "capsule", "syrup", "suspension", "liquid", "inhaler", "injection", "cream", "ointment", "drops"];
+  const found = knownForms.find((item) => normalized.includes(item));
+  if (!found) {
+    return undefined;
+  }
+  return found.charAt(0).toUpperCase() + found.slice(1);
 };
 
 const resolvePatientSearchTerm = (query: express.Request["query"]) => {
@@ -905,102 +911,106 @@ const mapOpenmrsPatientToUi = (patient: OpenmrsPatientSummary): UiPatientRecord 
   };
 };
 
-const fetchOpenmrsPatientById = async (patientId: string) => {
-  const query = new URLSearchParams({
-    v: OPENMRS_PATIENT_DETAIL_REPRESENTATION,
-  });
-  const response = await openmrsRequest(`/patient/${patientId}?${query.toString()}`);
-
-  if (response.status === 404) {
-    throw new ApiError(404, "Patient not found.");
-  }
-
-  if (!response.ok) {
-    throw new ApiError(502, await parseOpenmrsErrorMessage(response));
-  }
-
-  return (await response.json()) as OpenmrsPatientSummary;
+type StoredPatientProfile = {
+  email?: string;
+  nic?: string;
+  contactNumber?: string;
+  address?: string;
+  existingRegNo?: string;
+  bloodGroup?: string;
+  occupation?: string;
+  allergies?: unknown[];
+  familyHistory?: unknown[];
+  chronicConditions?: unknown[];
+  regularMeds?: unknown[];
 };
 
-const getOpenmrsPatientCreateConfig = async (): Promise<OpenmrsPatientCreateConfig> => {
-  if (openmrsPatientCreateConfigCache) {
-    return openmrsPatientCreateConfigCache;
+const toOptionalTrimmedString = (value: unknown): string | undefined => {
+  if (typeof value !== "string") {
+    return undefined;
   }
-
-  const [identifierTypeResponse, locationResponse, identifierSourceResponse] = await Promise.all([
-    openmrsRequest("/patientidentifiertype?v=custom:(uuid,name,required,retired)&limit=50"),
-    openmrsRequest("/location?v=custom:(uuid,name,retired)&limit=20"),
-    openmrsRequest("/idgen/identifiersource?v=custom:(uuid,name,retired)&limit=20"),
-  ]);
-
-  if (!identifierTypeResponse.ok) {
-    throw new ApiError(502, await parseOpenmrsErrorMessage(identifierTypeResponse));
-  }
-  if (!locationResponse.ok) {
-    throw new ApiError(502, await parseOpenmrsErrorMessage(locationResponse));
-  }
-  if (!identifierSourceResponse.ok) {
-    throw new ApiError(502, await parseOpenmrsErrorMessage(identifierSourceResponse));
-  }
-
-  const identifierTypePayload = (await identifierTypeResponse.json()) as {
-    results?: OpenmrsPatientIdentifierType[];
-  };
-  const locationPayload = (await locationResponse.json()) as {
-    results?: OpenmrsLocation[];
-  };
-  const identifierSourcePayload = (await identifierSourceResponse.json()) as {
-    results?: OpenmrsIdentifierSource[];
-  };
-
-  const identifierTypes = Array.isArray(identifierTypePayload.results) ? identifierTypePayload.results : [];
-  const locations = Array.isArray(locationPayload.results) ? locationPayload.results : [];
-  const identifierSources = Array.isArray(identifierSourcePayload.results) ? identifierSourcePayload.results : [];
-
-  const preferredIdentifierType =
-    identifierTypes.find((item) => item.required && !item.retired) ||
-    identifierTypes.find((item) => !item.retired);
-  const preferredLocation = locations.find((item) => !item.retired);
-  const preferredIdentifierSource = identifierSources.find((item) => !item.retired);
-
-  if (!preferredIdentifierType?.uuid) {
-    throw new ApiError(502, "Unable to resolve OpenMRS patient identifier type.");
-  }
-  if (!preferredLocation?.uuid) {
-    throw new ApiError(502, "Unable to resolve OpenMRS location for patient registration.");
-  }
-  if (!preferredIdentifierSource?.uuid) {
-    throw new ApiError(502, "Unable to resolve OpenMRS default identifier source.");
-  }
-
-  openmrsPatientCreateConfigCache = {
-    identifierTypeUuid: preferredIdentifierType.uuid,
-    locationUuid: preferredLocation.uuid,
-    identifierSourceUuid: preferredIdentifierSource.uuid,
-  };
-
-  return openmrsPatientCreateConfigCache;
+  const normalized = value.trim();
+  return normalized.length > 0 ? normalized : undefined;
 };
 
-const generateOpenmrsIdentifier = async (identifierSourceUuid: string) => {
-  const response = await openmrsRequest(`/idgen/identifiersource/${identifierSourceUuid}/identifier`, {
-    method: "POST",
-    body: JSON.stringify({}),
-  });
+const sanitizeStoredPatientProfile = (raw: Record<string, unknown>): StoredPatientProfile => ({
+  email: toOptionalTrimmedString(raw.email),
+  nic: toOptionalTrimmedString(raw.nic),
+  contactNumber: toOptionalTrimmedString(raw.contactNumber),
+  address: toOptionalTrimmedString(raw.address),
+  existingRegNo: toOptionalTrimmedString(raw.existingRegNo),
+  bloodGroup: toOptionalTrimmedString(raw.bloodGroup),
+  occupation: toOptionalTrimmedString(raw.occupation),
+  allergies: Array.isArray(raw.allergies) ? raw.allergies : undefined,
+  familyHistory: Array.isArray(raw.familyHistory) ? raw.familyHistory : undefined,
+  chronicConditions: Array.isArray(raw.chronicConditions) ? raw.chronicConditions : undefined,
+  regularMeds: Array.isArray(raw.regularMeds) ? raw.regularMeds : undefined,
+});
 
-  if (!response.ok) {
-    throw new ApiError(502, await parseOpenmrsErrorMessage(response));
+const sanitizeStoredPatientProfileStore = (raw: unknown): Record<string, StoredPatientProfile> => {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return {};
   }
 
-  const payload = (await response.json()) as {
-    identifier?: string;
+  const next: Record<string, StoredPatientProfile> = {};
+  for (const [patientId, payload] of Object.entries(raw as Record<string, unknown>)) {
+    if (!isUuidLike(patientId) || !payload || typeof payload !== "object" || Array.isArray(payload)) {
+      continue;
+    }
+    next[patientId] = sanitizeStoredPatientProfile(payload as Record<string, unknown>);
+  }
+
+  return next;
+};
+
+const mergePatientWithProfile = (patient: UiPatientRecord, profile?: StoredPatientProfile): UiPatientRecord => {
+  if (!profile) {
+    return patient;
+  }
+
+  return {
+    ...patient,
+    email: profile.email ?? patient.email,
+    nic: profile.nic ?? patient.nic,
+    contactNumber: profile.contactNumber ?? patient.contactNumber,
+    address: profile.address ?? patient.address,
+    existingRegNo: profile.existingRegNo ?? patient.existingRegNo,
+    bloodGroup: profile.bloodGroup ?? patient.bloodGroup,
+    occupation: profile.occupation ?? patient.occupation,
+    allergies: Array.isArray(profile.allergies) ? profile.allergies : patient.allergies,
+    familyHistory: Array.isArray(profile.familyHistory) ? profile.familyHistory : patient.familyHistory,
+    chronicConditions: Array.isArray(profile.chronicConditions) ? profile.chronicConditions : patient.chronicConditions,
+    regularMeds: Array.isArray(profile.regularMeds) ? profile.regularMeds : patient.regularMeds,
   };
+};
 
-  if (!payload.identifier) {
-    throw new ApiError(502, "OpenMRS identifier source did not return an identifier value.");
+const getPatientProfileStore = async (): Promise<Record<string, StoredPatientProfile>> => {
+  const stored = await getSetting<Record<string, unknown>>(PATIENT_PROFILE_STORE_KEY, {});
+  return sanitizeStoredPatientProfileStore(stored);
+};
+
+const applyPatientProfileOverrides = async (rows: UiPatientRecord[]): Promise<UiPatientRecord[]> => {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return rows;
   }
 
-  return payload.identifier;
+  const store = await getPatientProfileStore();
+  return rows.map((row) => mergePatientWithProfile(row, store[row.id]));
+};
+
+const upsertPatientProfileOverride = async (
+  patientId: string,
+  patch: Partial<StoredPatientProfile>
+): Promise<StoredPatientProfile> => {
+  const store = await getPatientProfileStore();
+  const current = store[patientId] || {};
+  const merged = sanitizeStoredPatientProfile({ ...current, ...patch });
+  const nextStore = {
+    ...store,
+    [patientId]: merged,
+  };
+  await setSetting(PATIENT_PROFILE_STORE_KEY, nextStore);
+  return merged;
 };
 
 const authenticateToken = async (
@@ -1075,6 +1085,37 @@ const requireStaffRole = (
     return;
   }
   next();
+};
+
+const getRequestAuthUser = (req: express.Request): AuthTokenPayload | undefined =>
+  (req as AuthenticatedRequest).authUser;
+
+const isPatientOwnRecordAccess = (req: express.Request, targetPatientId: string): boolean => {
+  const authUser = getRequestAuthUser(req);
+  if (!authUser) {
+    return false;
+  }
+  if (["ADMIN", "DOCTOR", "NURSE"].includes(authUser.role)) {
+    return true;
+  }
+  if (authUser.role !== "PATIENT") {
+    return false;
+  }
+  const linkedPatientId = String(authUser.patientId || "").trim();
+  return linkedPatientId.length > 0 && linkedPatientId === String(targetPatientId || "").trim();
+};
+
+const requirePatientLinkForPatientRole = (req: express.Request, res: express.Response): string | null => {
+  const authUser = getRequestAuthUser(req);
+  if (!authUser || authUser.role !== "PATIENT") {
+    return null;
+  }
+  const linkedPatientId = String(authUser.patientId || "").trim();
+  if (!linkedPatientId) {
+    res.status(403).json({ error: "Patient account is not linked to a patient profile." });
+    return "__FORBIDDEN__";
+  }
+  return linkedPatientId;
 };
 
 const isSecureRequest = (req: express.Request) => {
@@ -1316,6 +1357,13 @@ const ensureSystemTables = async () => {
   await prisma.$executeRawUnsafe(`ALTER TABLE emrflex_inventory."AuditLog" ADD COLUMN IF NOT EXISTS "userId" TEXT`);
   await prisma.$executeRawUnsafe(`ALTER TABLE emrflex_inventory."AuditLog" ADD COLUMN IF NOT EXISTS resource TEXT`);
   await prisma.$executeRawUnsafe(`ALTER TABLE emrflex_inventory."AuditLog" ADD COLUMN IF NOT EXISTS details JSONB`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE ${DISCREPANCY_TABLE} ADD COLUMN IF NOT EXISTS requested_by_user_id TEXT`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE ${DISCREPANCY_TABLE} ADD COLUMN IF NOT EXISTS requested_by_email TEXT`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE ${DISCREPANCY_TABLE} ADD COLUMN IF NOT EXISTS review_note TEXT`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE ${DISCREPANCY_TABLE} ADD COLUMN IF NOT EXISTS reviewed_by_user_id TEXT`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE ${DISCREPANCY_TABLE} ADD COLUMN IF NOT EXISTS reviewed_by_email TEXT`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE ${DISCREPANCY_TABLE} ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE ${DISCREPANCY_TABLE} ADD COLUMN IF NOT EXISTS grant_access BOOLEAN`);
 };
 
 type ConceptSearchCapabilities = {
@@ -1358,6 +1406,27 @@ const ensureConceptSearchInfrastructure = async (): Promise<ConceptSearchCapabil
     soundexEnabled = extNames.has("fuzzystrmatch");
   } catch (error) {
     logger.warn("Could not read enabled search extensions", { error: String(error) });
+  }
+
+  try {
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS emrflex_inventory.mohlk_drug (
+        id            TEXT PRIMARY KEY,
+        display_name  TEXT NOT NULL,
+        generic_name  TEXT NOT NULL,
+        strength      TEXT,
+        form          TEXT,
+        source_uuid     TEXT,
+        has_price_match BOOLEAN DEFAULT false,
+        price         TEXT,
+        source        TEXT,
+        created_at    TIMESTAMPTZ DEFAULT NOW(),
+        updated_at    TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+    logger.info("Created or verified emrflex_inventory.mohlk_drug table");
+  } catch (error) {
+    logger.warn("Could not ensure emrflex_inventory.mohlk_drug table", { error: String(error) });
   }
 
   return { trigramEnabled, soundexEnabled };
@@ -1462,6 +1531,370 @@ const findPatientIdByIdentifier = async (identifier: string): Promise<string | n
   return rows[0]?.patient_id || null;
 };
 
+const findPatientIdByExactName = async (fullName: string): Promise<string | null> => {
+  const normalizedName = normalizeComparableName(fullName || "");
+  if (!normalizedName) return null;
+
+  const prisma = getPrismaClient();
+  const rows = await prisma.$queryRawUnsafe<Array<{ patient_uuid: string }>>(
+    `
+      SELECT CAST(pe.uuid AS text) AS patient_uuid
+      FROM public.patient p
+      JOIN public.person pe ON pe.person_id = p.patient_id
+      LEFT JOIN LATERAL (
+        SELECT pnx.given_name, pnx.middle_name, pnx.family_name
+        FROM public.person_name pnx
+        WHERE pnx.person_id = pe.person_id
+          AND pnx.voided = false
+        ORDER BY pnx.preferred DESC NULLS LAST, pnx.person_name_id ASC
+        LIMIT 1
+      ) pn ON true
+      WHERE p.voided = false
+        AND lower(trim(regexp_replace(concat_ws(' ', COALESCE(pn.given_name, ''), COALESCE(pn.middle_name, ''), COALESCE(pn.family_name, '')), '\\s+', ' ', 'g'))) = lower($1)
+      LIMIT 2
+    `,
+    normalizedName
+  );
+
+  if (rows.length === 1 && rows[0]?.patient_uuid) {
+    return String(rows[0].patient_uuid);
+  }
+
+  return null;
+};
+
+const resolvePatientIdForApprovedAccess = async (input: {
+  providedNic?: string | null;
+  email?: string | null;
+  requestedByEmail?: string | null;
+}): Promise<string | null> => {
+  const normalizedNic = normalizeNicOrPassport(input.providedNic || "");
+  const normalizedEmails = [input.email, input.requestedByEmail]
+    .map((value) => normalizeIdentifier(value || ""))
+    .filter((value): value is string => value.length > 0);
+
+  if (normalizedNic) {
+    try {
+      const query = new URLSearchParams({
+        v: OPENMRS_PATIENT_LIST_REPRESENTATION,
+        q: normalizedNic,
+        limit: "20",
+      });
+      const response = await openmrsRequest(`/patient?${query.toString()}`);
+      if (response.ok) {
+        const payload = (await response.json()) as OpenmrsListResponse<OpenmrsPatientSummary>;
+        const rows = Array.isArray(payload.results) ? payload.results : [];
+        const nicMatched = rows
+          .map((entry) => mapOpenmrsPatientToUi(entry))
+          .filter((entry) => {
+            const nicMatch = normalizeNicOrPassport(entry.nic || "") === normalizedNic;
+            const numberMatch = normalizeNicOrPassport(entry.patientNumber || "") === normalizedNic;
+            return nicMatch || numberMatch;
+          });
+
+        if (nicMatched.length === 1) {
+          return nicMatched[0].id;
+        }
+      }
+    } catch (error) {
+      logger.warn("Patient resolution via OpenMRS NIC lookup failed", {
+        nic: normalizedNic,
+        error: serializeError(error),
+      });
+    }
+  }
+
+  if (normalizedEmails.length > 0) {
+    const prisma = getPrismaClient();
+    for (const email of normalizedEmails) {
+      const linkedByEmail = await prisma.$queryRawUnsafe<Array<{ patient_id: string }>>(
+        `SELECT patient_id FROM ${USER_ACCOUNT_TABLE} WHERE lower(email) = lower($1) AND patient_id IS NOT NULL LIMIT 2`,
+        email
+      );
+      if (linkedByEmail.length === 1 && linkedByEmail[0]?.patient_id) {
+        return String(linkedByEmail[0].patient_id);
+      }
+    }
+  }
+
+  return null;
+};
+
+const resolvePatientIdFromApprovedDiscrepancy = async (input: {
+  email?: string | null;
+  requestedByEmail?: string | null;
+  providedNic?: string | null;
+  displayName?: string | null;
+}): Promise<string | null> => {
+  const normalizedNic = normalizeNicOrPassport(input.providedNic || "");
+  const normalizedEmails = [input.email, input.requestedByEmail]
+    .map((value) => normalizeIdentifier(value || ""))
+    .filter((value): value is string => value.length > 0);
+
+  const prisma = getPrismaClient();
+  const rows = await prisma.$queryRawUnsafe<Array<{ patient_id: string | null; email: string | null; requested_by_email: string | null; provided_nic: string | null }>>(
+    `
+      SELECT patient_id, email, requested_by_email, provided_nic
+      FROM ${DISCREPANCY_TABLE}
+      WHERE status = 'APPROVED'
+        AND COALESCE(grant_access, false) = true
+        AND (
+          ($1::text <> '' AND lower(COALESCE(email, '')) = lower($1))
+          OR ($2::text <> '' AND lower(COALESCE(requested_by_email, '')) = lower($2))
+          OR ($3::text <> '' AND lower(COALESCE(provided_nic, '')) = lower($3))
+        )
+      ORDER BY reviewed_at DESC NULLS LAST, created_at DESC
+      LIMIT 10
+    `,
+    normalizedEmails[0] || "",
+    normalizedEmails[1] || normalizedEmails[0] || "",
+    normalizedNic || ""
+  );
+
+  for (const row of rows) {
+    if (row?.patient_id && String(row.patient_id).trim().length > 0) {
+      return String(row.patient_id).trim();
+    }
+  }
+
+  const resolvedViaIdentity = await resolvePatientIdForApprovedAccess({
+    providedNic: normalizedNic || undefined,
+    email: normalizedEmails[0] || undefined,
+    requestedByEmail: normalizedEmails[1] || undefined,
+  });
+  if (resolvedViaIdentity) {
+    return resolvedViaIdentity;
+  }
+
+  if (input.displayName) {
+    const resolvedByName = await findPatientIdByExactName(input.displayName);
+    if (resolvedByName) {
+      return resolvedByName;
+    }
+  }
+
+  return null;
+};
+
+const getPatientLinkCandidates = async (input: {
+  nic?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  fullName?: string | null;
+  dob?: string | null;
+  sex?: "Male" | "Female" | null;
+}): Promise<PatientLinkCandidate[]> => {
+  const normalizedNic = normalizeNicOrPassport(input.nic || "");
+  const normalizedEmail = normalizeIdentifier(input.email || "");
+  const normalizedPhone = normalizePhone(input.phone || "");
+  const normalizedName = normalizeComparableName(input.fullName || "");
+  const normalizedDob = normalizeBirthdate(input.dob || "");
+  const normalizedSex = input.sex || null;
+
+  const candidateMap = new Map<string, UiPatientRecord>();
+
+  const upsertCandidates = (rows: UiPatientRecord[]) => {
+    for (const row of rows) {
+      if (row?.id) {
+        candidateMap.set(row.id, row);
+      }
+    }
+  };
+
+  const fetchByOpenmrsQuery = async (queryValue: string) => {
+    if (!queryValue) {
+      return;
+    }
+
+    try {
+      const query = new URLSearchParams({
+        v: OPENMRS_PATIENT_LIST_REPRESENTATION,
+        q: queryValue,
+        limit: "25",
+      });
+      const response = await openmrsRequest(`/patient?${query.toString()}`);
+      if (!response.ok) {
+        return;
+      }
+      const payload = (await response.json()) as OpenmrsListResponse<OpenmrsPatientSummary>;
+      const rows = Array.isArray(payload.results) ? payload.results.map((entry) => mapOpenmrsPatientToUi(entry)) : [];
+      upsertCandidates(rows);
+    } catch (error) {
+      logger.warn("OpenMRS candidate search failed", {
+        query: queryValue,
+        error: serializeError(error),
+      });
+    }
+  };
+
+  if (normalizedNic) {
+    await fetchByOpenmrsQuery(normalizedNic);
+  }
+  if (normalizedName) {
+    await fetchByOpenmrsQuery(normalizedName);
+  }
+
+  const prisma = getPrismaClient();
+  const seededPatientIds = new Set<string>();
+  if (normalizedEmail || normalizedPhone || normalizedNic) {
+    const linkedRows = await prisma.$queryRawUnsafe<Array<{ patient_id: string | null }>>(
+      `
+        SELECT patient_id
+        FROM ${USER_ACCOUNT_TABLE}
+        WHERE patient_id IS NOT NULL
+          AND (
+            ($1::text <> '' AND lower(COALESCE(email, '')) = lower($1))
+            OR ($2::text IS NOT NULL AND phone = $2)
+            OR ($3::text <> '' AND lower(COALESCE(nic, '')) = lower($3))
+            OR ($3::text <> '' AND lower(identifier) = lower($3))
+          )
+        LIMIT 50
+      `,
+      normalizedEmail || "",
+      normalizedPhone,
+      normalizedNic || ""
+    );
+
+    for (const row of linkedRows) {
+      if (row?.patient_id) {
+        seededPatientIds.add(String(row.patient_id));
+      }
+    }
+  }
+
+  for (const patientId of seededPatientIds) {
+    try {
+      const patient = await fetchOpenmrsPatientById(patientId, OPENMRS_PATIENT_DETAIL_REPRESENTATION);
+      upsertCandidates([mapOpenmrsPatientToUi(patient)]);
+    } catch {
+      // Ignore stale links that no longer resolve in OpenMRS.
+    }
+  }
+
+  const candidateIds = Array.from(candidateMap.keys());
+  const linkedIdentitySignals = new Map<string, { emails: Set<string>; phones: Set<string>; nics: Set<string> }>();
+  if (candidateIds.length > 0) {
+    const linkRows = await prisma.$queryRawUnsafe<Array<{ patient_id: string; email: string | null; phone: string | null; nic: string | null; identifier: string }>>(
+      `
+        SELECT patient_id, email, phone, nic, identifier
+        FROM ${USER_ACCOUNT_TABLE}
+        WHERE patient_id = ANY($1::text[])
+      `,
+      candidateIds
+    );
+
+    for (const row of linkRows) {
+      const patientId = String(row.patient_id || "");
+      if (!patientId) {
+        continue;
+      }
+      const existing = linkedIdentitySignals.get(patientId) || { emails: new Set<string>(), phones: new Set<string>(), nics: new Set<string>() };
+      const email = normalizeIdentifier(row.email || "");
+      const phone = normalizePhone(row.phone || "");
+      const nic = normalizeNicOrPassport(row.nic || row.identifier || "");
+      if (email) {
+        existing.emails.add(email);
+      }
+      if (phone) {
+        existing.phones.add(phone);
+      }
+      if (nic) {
+        existing.nics.add(nic);
+      }
+      linkedIdentitySignals.set(patientId, existing);
+    }
+  }
+
+  const scored: PatientLinkCandidate[] = Array.from(candidateMap.values()).map((candidate) => {
+    let score = 0;
+    const matchReasons: string[] = [];
+    const candidateFullName = typeof candidate.fullName === "string" && candidate.fullName.trim().length > 0
+      ? candidate.fullName.trim()
+      : "Unknown Patient";
+
+    const candidateName = normalizeComparableName(candidate.fullName || "");
+    const candidateDob = normalizeBirthdate(candidate.dob || "");
+    const candidateNic = normalizeNicOrPassport(candidate.nic || "");
+    const candidatePatientNumberNic = normalizeNicOrPassport(candidate.patientNumber || "");
+
+    const linkedSignals = linkedIdentitySignals.get(candidate.id) || { emails: new Set<string>(), phones: new Set<string>(), nics: new Set<string>() };
+
+    if (normalizedNic && (candidateNic === normalizedNic || candidatePatientNumberNic === normalizedNic || linkedSignals.nics.has(normalizedNic))) {
+      score += 8;
+      matchReasons.push("NIC match");
+    }
+
+    if (normalizedEmail && linkedSignals.emails.has(normalizedEmail)) {
+      score += 8;
+      matchReasons.push("Email match");
+    }
+
+    if (normalizedPhone && linkedSignals.phones.has(normalizedPhone)) {
+      score += 8;
+      matchReasons.push("Phone match");
+    }
+
+    if (normalizedName && candidateName) {
+      if (candidateName === normalizedName) {
+        score += 3;
+        matchReasons.push("Full name match");
+      } else if (candidateName.includes(normalizedName) || normalizedName.includes(candidateName)) {
+        score += 1;
+        matchReasons.push("Name similar");
+      }
+    }
+
+    if (normalizedDob && candidateDob && candidateDob === normalizedDob) {
+      score += 3;
+      matchReasons.push("DOB match");
+    }
+
+    if (normalizedSex && candidate.sex && candidate.sex === normalizedSex) {
+      score += 1;
+      matchReasons.push("Sex match");
+    }
+
+    return {
+      patientId: candidate.id,
+      fullName: candidateFullName,
+      patientNumber: candidate.patientNumber,
+      nic: candidate.nic,
+      dob: candidate.dob,
+      sex: candidate.sex,
+      score,
+      matchReasons,
+    };
+  });
+
+  return scored
+    .filter((row) => row.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10);
+};
+
+const validateEncounterPrescriptionDurations = (prescriptions: unknown): string | null => {
+  if (!Array.isArray(prescriptions)) {
+    return null;
+  }
+
+  for (let index = 0; index < prescriptions.length; index += 1) {
+    const item = prescriptions[index] as Record<string, unknown>;
+    const medicationName = firstStringValue(item.medicationName) || firstStringValue(item.medicationCode);
+    const durationValue = toNumeric(item.durationValue);
+    const durationUnit = firstStringValue(item.durationUnit);
+
+    if (!medicationName) {
+      return `Prescription #${index + 1}: medication name is required.`;
+    }
+
+    if (!Number.isFinite(durationValue) || durationValue <= 0 || !durationUnit) {
+      return `Prescription #${index + 1} (${medicationName}): duration value and duration unit are required.`;
+    }
+  }
+
+  return null;
+};
+
 const LoginRequestSchema = z.object({
   identifier: z.string().trim().optional(),
   username: z.string().trim().optional(),
@@ -1534,12 +1967,24 @@ const PatientRegistrationAuthSchema = z.object({
   }
 });
 
-const LinkPatientRequestSchema = z.object({
-  nic: z.string().trim().min(1),
-  email: z.string().trim().email(),
-  fullName: z.string().trim().min(3).max(120),
-  dob: z.string().trim().min(1),
-});
+const LinkPatientRequestSchema = z
+  .object({
+    nic: z.string().trim().optional(),
+    email: z.string().trim().email().optional(),
+    phone: z.string().trim().optional(),
+    fullName: z.string().trim().min(3).max(120),
+    dob: z.string().trim().optional(),
+    sex: z.enum(["Male", "Female"]).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.nic?.trim() && !value.email?.trim() && !value.phone?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["nic"],
+        message: "Provide NIC/passport, email, or phone to link your account.",
+      });
+    }
+  });
 
 const ResetPasswordSchema = z
   .object({
@@ -1568,6 +2013,7 @@ const StaffAccessPatchSchema = z.object({
 const DiscrepancyPatchSchema = z.object({
   status: z.enum(["APPROVED", "REJECTED"]),
   grantAccess: z.boolean().optional(),
+  patientId: z.string().trim().optional(),
   reviewNote: z.string().trim().max(500).optional(),
 });
 
@@ -1881,7 +2327,8 @@ const notImplementedAsync = async (_req: express.Request, res: express.Response)
 async function startServer() {
   const app = express();
   app.set("trust proxy", 1);
-  const PORT = 3000;
+  const parsedPort = Number(process.env.PORT || 3000);
+  const PORT = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
   const isProduction = process.env.NODE_ENV === "production";
 
   if (!JWT_SECRET) {
@@ -1939,7 +2386,13 @@ async function startServer() {
     crossOriginEmbedderPolicy: false,
     crossOriginOpenerPolicy: false,
     originAgentCluster: false,
-    hsts: false,
+    hsts: isProduction
+      ? {
+          maxAge: 60 * 60 * 24 * 365,
+          includeSubDomains: true,
+          preload: true,
+        }
+      : false,
   }));
   app.use(cors({
     credentials: true,
@@ -1954,11 +2407,64 @@ async function startServer() {
         return;
       }
 
-      callback(new Error("Origin not allowed by CORS policy"));
+      logger.warn("Blocked request from disallowed CORS origin", { origin });
+      callback(null, false);
     },
   }));
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
+
+  app.use((req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) => {
+    const incomingRequestId = (req.headers["x-request-id"] || req.headers["x-correlation-id"] || "").toString().trim();
+    const requestId = incomingRequestId || randomUUID();
+    req.requestId = requestId;
+    res.setHeader("X-Request-Id", requestId);
+
+    withRequestContext(requestId, () => {
+      const startedAt = Date.now();
+      logger.info("HTTP request started", {
+        method: req.method,
+        path: req.originalUrl || req.url,
+        ip: req.ip,
+      });
+
+      res.on("finish", () => {
+        logger.info("HTTP request completed", {
+          method: req.method,
+          path: req.originalUrl || req.url,
+          statusCode: res.statusCode,
+          durationMs: Date.now() - startedAt,
+          userId: req.authUser?.sub || null,
+          role: req.authUser?.role || null,
+        });
+      });
+
+      next();
+    });
+  });
+
+  app.use((req, res, next) => {
+    const path = (req.path || "").toLowerCase();
+    const isProbePath =
+      path.includes("phpunit") ||
+      path.includes("eval-stdin.php") ||
+      path.endsWith(".env") ||
+      path.endsWith(".php") ||
+      path.endsWith(".asp") ||
+      path.endsWith(".aspx");
+
+    if (isProbePath) {
+      logger.warn("Blocked suspicious probe request", {
+        method: req.method,
+        path: req.originalUrl || req.url,
+        ip: req.ip,
+      });
+      res.status(404).type("text/plain").send("Not found");
+      return;
+    }
+
+    next();
+  });
 
   const auditLogger = (req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) => {
     const method = req.method.toUpperCase();
@@ -1990,12 +2496,15 @@ async function startServer() {
           actorEmail: req.authUser?.email || null,
           metadata: details,
         },
-      }).catch((error) => {
-        logger.warn("Audit log write failed", {
+      }).catch((error: unknown) => {
+        logger.error("CRITICAL: Audit log write failed", {
           method,
           resource,
           error: error instanceof Error ? error.message : String(error),
         });
+        if (isProduction) {
+          console.error("🚨 ALERT: Audit logging failure on mutation");
+        }
       });
     });
 
@@ -2004,12 +2513,44 @@ async function startServer() {
 
   app.use(auditLogger);
 
+  const readLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 Mins
+    max: (req) => {
+      const authUser = (req as AuthenticatedRequest).authUser;
+      return authUser?.role === "ADMIN" ? 1000 : 500;
+    },
+    message: { error: "Too many requests, please try again later." },
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => req.path === "/api/health",
+    keyGenerator: (req) => {
+      const authUser = (req as AuthenticatedRequest).authUser;
+      if (authUser?.identifier) return authUser.identifier;
+      return ipKeyGenerator(req.ip || req.socket.remoteAddress || "unknown");
+    },
+  });
+
+  // Apply to GET requests (excluding /api/health)
+  app.use((req, res, next) => {
+    if (req.method === "GET" && req.path !== "/api/health") {
+      readLimiter(req, res, next);
+    } else {
+      next();
+    }
+  });
+
   app.get("/api/health", async (_req, res) => {
     res.json({ status: "ok", backend: "openmrs" });
   });
 
   const listPatientsHandler = async (req: express.Request, res: express.Response) => {
     try {
+      const authUser = getRequestAuthUser(req);
+      const patientScopedId = requirePatientLinkForPatientRole(req, res);
+      if (patientScopedId === "__FORBIDDEN__") {
+        return;
+      }
+
       const limit = toBoundedNumber(req.query.limit, 100, { min: 1, max: 200 });
       const offset = toBoundedNumber(req.query.offset ?? req.query.startIndex, 0, {
         min: 0,
@@ -2017,6 +2558,141 @@ async function startServer() {
       });
       const searchTerm = resolvePatientSearchTerm(req.query);
       const includeVoided = parseBooleanQuery(req.query.includeVoided);
+
+      if (authUser?.role === "PATIENT" && patientScopedId) {
+        const patient = await fetchOpenmrsPatientById(patientScopedId, OPENMRS_PATIENT_DETAIL_REPRESENTATION);
+        if (patient.voided && !includeVoided) {
+          res.json({
+            data: [],
+            pagination: {
+              totalCount: 0,
+              limit: 1,
+              offset: 0,
+              hasMore: false,
+            },
+          });
+          return;
+        }
+
+        const mapped = mapOpenmrsPatientToUi(patient);
+        const hydrated = (await applyPatientProfileOverrides([mapped]))[0] || mapped;
+        res.json({
+          data: [hydrated],
+          pagination: {
+            totalCount: 1,
+            limit: 1,
+            offset: 0,
+            hasMore: false,
+          },
+        });
+        return;
+      }
+
+      logger.info("listPatientsHandler called", { searchTerm, includeVoided, limit, offset });
+
+      if (!searchTerm && includeVoided) {
+        logger.info("Using PostgreSQL voided patients query");
+        const prisma = getPrismaClient();
+        try {
+          const rows = await prisma.$queryRawUnsafe<
+            Array<{
+              patient_uuid: string;
+              given_name: string | null;
+              middle_name: string | null;
+              family_name: string | null;
+              gender: string | null;
+              birthdate: string | null;
+              identifier: string | null;
+            }>
+          >(
+            `
+              SELECT
+                CAST(pe.uuid AS text) AS patient_uuid,
+                pn.given_name,
+                pn.middle_name,
+                pn.family_name,
+                pe.gender,
+                CAST(pe.birthdate AS text) AS birthdate,
+                pid.identifier
+              FROM public.patient p
+              JOIN public.person pe ON pe.person_id = p.patient_id
+              LEFT JOIN LATERAL (
+                SELECT pnx.given_name, pnx.middle_name, pnx.family_name
+                FROM public.person_name pnx
+                WHERE pnx.person_id = pe.person_id
+                  AND pnx.voided = false
+                ORDER BY pnx.preferred DESC NULLS LAST, pnx.person_name_id ASC
+                LIMIT 1
+              ) pn ON true
+              LEFT JOIN LATERAL (
+                SELECT pix.identifier
+                FROM public.patient_identifier pix
+                WHERE pix.patient_id = p.patient_id
+                  AND pix.voided = false
+                ORDER BY pix.preferred DESC NULLS LAST, pix.patient_identifier_id ASC
+                LIMIT 1
+              ) pid ON true
+              WHERE p.voided = true
+              ORDER BY LOWER(COALESCE(pn.family_name, '')), LOWER(COALESCE(pn.given_name, '')), patient_uuid
+              LIMIT $1 OFFSET $2
+            `,
+            limit,
+            offset
+          );
+
+          const countRows = await prisma.$queryRawUnsafe<Array<{ count: string }>>(
+            `SELECT COUNT(*)::text AS count FROM public.patient WHERE voided = true`
+          );
+
+          const data: UiPatientRecord[] = rows.map((row) => {
+            const fullName = [row.given_name, row.middle_name, row.family_name]
+              .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+              .join(" ")
+              .trim();
+
+            return {
+              id: String(row.patient_uuid || ""),
+              active: false,
+              fullName: fullName || "Unknown Patient",
+              title: "",
+              email: undefined,
+              nic: "",
+              dob: normalizeBirthdate(row.birthdate || "") || "1900-01-01",
+              sex: toUiSex(row.gender || undefined),
+              contactNumber: "",
+              address: "",
+              patientNumber: String(row.identifier || row.patient_uuid || ""),
+              existingRegNo: undefined,
+              bloodGroup: undefined,
+              occupation: undefined,
+              allergies: [],
+              familyHistory: [],
+              chronicConditions: [],
+              regularMeds: [],
+            };
+          });
+
+          const hydratedData = await applyPatientProfileOverrides(data);
+          const totalCount = Number(countRows[0]?.count || 0);
+          const hasMore = offset + data.length < totalCount;
+
+          logger.info("PostgreSQL voided patients query succeeded", { rowCount: rows.length, totalCount });
+
+          res.json({
+            data: hydratedData,
+            pagination: {
+              totalCount,
+              limit,
+              offset,
+              hasMore,
+            },
+          });
+          return;
+        } catch (dbError) {
+          logger.error("PostgreSQL voided patients query failed", dbError);
+          throw dbError;
+        }
+      }
 
       if (searchTerm) {
         const query = new URLSearchParams({
@@ -2038,6 +2714,7 @@ async function startServer() {
         const data = visibleResults
           .filter((entry): entry is OpenmrsPatientSummary => !!entry && typeof entry.uuid === "string")
           .map((entry) => mapOpenmrsPatientToUi(entry));
+        const hydratedData = await applyPatientProfileOverrides(data);
 
         const hasMoreFromLinks = Array.isArray(payload.links)
           ? payload.links.some((link) => (link.rel || "").toLowerCase() === "next")
@@ -2049,17 +2726,17 @@ async function startServer() {
         const hasMore =
           hasMoreFromLinks ||
           (totalCountFromUpstream !== null
-            ? offset + data.length < totalCountFromUpstream
-            : data.length === limit);
+            ? offset + hydratedData.length < totalCountFromUpstream
+            : hydratedData.length === limit);
         const totalCount =
           totalCountFromUpstream !== null
             ? totalCountFromUpstream
             : hasMore
-              ? offset + data.length + 1
-              : offset + data.length;
+              ? offset + hydratedData.length + 1
+              : offset + hydratedData.length;
 
         res.json({
-          data,
+          data: hydratedData,
           pagination: {
             totalCount,
             limit,
@@ -2070,102 +2747,95 @@ async function startServer() {
         return;
       }
 
-      // OpenMRS ws/rest/v1/patient requires q; discover registry via token fan-out and de-duplicate.
-      const discoveryTokensFromEnv = (process.env.OPENMRS_PATIENT_DISCOVERY_TOKENS || "")
-        .split(",")
-        .map((token) => token.trim())
-        .filter((token) => token.length > 0);
-      const discoveryTokens =
-        discoveryTokensFromEnv.length > 0 ? discoveryTokensFromEnv : getDefaultDiscoveryTokens();
-      const perTokenLimit = toBoundedNumber(process.env.OPENMRS_PATIENT_DISCOVERY_LIMIT, 100, {
-        min: 1,
-        max: 100,
-      });
-      const discoveryTtlMs = toBoundedNumber(process.env.OPENMRS_PATIENT_DISCOVERY_CACHE_MS, 60_000, {
-        min: 5_000,
-        max: 300_000,
-      });
+      const prisma = getPrismaClient();
+      const rows = await prisma.$queryRawUnsafe<
+        Array<{
+          patient_uuid: string;
+          given_name: string | null;
+          middle_name: string | null;
+          family_name: string | null;
+          gender: string | null;
+          birthdate: string | null;
+          identifier: string | null;
+          voided: boolean;
+        }>
+      >(
+        `
+          SELECT
+            CAST(pe.uuid AS text) AS patient_uuid,
+            pn.given_name,
+            pn.middle_name,
+            pn.family_name,
+            pe.gender,
+            CAST(pe.birthdate AS text) AS birthdate,
+            pid.identifier,
+            p.voided
+          FROM public.patient p
+          JOIN public.person pe ON pe.person_id = p.patient_id
+          LEFT JOIN LATERAL (
+            SELECT pnx.given_name, pnx.middle_name, pnx.family_name
+            FROM public.person_name pnx
+            WHERE pnx.person_id = pe.person_id
+              AND pnx.voided = false
+            ORDER BY pnx.preferred DESC NULLS LAST, pnx.person_name_id ASC
+            LIMIT 1
+          ) pn ON true
+          LEFT JOIN LATERAL (
+            SELECT pix.identifier
+            FROM public.patient_identifier pix
+            WHERE pix.patient_id = p.patient_id
+              AND pix.voided = false
+            ORDER BY pix.preferred DESC NULLS LAST, pix.patient_identifier_id ASC
+            LIMIT 1
+          ) pid ON true
+          WHERE p.voided = $3
+          ORDER BY LOWER(COALESCE(pn.family_name, '')), LOWER(COALESCE(pn.given_name, '')), patient_uuid
+          LIMIT $1 OFFSET $2
+        `,
+        limit,
+        offset,
+        includeVoided
+      );
 
-      let allPatients: UiPatientRecord[];
-      const cacheIsValid =
-        !!openmrsPatientDiscoveryCache && openmrsPatientDiscoveryCache.expiresAt > Date.now();
+      const countRows = await prisma.$queryRawUnsafe<Array<{ count: string }>>(
+        `SELECT COUNT(*)::text AS count FROM public.patient WHERE voided = $1`,
+        includeVoided
+      );
 
-      if (cacheIsValid && openmrsPatientDiscoveryCache) {
-        allPatients = openmrsPatientDiscoveryCache.patients;
-      } else {
-        const discoveryConcurrency = toBoundedNumber(process.env.OPENMRS_PATIENT_DISCOVERY_CONCURRENCY, 10, {
-          min: 1,
-          max: 20,
-        });
-        const patientMap = new Map<string, UiPatientRecord>();
+      const data: UiPatientRecord[] = rows.map((row) => {
+        const fullName = [row.given_name, row.middle_name, row.family_name]
+          .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+          .join(" ")
+          .trim();
 
-        for (let index = 0; index < discoveryTokens.length; index += discoveryConcurrency) {
-          const chunk = discoveryTokens.slice(index, index + discoveryConcurrency);
-          const discoveryResponses = await Promise.all(
-            chunk.map(async (token) => {
-              const query = new URLSearchParams({
-                v: OPENMRS_PATIENT_LIST_REPRESENTATION,
-                q: token,
-                limit: String(perTokenLimit),
-                startIndex: "0",
-              });
-              query.set("includeVoided", includeVoided ? "true" : "false");
-              const response = await openmrsRequest(`/patient?${query.toString()}`);
-              return { token, response };
-            })
-          );
-
-          for (const { token, response } of discoveryResponses) {
-            if (!response.ok) {
-              throw new ApiError(
-                502,
-                `Patient discovery query failed for token '${token}': ${await parseOpenmrsErrorMessage(response)}`
-              );
-            }
-
-            const payload = (await response.json()) as OpenmrsListResponse<OpenmrsPatientSummary>;
-            const results = Array.isArray(payload.results) ? payload.results : [];
-            for (const entry of results) {
-              if (!entry || typeof entry.uuid !== "string") {
-                continue;
-              }
-              if (!patientMap.has(entry.uuid)) {
-                patientMap.set(entry.uuid, mapOpenmrsPatientToUi(entry));
-              }
-            }
-          }
-        }
-
-        allPatients = Array.from(patientMap.values()).sort((a, b) => {
-          const left = (a.fullName || "").toLowerCase();
-          const right = (b.fullName || "").toLowerCase();
-          return left.localeCompare(right);
-        });
-
-        openmrsPatientDiscoveryCache = {
-          expiresAt: Date.now() + discoveryTtlMs,
-          patients: allPatients,
+        return {
+          id: String(row.patient_uuid || ""),
+          active: !row.voided,
+          fullName: fullName || "Unknown Patient",
+          title: "",
+          email: undefined,
+          nic: "",
+          dob: normalizeBirthdate(row.birthdate || "") || "1900-01-01",
+          sex: toUiSex(row.gender || undefined),
+          contactNumber: "",
+          address: "",
+          patientNumber: String(row.identifier || row.patient_uuid || ""),
+          existingRegNo: undefined,
+          bloodGroup: undefined,
+          occupation: undefined,
+          allergies: [],
+          familyHistory: [],
+          chronicConditions: [],
+          regularMeds: [],
         };
-      }
+      });
 
-      const visiblePatients = includeVoided ? allPatients : allPatients.filter((patient) => patient.active !== false);
-      const totalCount = visiblePatients.length;
-      const data = visiblePatients.slice(offset, offset + limit);
-      const hasMore = offset + data.length < totalCount;
-
-      // Deduplicate by name
-      const seenNames = new Set<string>();
-      const dedupedData: UiPatientRecord[] = [];
-      for (const item of data) {
-        const key = (item.fullName || "").toLowerCase();
-        if (!seenNames.has(key)) {
-          seenNames.add(key);
-          dedupedData.push(item);
-        }
-      }
+      const hydratedPage = await applyPatientProfileOverrides(data);
+      const totalCount = Number(countRows[0]?.count || 0);
+      const hasMore = offset + hydratedPage.length < totalCount;
 
       res.json({
-        data: dedupedData,
+        data: hydratedPage,
         pagination: {
           totalCount,
           limit,
@@ -2187,8 +2857,12 @@ async function startServer() {
   const getPatientByIdHandler = async (req: express.Request, res: express.Response) => {
     try {
       const patientId = req.params.id as string;
+      if (!isPatientOwnRecordAccess(req, patientId)) {
+        res.status(403).json({ error: "Access denied for requested patient record." });
+        return;
+      }
       const includeVoided = parseBooleanQuery(req.query.includeVoided);
-      const patient = await fetchOpenmrsPatientById(patientId);
+      const patient = await fetchOpenmrsPatientById(patientId, OPENMRS_PATIENT_DETAIL_REPRESENTATION);
 
       if (patient.voided && !includeVoided) {
         res.status(404).json({ error: "Patient not found." });
@@ -2196,9 +2870,10 @@ async function startServer() {
       }
 
       const mapped = mapOpenmrsPatientToUi(patient);
+      const hydrated = (await applyPatientProfileOverrides([mapped]))[0] || mapped;
       res.json({
-        ...mapped,
-        openmrsUuid: mapped.id,
+        ...hydrated,
+        openmrsUuid: hydrated.id,
       });
     } catch (error) {
       if (error instanceof ApiError) {
@@ -2214,8 +2889,12 @@ async function startServer() {
   const patchPatientByIdHandler = async (req: express.Request, res: express.Response) => {
     try {
       const patientId = req.params.id as string;
+      if (!isPatientOwnRecordAccess(req, patientId)) {
+        res.status(403).json({ error: "Access denied for requested patient record." });
+        return;
+      }
       const parsed = PatientPatchSchema.parse(req.body || {});
-      const currentPatient = await fetchOpenmrsPatientById(patientId);
+      const currentPatient = await fetchOpenmrsPatientById(patientId, OPENMRS_PATIENT_DETAIL_REPRESENTATION);
 
       if (currentPatient.voided) {
         res.status(409).json({ error: "Cannot update a voided patient record." });
@@ -2322,24 +3001,42 @@ async function startServer() {
         }
       }
 
-      const updatedPatient = await fetchOpenmrsPatientById(patientId);
+      const updatedPatient = await fetchOpenmrsPatientById(patientId, OPENMRS_PATIENT_DETAIL_REPRESENTATION);
       const mapped = mapOpenmrsPatientToUi(updatedPatient);
+      const currentProfileStore = await getPatientProfileStore();
+      const currentProfile = currentProfileStore[patientId] || {};
+
+      const nextProfile = await upsertPatientProfileOverride(patientId, {
+        email: typeof parsed.email === "string" ? parsed.email : currentProfile.email,
+        nic: typeof parsed.nic === "string" ? parsed.nic : currentProfile.nic,
+        contactNumber: typeof parsed.contactNumber === "string" ? parsed.contactNumber : currentProfile.contactNumber,
+        address: typeof parsed.address === "string" ? parsed.address : currentProfile.address,
+        existingRegNo: typeof parsed.existingRegNo === "string" ? parsed.existingRegNo : currentProfile.existingRegNo,
+        bloodGroup: typeof parsed.bloodGroup === "string" ? parsed.bloodGroup : currentProfile.bloodGroup,
+        occupation: typeof parsed.occupation === "string" ? parsed.occupation : currentProfile.occupation,
+        allergies: Array.isArray(parsed.allergies) ? parsed.allergies : currentProfile.allergies,
+        familyHistory: Array.isArray(parsed.familyHistory) ? parsed.familyHistory : currentProfile.familyHistory,
+        chronicConditions: Array.isArray(parsed.chronicConditions) ? parsed.chronicConditions : currentProfile.chronicConditions,
+        regularMeds: Array.isArray(parsed.regularMeds) ? parsed.regularMeds : currentProfile.regularMeds,
+      });
+
+      const hydrated = mergePatientWithProfile(mapped, nextProfile);
 
       openmrsPatientDiscoveryCache = null;
 
       res.json({
-        ...mapped,
+        ...hydrated,
         title: typeof parsed.title === "string" ? parsed.title : mapped.title,
-        email: typeof parsed.email === "string" ? parsed.email : mapped.email,
-        nic: typeof parsed.nic === "string" ? parsed.nic : mapped.nic,
-        contactNumber: typeof parsed.contactNumber === "string" ? parsed.contactNumber : mapped.contactNumber,
-        existingRegNo: typeof parsed.existingRegNo === "string" ? parsed.existingRegNo : mapped.existingRegNo,
-        bloodGroup: typeof parsed.bloodGroup === "string" ? parsed.bloodGroup : mapped.bloodGroup,
-        occupation: typeof parsed.occupation === "string" ? parsed.occupation : mapped.occupation,
-        allergies: Array.isArray(parsed.allergies) ? parsed.allergies : mapped.allergies,
-        familyHistory: Array.isArray(parsed.familyHistory) ? parsed.familyHistory : mapped.familyHistory,
-        chronicConditions: Array.isArray(parsed.chronicConditions) ? parsed.chronicConditions : mapped.chronicConditions,
-        regularMeds: Array.isArray(parsed.regularMeds) ? parsed.regularMeds : mapped.regularMeds,
+        email: hydrated.email,
+        nic: hydrated.nic,
+        contactNumber: hydrated.contactNumber,
+        existingRegNo: hydrated.existingRegNo,
+        bloodGroup: hydrated.bloodGroup,
+        occupation: hydrated.occupation,
+        allergies: hydrated.allergies,
+        familyHistory: hydrated.familyHistory,
+        chronicConditions: hydrated.chronicConditions,
+        regularMeds: hydrated.regularMeds,
         openmrsUuid: mapped.id,
       });
     } catch (error) {
@@ -2367,6 +3064,10 @@ async function startServer() {
   const deletePatientByIdHandler = async (req: express.Request, res: express.Response) => {
     try {
       const patientId = req.params.id as string;
+      if (!isPatientOwnRecordAccess(req, patientId)) {
+        res.status(403).json({ error: "Access denied for requested patient record." });
+        return;
+      }
       const deleteReason =
         firstStringValue(req.query.reason) ||
         firstStringValue((req.body as Record<string, unknown> | undefined)?.reason);
@@ -2376,7 +3077,7 @@ async function startServer() {
         return;
       }
 
-      const existingPatient = await fetchOpenmrsPatientById(patientId);
+      const existingPatient = await fetchOpenmrsPatientById(patientId, OPENMRS_PATIENT_DETAIL_REPRESENTATION);
       if (existingPatient.voided) {
         res.json({ success: true, id: patientId, voided: true });
         return;
@@ -2424,7 +3125,7 @@ async function startServer() {
   const unvoidPatientByIdHandler = async (req: express.Request, res: express.Response) => {
     try {
       const patientId = req.params.id as string;
-      const existingPatient = await fetchOpenmrsPatientById(patientId);
+      const existingPatient = await fetchOpenmrsPatientById(patientId, OPENMRS_PATIENT_DETAIL_REPRESENTATION);
 
       if (!existingPatient.voided) {
         const mapped = mapOpenmrsPatientToUi(existingPatient);
@@ -2451,7 +3152,7 @@ async function startServer() {
         throw new ApiError(status, message);
       }
 
-      const updatedPatient = await fetchOpenmrsPatientById(patientId);
+      const updatedPatient = await fetchOpenmrsPatientById(patientId, OPENMRS_PATIENT_DETAIL_REPRESENTATION);
       const mapped = mapOpenmrsPatientToUi(updatedPatient);
       openmrsPatientDiscoveryCache = null;
 
@@ -2483,137 +3184,72 @@ async function startServer() {
         max: 500000,
       });
       const queryTerm = firstStringValue(req.query.q).toLowerCase();
-      const representation =
-        "custom:(uuid,display,retired,conceptClass:(uuid,name),names:(name,conceptNameType,locale,localePreferred,voided))";
 
-      const isDrugConcept = (concept: OpenmrsConceptSummary) => isConceptClassAllowed(concept, ["Drug"]);
+      // Only approved, active formulary items should appear in Receive Stock.
+      const prisma = getPrismaClient();
+      const whereClause = queryTerm
+        ? {
+            isActive: true,
+            OR: [
+              { genericName: { contains: queryTerm, mode: "insensitive" as const } },
+              { openmrsConceptUuid: { contains: queryTerm, mode: "insensitive" as const } },
+            ],
+          }
+        : { isActive: true };
 
-      const matchesQuery = (concept: OpenmrsConceptSummary, genericName: string) => {
-        if (!queryTerm) {
-          return true;
+      const [approvedItems, totalCount] = await Promise.all([
+        prisma.inventoryItem.findMany({
+          where: whereClause,
+          orderBy: [{ genericName: "asc" }],
+        }),
+        prisma.inventoryItem.count({ where: whereClause }),
+      ]);
+
+      // Group by generic name to match frontend expectations
+      const grouped = new Map<string, {
+        genericName: string;
+        concepts: Array<{ uuid: string; display: string; strength?: string; form?: string; conceptClass?: string }>;
+        conceptUuids: string[];
+      }>();
+
+      for (const row of approvedItems) {
+        const genericName = normalizeConceptLabel(row.genericName || "");
+        if (!genericName) {
+          continue;
+        }
+        const key = genericName.toLowerCase();
+        const existing = grouped.get(key);
+        const conceptUuid = String(row.openmrsConceptUuid || "").trim();
+
+        if (!conceptUuid) {
+          continue;
         }
 
-        return (
-          genericName.toLowerCase().includes(queryTerm) ||
-          (concept.display || "").toLowerCase().includes(queryTerm)
-        );
-      };
-
-      const mapAndGroup = (concepts: OpenmrsConceptSummary[]) => {
-        const grouped = new Map<string, {
-          genericName: string;
-          concepts: Array<{ uuid: string; display: string; form?: string; conceptClass?: string }>;
-          conceptUuids: string[];
-        }>();
-
-        const inferFormFromDisplay = (display: string) => {
-          const normalized = (display || "").toLowerCase();
-          const knownForms = ["tablet", "capsule", "syrup", "suspension", "liquid", "inhaler", "injection", "cream", "ointment", "drops"];
-          const found = knownForms.find((item) => normalized.includes(item));
-          if (!found) {
-            return undefined;
-          }
-          return found.charAt(0).toUpperCase() + found.slice(1);
-        };
-
-        for (const concept of concepts) {
-          const rawDisplay = resolveConceptGenericName(concept);
-          const genericName = resolveDrugGenericNameFromLabel(rawDisplay);
-          if (!genericName) {
-            continue;
-          }
-
-          if (!matchesQuery(concept, genericName)) {
-            continue;
-          }
-
-          const key = genericName.toLowerCase();
-          const existing = grouped.get(key);
-          const conceptDisplay = genericName;
-          const form = inferFormFromDisplay(rawDisplay);
-
-          if (!existing) {
-            grouped.set(key, {
-              genericName,
-              concepts: [{ uuid: concept.uuid, display: conceptDisplay, form, conceptClass: concept.conceptClass?.name || "Drug" }],
-              conceptUuids: [concept.uuid],
-            });
-            continue;
-          }
-
-          if (!existing.conceptUuids.includes(concept.uuid)) {
-            existing.conceptUuids.push(concept.uuid);
-            existing.concepts.push({ uuid: concept.uuid, display: conceptDisplay, form, conceptClass: concept.conceptClass?.name || "Drug" });
-          }
-        }
-
-        return Array.from(grouped.values()).sort((a, b) => a.genericName.localeCompare(b.genericName));
-      };
-
-      const query = new URLSearchParams({
-        class: "Drug",
-        limit: String(Math.min(limit, 100)),
-        startIndex: String(offset),
-        locale: "en",
-        v: representation,
-      });
-
-      const response = await openmrsRequest(`/concept?${query.toString()}`);
-      if (!response.ok) {
-        throw new ApiError(502, await parseOpenmrsErrorMessage(response));
-      }
-
-      const payload = (await response.json()) as OpenmrsListResponse<OpenmrsConceptSummary>;
-      const results = Array.isArray(payload.results) ? payload.results : [];
-      let drugConcepts = results.filter(isDrugConcept);
-
-      // Fallback path: if OpenMRS class filtering returns no rows, scan concept pages
-      // and locally filter Drug class concepts to keep formulary usable.
-      if (drugConcepts.length === 0) {
-        const fallbackPageSize = 100;
-        const fallbackMaxPages = toBoundedNumber(process.env.OPENMRS_FORMULARY_FALLBACK_MAX_PAGES, 30, {
-          min: 1,
-          max: 200,
-        });
-        const scanned = new Map<string, OpenmrsConceptSummary>();
-
-        for (let page = 0; page < fallbackMaxPages; page++) {
-          const fallbackQuery = new URLSearchParams({
-            limit: String(fallbackPageSize),
-            startIndex: String(page * fallbackPageSize),
-            locale: "en",
-            v: representation,
+        if (!existing) {
+          grouped.set(key, {
+            genericName,
+            concepts: [{
+              uuid: conceptUuid,
+              display: genericName,
+              conceptClass: "Drug",
+            }],
+            conceptUuids: [conceptUuid],
           });
-
-          const fallbackResponse = await openmrsRequest(`/concept?${fallbackQuery.toString()}`);
-          if (!fallbackResponse.ok) {
-            throw new ApiError(502, await parseOpenmrsErrorMessage(fallbackResponse));
-          }
-
-          const fallbackPayload = (await fallbackResponse.json()) as OpenmrsListResponse<OpenmrsConceptSummary>;
-          const fallbackResults = Array.isArray(fallbackPayload.results) ? fallbackPayload.results : [];
-
-          for (const concept of fallbackResults) {
-            if (!isDrugConcept(concept)) {
-              continue;
-            }
-
-            if (!scanned.has(concept.uuid)) {
-              scanned.set(concept.uuid, concept);
-            }
-          }
-
-          if (fallbackResults.length < fallbackPageSize) {
-            break;
-          }
+          continue;
         }
 
-        drugConcepts = Array.from(scanned.values());
+        if (!existing.conceptUuids.includes(conceptUuid)) {
+          existing.conceptUuids.push(conceptUuid);
+          existing.concepts.push({
+            uuid: conceptUuid,
+            display: genericName,
+            conceptClass: "Drug",
+          });
+        }
       }
 
-      const groupedData = mapAndGroup(drugConcepts);
+      const groupedData = Array.from(grouped.values()).sort((a, b) => a.genericName.localeCompare(b.genericName));
       const pagedData = groupedData.slice(offset, offset + limit);
-      const totalCount = groupedData.length;
       const hasMore = offset + pagedData.length < totalCount;
 
       res.json({
@@ -2697,8 +3333,9 @@ async function startServer() {
   ) => {
     try {
       const prisma = getPrismaClient();
-      const searchPattern = `%${searchTerm.toLowerCase()}%`;
-      const condensedPattern = `%${searchTerm.toLowerCase().replace(/[^a-z0-9]+/g, "")}%`;
+      const escapeLike = (val: string) => val.replace(/([%_\\])/g, '\\$1');
+      const searchPattern = `%${escapeLike(searchTerm).toLowerCase()}%`;
+      const condensedPattern = `%${escapeLike(searchTerm).toLowerCase().replace(/[^a-z0-9]+/g, "")}%`;
       const fuzzyClauses: string[] = [];
       if (conceptSearchCapabilities.trigramEnabled) {
         fuzzyClauses.push("similarity(LOWER(cn.name), REPLACE(LOWER($2), '%', '')) >= 0.3");
@@ -2715,6 +3352,7 @@ async function startServer() {
           c.concept_id,
           c.uuid as concept_uuid,
           cn.name as concept_name,
+          cn.concept_name_type as concept_name_type,
           cn.locale,
           cn.locale_preferred,
           COALESCE(c.search_count, 0) as search_count
@@ -2736,6 +3374,7 @@ async function startServer() {
         ORDER BY 
           COALESCE(c.search_count, 0) DESC,
           ${fuzzySort}
+          CASE WHEN UPPER(COALESCE(cn.concept_name_type, '')) = 'FULLY_SPECIFIED' THEN 0 ELSE 1 END ASC,
           cn.locale_preferred DESC NULLS LAST,
           cn.concept_name_id ASC
         LIMIT $3
@@ -2747,6 +3386,7 @@ async function startServer() {
           concept_id: number;
           concept_uuid: string;
           concept_name: string;
+          concept_name_type: string | null;
           locale: string;
           locale_preferred: boolean | null;
           search_count: number;
@@ -2769,8 +3409,9 @@ async function startServer() {
       }>();
 
       for (const row of rows) {
-        if (!grouped.has(row.concept_name.toLowerCase())) {
-          grouped.set(row.concept_name.toLowerCase(), {
+        const key = `${row.concept_uuid}`;
+        if (!grouped.has(key)) {
+          grouped.set(key, {
             concept_uuid: row.concept_uuid,
             concept_name: row.concept_name,
             display: row.concept_name,
@@ -2853,9 +3494,17 @@ async function startServer() {
         max: 500000,
       });
 
-      // PostgreSQL Fallback: if OpenMRS returns empty results, query the database
+      const includeMohlk =
+        req.query.includeMohlk === undefined ? true : parseBooleanQuery(req.query.includeMohlk);
+      
+      // mohlkOnly flag: return ONLY MOHLK approved drugs, no OpenMRS fallback
+      const mohlkOnly = parseBooleanQuery(req.query.mohlkOnly);
+
+      // Prefer canonical OpenMRS/OCL concepts for formulary selection.
       let finalData: Array<{ uuid: string; display: string; genericName: string; strength?: string; conceptClass?: string }> = [];
       let totalCount = 0;
+      let mohlkData: Array<{ uuid: string; display: string; genericName: string; strength?: string; conceptClass?: string }> = [];
+      let mohlkTotal = 0;
 
       const setConceptId = setFilter ? await resolveConceptSetId(setFilter) : null;
       const forceSetFilter = Boolean(setFilter);
@@ -2873,47 +3522,113 @@ async function startServer() {
         return;
       }
 
-      if (!forceSetFilter) {
-        const query = new URLSearchParams({
-          class: "Drug",
-          q: searchTerm,
-          limit: String(limit),
-          startIndex: String(offset),
-          locale: "en",
-          v: "custom:(uuid,display,retired,conceptClass:(uuid,name),names:(name,conceptNameType,locale,localePreferred,voided))",
-        });
+      // Always pull MOHLK hits first for priority ordering.
+      if (!forceSetFilter && includeMohlk) {
+        const prisma = getPrismaClient();
+        const searchPattern = `%${searchTerm.toLowerCase()}%`;
+        const fetchLimit = Math.min(limit + offset, 200);
 
-        const response = await openmrsRequest(`/concept?${query.toString()}`);
-        if (!response.ok) {
-          throw new ApiError(502, await parseOpenmrsErrorMessage(response));
-        }
+        const mohlkRows = await prisma.$queryRawUnsafe<Array<{
+          id: string;
+          display_name: string;
+          generic_name: string;
+          strength: string | null;
+          form: string | null;
+          ciel_uuid: string | null;
+        }>>(
+          `
+            SELECT
+              md.id,
+              md.display_name,
+              md.generic_name,
+              md.strength,
+              md.form,
+              md.ciel_uuid
+            FROM emrflex_inventory.mohlk_drug md
+            WHERE LOWER(md.display_name) ILIKE $1
+               OR LOWER(md.generic_name) ILIKE $1
+            ORDER BY md.display_name ASC
+            LIMIT $2
+          `,
+          searchPattern,
+          fetchLimit
+        );
 
-        const payload = (await response.json()) as OpenmrsListResponse<OpenmrsConceptSummary>;
-        const concepts = Array.isArray(payload.results) ? payload.results : [];
-        const data = concepts
-          .filter((concept) => isConceptClassAllowed(concept, ["Drug"]))
-          .map((concept) => {
-            const display = resolveConceptGenericName(concept);
-            const genericName = resolveDrugGenericNameFromLabel(display);
-            return {
-              uuid: concept.uuid,
-              display,
-              genericName,
-              strength: resolveDrugStrengthFromLabel(display),
-              conceptClass: concept.conceptClass?.name || "Drug",
-            };
-          })
-          .filter((item) => item.genericName.length > 0);
+        const mohlkCountResult = await prisma.$queryRawUnsafe<Array<{ count: string }>>(
+          `
+            SELECT COUNT(*)::text AS count
+            FROM emrflex_inventory.mohlk_drug md
+            WHERE LOWER(md.display_name) ILIKE $1
+               OR LOWER(md.generic_name) ILIKE $1
+          `,
+          searchPattern
+        );
 
-        finalData = data;
-        const totalCountFromUpstream =
-          typeof payload.totalCount === "number" && Number.isFinite(payload.totalCount)
-            ? payload.totalCount
-            : null;
-        totalCount = totalCountFromUpstream !== null ? totalCountFromUpstream : offset + data.length;
+        mohlkTotal = Number(mohlkCountResult[0]?.count || 0);
+        mohlkData = mohlkRows.map((row) => ({
+          // Preserve true UUID when mapped, otherwise create deterministic local concept key.
+          uuid: row.ciel_uuid || `mohlk-${row.id}`,
+          display: row.display_name,
+          // Keep full ministry/OCL label to retain name + dose + form in admin add flow.
+          genericName: row.display_name,
+          strength: row.strength || undefined,
+          conceptClass: "Drug",
+        }));
       }
 
-      if (forceSetFilter || finalData.length === 0) {
+      // If mohlkOnly flag is set, skip OpenMRS search and use only MOHLK results
+      if (!mohlkOnly && !forceSetFilter) {
+        const fetchLimit = Math.min(limit + offset, 200);
+        try {
+          const query = new URLSearchParams({
+            class: "Drug",
+            q: searchTerm,
+            limit: String(fetchLimit),
+            startIndex: "0",
+            locale: "en",
+            v: "custom:(uuid,display,retired,conceptClass:(uuid,name),names:(name,conceptNameType,locale,localePreferred,voided))",
+          });
+
+          const response = await openmrsRequest(`/concept?${query.toString()}`);
+          if (!response.ok) {
+            logger.warn("OpenMRS drug search response not ok; using PostgreSQL fallback", {
+              status: response.status,
+              searchTerm,
+            });
+          } else {
+            const payload = (await response.json()) as OpenmrsListResponse<OpenmrsConceptSummary>;
+            const concepts = Array.isArray(payload.results) ? payload.results : [];
+            const data = concepts
+              .filter((concept) => isConceptClassAllowed(concept, ["Drug"]))
+              .map((concept) => {
+                const display = resolveDrugDisplayNameFromSummary(concept);
+                const genericName = display;
+                return {
+                  uuid: concept.uuid,
+                  display,
+                  genericName,
+                  strength: resolveDrugStrengthFromLabel(display),
+                  conceptClass: concept.conceptClass?.name || "Drug",
+                };
+              })
+              .filter((item) => item.genericName.length > 0);
+
+            finalData = data;
+            const totalCountFromUpstream =
+              typeof payload.totalCount === "number" && Number.isFinite(payload.totalCount)
+                ? payload.totalCount
+                : null;
+            totalCount = totalCountFromUpstream !== null ? totalCountFromUpstream : offset + data.length;
+          }
+        } catch (error) {
+          logger.warn("OpenMRS drug search request failed; using PostgreSQL fallback", {
+            searchTerm,
+            error: String(error),
+          });
+        }
+      }
+
+      if (!mohlkOnly && (forceSetFilter || finalData.length === 0)) {
         logger.info("OpenMRS drug search returned empty, falling back to PostgreSQL", {
           searchTerm,
           limit,
@@ -2921,13 +3636,14 @@ async function startServer() {
           setFilter,
         });
 
-        finalData = await queryConceptsFromPostgres(searchTerm, "Drug", limit, offset, setConceptId || undefined);
+        const fetchLimit = Math.min(limit + offset, 200);
+        finalData = await queryConceptsFromPostgres(searchTerm, "Drug", fetchLimit, 0, setConceptId || undefined);
         totalCount = await getConceptCountFromPostgres(searchTerm, "Drug", setConceptId || undefined);
 
         finalData = finalData
           .map((item) => {
             const display = normalizeConceptLabel(item.display || item.genericName || "");
-            const genericName = resolveDrugGenericNameFromLabel(display);
+            const genericName = display;
             return {
               ...item,
               display,
@@ -2939,24 +3655,38 @@ async function startServer() {
           .filter((item) => item.genericName.length > 0);
       }
 
-      // Deduplicate by name
-      const seenNames = new Set<string>();
-      const dedupedData = [];
+      if (!forceSetFilter && !mohlkOnly) {
+        finalData = [...mohlkData, ...finalData];
+      } else if (mohlkOnly) {
+        // When mohlkOnly is true, use ONLY MOHLK data (no OpenMRS fallback)
+        finalData = mohlkData;
+      }
+
+      // Deduplicate by UUID so different forms/doses with different concept UUIDs remain selectable.
+      const seenConcepts = new Set<string>();
+      const dedupedData: Array<{ uuid: string; display: string; genericName: string; strength?: string; conceptClass?: string }> = [];
       for (const item of finalData) {
-        const key = item.genericName.toLowerCase();
-        if (!seenNames.has(key)) {
-          seenNames.add(key);
+        const key = String(item.uuid || "").trim().toLowerCase() || `${item.genericName.toLowerCase()}::${item.display.toLowerCase()}`;
+        if (!seenConcepts.has(key)) {
+          seenConcepts.add(key);
           dedupedData.push(item);
         }
       }
 
+      const pagedData = dedupedData.slice(offset, offset + limit);
+      const resolvedTotalCount = mohlkOnly
+        ? mohlkTotal
+        : forceSetFilter
+        ? Math.max(totalCount, dedupedData.length)
+        : Math.max(mohlkTotal + totalCount, dedupedData.length);
+
       res.json({
-        data: dedupedData,
+        data: pagedData,
         pagination: {
-          totalCount,
+          totalCount: resolvedTotalCount,
           limit,
           offset,
-          hasMore: offset + dedupedData.length < totalCount,
+          hasMore: offset + pagedData.length < resolvedTotalCount,
         },
       });
     } catch (error) {
@@ -3069,11 +3799,12 @@ async function startServer() {
             .map((concept) => {
               const display = resolveConceptGenericName(concept);
               const genericName = conceptClass.toLowerCase() === "drug" ? resolveDrugGenericNameFromLabel(display) : display;
+              const resolvedDisplay = conceptClass.toLowerCase() === "drug" ? resolveDrugDisplayNameFromSummary(concept) : display;
               return {
                 uuid: concept.uuid,
-                display,
+                display: resolvedDisplay,
                 genericName,
-                strength: conceptClass.toLowerCase() === "drug" ? resolveDrugStrengthFromLabel(display) : undefined,
+                strength: conceptClass.toLowerCase() === "drug" ? resolveDrugStrengthFromLabel(resolvedDisplay) : undefined,
                 conceptClass: concept.conceptClass?.name || conceptClass,
               };
             });
@@ -3170,12 +3901,40 @@ async function startServer() {
 
       const payload = await searchConceptsByClass(
         searchTerm,
-        ["Allergy", "Finding", "Symptom/Finding", "Diagnosis", "Drug"],
+        [...ALLERGY_SOURCE_CLASSES],
         limit,
         offset,
         setFilter || undefined
       );
-      res.json(payload);
+
+      // Filter to only include allergy-related concepts (allergy, allergic, hypersensitivity, intolerance)
+      const allergyKeywordPattern = /(allergy|allergic|hypersensitivity|intolerance)/i;
+      const allergyFilteredData = payload.data.filter(
+        (item) =>
+          allergyKeywordPattern.test(item.display || "") ||
+          allergyKeywordPattern.test(item.genericName || "")
+      );
+
+      const sortedData = [...allergyFilteredData].sort((a, b) => {
+        const aPriority = isPriorityAllergyTerm(a.display || a.genericName) ? 0 : 1;
+        const bPriority = isPriorityAllergyTerm(b.display || b.genericName) ? 0 : 1;
+        if (aPriority !== bPriority) {
+          return aPriority - bPriority;
+        }
+        return (a.display || a.genericName).localeCompare(b.display || b.genericName);
+      });
+
+      const pagedData = sortedData.slice(offset, offset + limit);
+      const resolvedTotalCount = Math.max(allergyFilteredData.length, sortedData.length);
+      res.json({
+        ...payload,
+        data: pagedData,
+        pagination: {
+          ...payload.pagination,
+          totalCount: resolvedTotalCount,
+          hasMore: offset + pagedData.length < resolvedTotalCount,
+        },
+      });
     } catch (error) {
       logger.error("Allergy search failed", error);
       res.status(500).json({ error: "Internal server error." });
@@ -3200,7 +3959,7 @@ async function startServer() {
 
       const payload = await searchConceptsByClass(
         searchTerm,
-        ["Test", "Procedure", "LabSet", "Misc Order"],
+        ["Test", "Procedure", "LabSet", "ConvSet", "Misc Order"],
         limit,
         offset,
         setFilter || undefined
@@ -3221,6 +3980,9 @@ async function startServer() {
         id: string;
         openmrsConceptUuid: string;
         genericName: string;
+        fullConceptName: string | null;
+        strength: string | null;
+        form: string | null;
         unitCost: unknown;
         isActive: boolean;
         currentStock: unknown;
@@ -3230,6 +3992,9 @@ async function startServer() {
             i.id,
             i."openmrsConceptUuid",
             i."genericName",
+            i."fullConceptName",
+            i."strength",
+            i."form",
             i."unitCost",
             i."isActive",
             COALESCE(SUM(sl.quantity), 0) AS "currentStock"
@@ -3237,7 +4002,7 @@ async function startServer() {
           LEFT JOIN emrflex_inventory."StockLedger" sl
             ON sl."itemId" = i.id
           ${includeInactive ? "" : "WHERE i.\"isActive\" = true"}
-          GROUP BY i.id, i."openmrsConceptUuid", i."genericName", i."unitCost", i."isActive"
+          GROUP BY i.id, i."openmrsConceptUuid", i."genericName", i."fullConceptName", i."strength", i."form", i."unitCost", i."isActive"
           ORDER BY i."genericName" ASC
         `
       );
@@ -3246,6 +4011,9 @@ async function startServer() {
         id: row.id,
         openmrsConceptUuid: row.openmrsConceptUuid,
         genericName: row.genericName,
+        fullConceptName: row.fullConceptName,
+        strength: row.strength,
+        form: row.form,
         unitCost: row.unitCost,
         isActive: row.isActive,
         currentStock: toNumeric(row.currentStock),
@@ -3315,28 +4083,42 @@ async function startServer() {
         ledgersByItem.set(ledger.itemId, current);
       }
 
+      type StockLedgerLike = {
+        transactionType: string;
+        quantity: unknown;
+        batchNumber: string | null;
+        expiryDate: Date | null;
+      };
+
+      type InventoryLot = {
+        batchNumber: string;
+        expiryDate: string | null;
+        receivedQty: number;
+        remainingQty: number;
+      };
+
       const data: InventorySnapshotItem[] = formularyItems.map((item) => {
-        const itemLedgers = ledgersByItem.get(item.id) || [];
-        const receipts = itemLedgers
-          .filter((entry) => entry.transactionType === "RECEIPT" && toNumeric(entry.quantity) > 0)
-          .map((entry) => ({
+        const itemLedgers = (ledgersByItem.get(item.id) || []) as StockLedgerLike[];
+        const receipts: InventoryLot[] = itemLedgers
+          .filter((entry: StockLedgerLike) => entry.transactionType === "RECEIPT" && toNumeric(entry.quantity) > 0)
+          .map((entry: StockLedgerLike) => ({
             batchNumber: entry.batchNumber || "UNSPECIFIED",
             expiryDate: entry.expiryDate ? entry.expiryDate.toISOString() : null,
             receivedQty: toNumeric(entry.quantity),
             remainingQty: toNumeric(entry.quantity),
           }))
-          .sort((a, b) => {
+          .sort((a: InventoryLot, b: InventoryLot) => {
             const left = a.expiryDate ? new Date(a.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
             const right = b.expiryDate ? new Date(b.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
             return left - right;
           });
 
         const totalOutgoing = itemLedgers
-          .filter((entry) => toNumeric(entry.quantity) < 0)
-          .reduce((sum, entry) => sum + Math.abs(toNumeric(entry.quantity)), 0);
+          .filter((entry: StockLedgerLike) => toNumeric(entry.quantity) < 0)
+          .reduce((sum: number, entry: StockLedgerLike) => sum + Math.abs(toNumeric(entry.quantity)), 0);
 
         let remainingToAllocate = totalOutgoing;
-        const allocatedLots = receipts.map((lot) => {
+        const allocatedLots: InventoryLot[] = receipts.map((lot: InventoryLot) => {
           if (remainingToAllocate <= 0) {
             return lot;
           }
@@ -3350,8 +4132,8 @@ async function startServer() {
         });
 
         const lots = allocatedLots
-          .filter((lot) => lot.receivedQty > 0)
-          .map((lot) => {
+          .filter((lot: InventoryLot) => lot.receivedQty > 0)
+          .map((lot: InventoryLot) => {
             const meta = receiptMetaByItemBatch.get(`${item.id}::${lot.batchNumber}`);
             const isBatchActive = batchStatusByItemBatch.get(`${item.id}::${lot.batchNumber}`) ?? true;
             return {
@@ -3377,6 +4159,7 @@ async function startServer() {
           id: item.id,
           openmrsConceptUuid: item.openmrsConceptUuid,
           genericName: item.genericName,
+          fullConceptName: item.fullConceptName,
           strength: firstLotMeta?.strength,
           purchasePrice: firstLotMeta?.purchasePrice ?? unitCost,
           sellingPrice: firstLotMeta?.sellingPrice ?? unitCost,
@@ -3385,7 +4168,7 @@ async function startServer() {
           currentStock,
           totalValue,
           lots,
-          lotCount: lots.filter((lot) => lot.remainingQty > 0).length,
+          lotCount: lots.filter((lot: { remainingQty: number }) => lot.remainingQty > 0).length,
         };
       });
 
@@ -3416,7 +4199,12 @@ async function startServer() {
         return;
       }
 
-      const receipt = await prisma.$transaction(async (tx) => {
+      const receipt = await prisma.$transaction(async (tx: any) => {
+        const conceptDisplayName = await resolveDrugDisplayByConceptUuid(parsed.openmrsConceptUuid);
+        const resolvedDisplayName = normalizeConceptLabel(conceptDisplayName || parsed.genericName || "");
+        const approvedDisplayName =
+          resolvedDisplayName || normalizeConceptLabel(parsed.genericName || parsed.openmrsConceptUuid || "");
+
         let inventoryItem = parsed.itemId
           ? await tx.inventoryItem.findUnique({ where: { id: parsed.itemId } })
           : null;
@@ -3431,7 +4219,7 @@ async function startServer() {
           inventoryItem = await tx.inventoryItem.create({
             data: {
               openmrsConceptUuid: parsed.openmrsConceptUuid!,
-              genericName: parsed.genericName!,
+              genericName: approvedDisplayName,
               unitCost: parsed.purchasePrice || parsed.unitCost,
               isActive: true,
             },
@@ -3440,7 +4228,7 @@ async function startServer() {
           inventoryItem = await tx.inventoryItem.update({
             where: { id: inventoryItem.id },
             data: {
-              genericName: parsed.genericName || inventoryItem.genericName,
+              genericName: approvedDisplayName || inventoryItem.genericName,
               unitCost: parsed.purchasePrice || parsed.unitCost,
               isActive: true,
             },
@@ -3529,7 +4317,7 @@ async function startServer() {
       const authUser = (req as AuthenticatedRequest).authUser;
       const prisma = getPrismaClient();
 
-      const adjusted = await prisma.$transaction(async (tx) => {
+      const adjusted = await prisma.$transaction(async (tx: any) => {
         const item = await tx.inventoryItem.findUnique({ where: { id: parsed.itemId } });
         if (!item) {
           throw new ApiError(404, "Inventory item not found.");
@@ -3629,7 +4417,7 @@ async function startServer() {
         return;
       }
 
-      const updated = await prisma.$transaction(async (tx) => {
+      const updated = await prisma.$transaction(async (tx: any) => {
         const item = await tx.inventoryItem.update({
           where: { id: itemId },
           data: {
@@ -3743,6 +4531,11 @@ async function startServer() {
       const parsed = InventoryCatalogCreateSchema.parse(req.body || {});
       const prisma = getPrismaClient();
 
+      const oclDisplayName = await resolveDrugDisplayByConceptUuid(parsed.openmrsConceptUuid);
+      const fullString = normalizeConceptLabel(oclDisplayName || parsed.genericName);
+      // Persist the full approved label so Admin Config and Receive Stock keep dose/form context.
+      const approvedDisplayName = fullString || normalizeConceptLabel(parsed.genericName);
+
       const existing = await prisma.inventoryItem.findUnique({
         where: { openmrsConceptUuid: parsed.openmrsConceptUuid },
       });
@@ -3751,7 +4544,7 @@ async function startServer() {
         const updated = await prisma.inventoryItem.update({
           where: { id: existing.id },
           data: {
-            genericName: parsed.genericName,
+            genericName: approvedDisplayName,
             isActive: true,
           },
         });
@@ -3770,6 +4563,7 @@ async function startServer() {
             id: updated.id,
             openmrsConceptUuid: updated.openmrsConceptUuid,
             genericName: updated.genericName,
+            fullConceptName: ('fullConceptName' in updated ? (updated as typeof updated & { fullConceptName?: string | null }).fullConceptName : null) || approvedDisplayName,
             unitCost,
             isActive: updated.isActive,
             currentStock,
@@ -3782,7 +4576,7 @@ async function startServer() {
       const created = await prisma.inventoryItem.create({
         data: {
           openmrsConceptUuid: parsed.openmrsConceptUuid,
-          genericName: parsed.genericName,
+          genericName: approvedDisplayName,
           unitCost: 0,
           isActive: true,
         },
@@ -3796,6 +4590,7 @@ async function startServer() {
           id: created.id,
           openmrsConceptUuid: created.openmrsConceptUuid,
           genericName: created.genericName,
+          fullConceptName: ('fullConceptName' in created ? (created as typeof created & { fullConceptName?: string | null }).fullConceptName : null) || approvedDisplayName,
           unitCost: toNumeric(created.unitCost),
           isActive: created.isActive,
           currentStock: 0,
@@ -3840,7 +4635,7 @@ async function startServer() {
       const password = parsedLogin.password;
 
       logger.info("Login attempt", {
-        identifier: loginIdentifier,
+        identifierType: resolveIdentifierType(loginIdentifier),
         passwordLength: password?.length,
       });
 
@@ -3869,6 +4664,41 @@ async function startServer() {
             requiresPasswordReset: true,
           });
           return;
+        }
+
+        if (localUser.role === "PATIENT" && !localUser.patientId) {
+          const resolvedPatientId =
+            (await findPatientIdByIdentifier(loginIdentifier)) ||
+            (localUser.email ? await findPatientIdByIdentifier(localUser.email) : null) ||
+            (localUser.nic ? await findPatientIdByIdentifier(localUser.nic) : null) ||
+            (await resolvePatientIdFromApprovedDiscrepancy({
+              email: localUser.email,
+              requestedByEmail: localUser.email,
+              providedNic: localUser.nic,
+              displayName: localUser.displayName,
+            }));
+
+          if (resolvedPatientId) {
+            const prisma = getPrismaClient();
+            await prisma.$executeRawUnsafe(
+              `UPDATE ${USER_ACCOUNT_TABLE} SET patient_id = $2, active = true, updated_at = NOW() WHERE id = $1`,
+              localUser.id,
+              resolvedPatientId
+            );
+
+            const refreshedUser = await getAuthUserById(localUser.id);
+            if (refreshedUser) {
+              localUser = refreshedUser;
+            }
+          }
+
+          if (!localUser.patientId) {
+            res.status(403).json({
+              error: "Your account is approved but not linked to a patient record yet. Please contact admin.",
+              requiresAdminReview: true,
+            });
+            return;
+          }
         }
       } else {
         if (!isPasswordComplex(password)) {
@@ -4177,6 +5007,30 @@ async function startServer() {
         active: true,
       };
 
+      await upsertPatientProfileOverride(created.uuid, {
+        email: parsed.email || undefined,
+        nic: parsed.nic || undefined,
+        contactNumber: parsed.contactNumber || undefined,
+        address: parsed.address || undefined,
+        existingRegNo: parsed.existingRegNo || undefined,
+        bloodGroup: parsed.bloodGroup || undefined,
+        occupation: parsed.occupation || undefined,
+        allergies: Array.isArray(parsed.allergies) ? parsed.allergies : [],
+        familyHistory: Array.isArray(parsed.familyHistory) ? parsed.familyHistory : [],
+        chronicConditions: Array.isArray(parsed.chronicConditions) ? parsed.chronicConditions : [],
+        regularMeds: Array.isArray(parsed.regularMeds) ? parsed.regularMeds : [],
+      });
+
+      const authReq = req as AuthenticatedRequest;
+      if (authReq.authUser?.role === "PATIENT" && authReq.authUser?.sub) {
+        const prisma = getPrismaClient();
+        await prisma.$executeRawUnsafe(
+          `UPDATE ${USER_ACCOUNT_TABLE} SET patient_id = $2, active = true, updated_at = NOW() WHERE id = $1`,
+          authReq.authUser.sub,
+          created.uuid
+        );
+      }
+
       openmrsPatientDiscoveryCache = null;
 
       res.status(201).json(responsePayload);
@@ -4202,8 +5056,8 @@ async function startServer() {
     }
   };
 
-  app.post("/api/patients", authenticateToken, createPatientHandler);
-  app.post("/api/fhir/Patient", authenticateToken, createPatientHandler);
+  app.post("/api/patients", authenticateToken, requireStaffRole, createPatientHandler);
+  app.post("/api/fhir/Patient", authenticateToken, requireStaffRole, createPatientHandler);
 
   app.post("/api/auth/register-staff", async (req, res) => {
     try {
@@ -4339,12 +5193,41 @@ async function startServer() {
         active: true,
       });
 
+      const tokenPayload: AuthTokenPayload = {
+        sub: userId,
+        identifier,
+        role: "PATIENT",
+        email: parsed.email ? normalizeIdentifier(parsed.email) : identifier,
+        displayName: parsed.fullName,
+        patientId: patientId || null,
+      };
+
+      const token = jwt.sign(tokenPayload, getJwtSecret(), {
+        expiresIn: "30m",
+      });
+
+      res.cookie("emr_token", token, {
+        ...getAuthCookieOptions(req),
+        maxAge: 30 * 60 * 1000,
+      });
+
       res.status(201).json({
+        success: true,
         id: userId,
         identifier,
         role: "PATIENT",
         patientId: patientId || null,
         active: true,
+        user: {
+          id: tokenPayload.sub,
+          identifier: tokenPayload.identifier,
+          email: tokenPayload.email,
+          role: tokenPayload.role,
+          name: tokenPayload.displayName,
+          patientId: tokenPayload.patientId,
+          practitionerId: null,
+          active: true,
+        },
       });
     } catch (error) {
       if (error instanceof ZodError) {
@@ -4377,101 +5260,93 @@ async function startServer() {
       }
 
       const parsed = LinkPatientRequestSchema.parse(req.body || {});
-      const normalizedNic = normalizeNicOrPassport(parsed.nic);
-      const normalizedEmail = normalizeIdentifier(parsed.email);
+      const normalizedNic = normalizeNicOrPassport(parsed.nic || "");
+      const normalizedEmail = normalizeIdentifier(parsed.email || "");
+      const normalizedPhone = normalizePhone(parsed.phone || "");
       const normalizedFullName = normalizeComparableName(parsed.fullName);
-      const normalizedDob = normalizeBirthdate(parsed.dob);
+      const normalizedDob = normalizeBirthdate(parsed.dob || "");
+      const normalizedSex = parsed.sex;
 
-      if (!normalizedNic || !normalizedDob) {
-        res.status(400).json({ error: "NIC and DOB are required." });
+      if (!normalizedNic && !normalizedEmail && !normalizedPhone) {
+        res.status(400).json({ error: "Provide NIC/passport, email, or phone to link your account." });
         return;
       }
-
-      const authEmail = normalizeIdentifier(authUser.email || authUser.identifier || "");
-      if (!authEmail || authEmail !== normalizedEmail) {
-        const prisma = getPrismaClient();
-        await prisma.$executeRawUnsafe(
-          `UPDATE ${USER_ACCOUNT_TABLE} SET active = false, updated_at = NOW() WHERE id = $1`,
-          authUser.sub
-        );
-        await prisma.$executeRawUnsafe(
-          `
-            INSERT INTO ${DISCREPANCY_TABLE}
-              (id, type, status, reason, email, provided_nic, patient_id, requested_by_user_id, requested_by_email, created_at, updated_at)
-            VALUES
-              ($1, 'LOGIN_VERIFY', 'PENDING', $2, $3, $4, NULL, $5, $6, NOW(), NOW())
-          `,
-          randomUUID(),
-          "Email mismatch during patient self-link.",
-          normalizedEmail,
-          normalizedNic,
-          authUser.sub,
-          authUser.email || authUser.identifier || null
-        );
-
-        res.status(403).json({
-          error: "Your details do not match. Please contact admin for review.",
-          requiresAdminReview: true,
-        });
-        return;
-      }
-
-      const query = new URLSearchParams({
-        v: OPENMRS_PATIENT_LIST_REPRESENTATION,
-        q: normalizedNic,
-        limit: "20",
-      });
-      const response = await openmrsRequest(`/patient?${query.toString()}`);
-      if (!response.ok) {
-        throw new ApiError(502, await parseOpenmrsErrorMessage(response));
-      }
-
-      const payload = (await response.json()) as OpenmrsListResponse<OpenmrsPatientSummary>;
-      const rows = Array.isArray(payload.results) ? payload.results : [];
-
-      const matched = rows
-        .map((row) => mapOpenmrsPatientToUi(row))
-        .filter((row) => normalizeNicOrPassport(row.nic || "") === normalizedNic)
-        .filter((row) => normalizeComparableName(row.fullName) === normalizedFullName)
-        .filter((row) => normalizeBirthdate(row.dob) === normalizedDob);
 
       const prisma = getPrismaClient();
+      const candidates = await getPatientLinkCandidates({
+        nic: normalizedNic,
+        email: normalizedEmail,
+        phone: normalizedPhone,
+        fullName: normalizedFullName,
+        dob: normalizedDob,
+        sex: normalizedSex || null,
+      });
 
-      if (matched.length !== 1) {
-        await prisma.$executeRawUnsafe(
-          `UPDATE ${USER_ACCOUNT_TABLE} SET active = false, updated_at = NOW() WHERE id = $1`,
-          authUser.sub
-        );
+      const bestCandidate = candidates[0];
+      const secondCandidate = candidates[1];
+      const hasPrimaryMatch = Boolean(
+        bestCandidate?.matchReasons.some((reason) => reason === "NIC match" || reason === "Email match" || reason === "Phone match")
+      );
+      const supportiveMatchCount = bestCandidate
+        ? bestCandidate.matchReasons.filter((reason) => reason === "Full name match" || reason === "DOB match" || reason === "Sex match").length
+        : 0;
+      const isConfidentSingleMatch = Boolean(
+        bestCandidate &&
+          hasPrimaryMatch &&
+          supportiveMatchCount >= 1 &&
+          (!secondCandidate || bestCandidate.score - secondCandidate.score >= 2)
+      );
 
+      if (!isConfidentSingleMatch || !bestCandidate) {
+        const candidatePatientId = bestCandidate?.patientId || null;
         await prisma.$executeRawUnsafe(
           `
             INSERT INTO ${DISCREPANCY_TABLE}
               (id, type, status, reason, email, provided_nic, patient_id, requested_by_user_id, requested_by_email, created_at, updated_at)
             VALUES
-              ($1, 'LOGIN_VERIFY', 'PENDING', $2, $3, $4, NULL, $5, $6, NOW(), NOW())
+              ($1, 'LOGIN_VERIFY', 'PENDING', $2, $3, $4, $5, $6, $7, NOW(), NOW())
           `,
           randomUUID(),
-          "Identity mismatch during patient self-link.",
+          "Identity mismatch during patient self-link. Awaiting admin-assisted linking.",
           normalizedEmail,
           normalizedNic,
+          candidatePatientId,
           authUser.sub,
           authUser.email || authUser.identifier || null
         );
 
-        res.status(403).json({
-          error: "Your details do not match. Please contact admin for review.",
+        res.status(202).json({
+          message: "Your details are queued for admin review. You can sign in while verification is in progress.",
           requiresAdminReview: true,
         });
         return;
       }
 
-      const patientId = matched[0].id;
+      const patientId = bestCandidate.patientId;
 
       await prisma.$executeRawUnsafe(
         `UPDATE ${USER_ACCOUNT_TABLE} SET patient_id = $2, active = true, updated_at = NOW() WHERE id = $1`,
         authUser.sub,
         patientId
       );
+
+      const tokenPayload: AuthTokenPayload = {
+        sub: authUser.sub,
+        identifier: authUser.identifier,
+        role: "PATIENT",
+        email: authUser.email || authUser.identifier,
+        displayName: authUser.displayName || authUser.identifier,
+        patientId,
+      };
+
+      const token = jwt.sign(tokenPayload, getJwtSecret(), {
+        expiresIn: "30m",
+      });
+
+      res.cookie("emr_token", token, {
+        ...getAuthCookieOptions(req),
+        maxAge: 30 * 60 * 1000,
+      });
 
       res.json({
         success: true,
@@ -4675,6 +5550,106 @@ async function startServer() {
     }
   });
 
+  app.get("/api/admin/patient-users", authenticateToken, requireAdminRole, async (_req, res) => {
+    try {
+      const prisma = getPrismaClient();
+      const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+        `
+          SELECT id, identifier, email, nic, role, display_name, patient_id, active, last_login_at
+          FROM ${USER_ACCOUNT_TABLE}
+          WHERE role = 'PATIENT'
+          ORDER BY display_name ASC NULLS LAST, identifier ASC
+        `
+      );
+
+      res.json(
+        rows.map((row) => ({
+          id: String(row.id || ""),
+          identifier: String(row.identifier || ""),
+          email: row.email ? String(row.email) : "",
+          nic: row.nic ? String(row.nic) : "",
+          role: "PATIENT",
+          name: String(row.display_name || row.identifier || "Patient"),
+          patientId: row.patient_id ? String(row.patient_id) : undefined,
+          active: row.active !== false,
+          lastLoginAt: row.last_login_at ? String(row.last_login_at) : undefined,
+        }))
+      );
+    } catch (error) {
+      logger.error("Failed to list patient users", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+
+  app.patch("/api/admin/patient-users/:id/access", authenticateToken, requireAdminRole, validateUuidParam("id"), async (req: AuthenticatedRequest, res) => {
+    try {
+      const parsed = StaffAccessPatchSchema.parse(req.body || {});
+      if (parsed.active === false && !parsed.reason) {
+        res.status(400).json({ error: "A reason is required to restrict patient access." });
+        return;
+      }
+
+      const userId = req.params.id as string;
+      const prisma = getPrismaClient();
+
+      const updatedRows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+        `
+          UPDATE ${USER_ACCOUNT_TABLE}
+          SET active = $2, updated_at = NOW()
+          WHERE id = $1 AND role = 'PATIENT'
+          RETURNING id, identifier, email, nic, display_name, patient_id, active, last_login_at
+        `,
+        userId,
+        parsed.active
+      );
+
+      if (!updatedRows[0]) {
+        res.status(404).json({ error: "Patient user not found." });
+        return;
+      }
+
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO ${AUTH_SCHEMA}.auditlog (id, entitytype, entityid, action, reason, actoruserid, actoremail, metadata, createdat)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, NOW())`,
+        randomUUID(),
+        "PATIENT_USER",
+        userId,
+        parsed.active ? "PATIENT_ACCESS_GRANTED" : "PATIENT_ACCESS_RESTRICTED",
+        parsed.reason || "Access state updated",
+        req.authUser?.sub || null,
+        req.authUser?.email || null,
+        JSON.stringify({ active: parsed.active })
+      ).catch(() => undefined);
+
+      const row = updatedRows[0];
+      res.json({
+        id: String(row.id || ""),
+        identifier: String(row.identifier || ""),
+        email: row.email ? String(row.email) : "",
+        nic: row.nic ? String(row.nic) : "",
+        role: "PATIENT",
+        name: String(row.display_name || row.identifier || "Patient"),
+        patientId: row.patient_id ? String(row.patient_id) : undefined,
+        active: row.active !== false,
+        lastLoginAt: row.last_login_at ? String(row.last_login_at) : undefined,
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({
+          error: "Validation failed",
+          details: error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          })),
+        });
+        return;
+      }
+
+      logger.error("Failed to update patient access", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+
   app.get("/api/admin/discrepancy-requests", authenticateToken, requireAdminRole, async (_req, res) => {
     try {
       const prisma = getPrismaClient();
@@ -4687,26 +5662,58 @@ async function startServer() {
         `
       );
 
-      res.json(
-        rows.map((row) => ({
-          id: String(row.id || ""),
-          type: String(row.type || "REGISTER"),
-          status: String(row.status || "PENDING"),
-          reason: String(row.reason || ""),
-          email: row.email ? String(row.email) : undefined,
-          providedNic: row.provided_nic ? String(row.provided_nic) : undefined,
-          patientId: row.patient_id ? String(row.patient_id) : undefined,
-          requestedByUserId: row.requested_by_user_id ? String(row.requested_by_user_id) : undefined,
-          requestedByEmail: row.requested_by_email ? String(row.requested_by_email) : undefined,
-          reviewNote: row.review_note ? String(row.review_note) : undefined,
-          reviewedByUserId: row.reviewed_by_user_id ? String(row.reviewed_by_user_id) : undefined,
-          reviewedByEmail: row.reviewed_by_email ? String(row.reviewed_by_email) : undefined,
-          reviewedAt: row.reviewed_at ? String(row.reviewed_at) : undefined,
-          grantAccess: typeof row.grant_access === "boolean" ? row.grant_access : undefined,
-          createdAt: String(row.created_at || new Date().toISOString()),
-          updatedAt: String(row.updated_at || new Date().toISOString()),
-        }))
+      const enrichedRows = await Promise.all(
+        rows.map(async (row) => {
+          const requestedByUserId = row.requested_by_user_id ? String(row.requested_by_user_id) : undefined;
+          let accountSignals: { fullName?: string | null; email?: string | null; nic?: string | null; phone?: string | null } = {};
+
+          if (requestedByUserId) {
+            const accountRows = await prisma.$queryRawUnsafe<Array<{ display_name: string | null; email: string | null; nic: string | null; phone: string | null }>>(
+              `SELECT display_name, email, nic, phone FROM ${USER_ACCOUNT_TABLE} WHERE id = $1 LIMIT 1`,
+              requestedByUserId
+            );
+            if (accountRows[0]) {
+              accountSignals = {
+                fullName: accountRows[0].display_name,
+                email: accountRows[0].email,
+                nic: accountRows[0].nic,
+                phone: accountRows[0].phone,
+              };
+            }
+          }
+
+          const candidates = await getPatientLinkCandidates({
+            nic: String(row.provided_nic || accountSignals.nic || ""),
+            email: String(row.email || row.requested_by_email || accountSignals.email || ""),
+            phone: String(accountSignals.phone || ""),
+            fullName: String(accountSignals.fullName || ""),
+            dob: null,
+            sex: null,
+          });
+
+          return {
+            id: String(row.id || ""),
+            type: String(row.type || "REGISTER"),
+            status: String(row.status || "PENDING"),
+            reason: String(row.reason || ""),
+            email: row.email ? String(row.email) : undefined,
+            providedNic: row.provided_nic ? String(row.provided_nic) : undefined,
+            patientId: row.patient_id ? String(row.patient_id) : undefined,
+            requestedByUserId,
+            requestedByEmail: row.requested_by_email ? String(row.requested_by_email) : undefined,
+            reviewNote: row.review_note ? String(row.review_note) : undefined,
+            reviewedByUserId: row.reviewed_by_user_id ? String(row.reviewed_by_user_id) : undefined,
+            reviewedByEmail: row.reviewed_by_email ? String(row.reviewed_by_email) : undefined,
+            reviewedAt: row.reviewed_at ? String(row.reviewed_at) : undefined,
+            grantAccess: typeof row.grant_access === "boolean" ? row.grant_access : undefined,
+            createdAt: String(row.created_at || new Date().toISOString()),
+            updatedAt: String(row.updated_at || new Date().toISOString()),
+            candidateMatches: candidates.slice(0, 3),
+          };
+        })
       );
+
+      res.json(enrichedRows);
     } catch (error) {
       logger.error("Failed to list discrepancy requests", error);
       res.status(500).json({ error: "Internal server error." });
@@ -4751,19 +5758,99 @@ async function startServer() {
       }
 
       const row = rows[0];
+      const approvalWarnings: string[] = [];
 
-      if (parsed.status === "APPROVED" && parsed.grantAccess && row.requested_by_user_id) {
-        await prisma.$executeRawUnsafe(
-          `
-            UPDATE ${USER_ACCOUNT_TABLE}
-            SET active = true,
-                patient_id = COALESCE($2, patient_id),
-                updated_at = NOW()
-            WHERE id = $1
-          `,
-          String(row.requested_by_user_id),
-          row.patient_id ? String(row.patient_id) : null
-        );
+      if (parsed.status === "APPROVED" && parsed.grantAccess) {
+        let resolvedPatientId = parsed.patientId ? String(parsed.patientId).trim() : (row.patient_id ? String(row.patient_id) : null);
+        try {
+          if (resolvedPatientId) {
+            await prisma.$executeRawUnsafe(
+              `UPDATE ${DISCREPANCY_TABLE} SET patient_id = $2, updated_at = NOW() WHERE id = $1`,
+              requestId,
+              resolvedPatientId
+            ).catch(() => undefined);
+          }
+
+          if (!resolvedPatientId) {
+            resolvedPatientId = await resolvePatientIdForApprovedAccess({
+              providedNic: row.provided_nic ? String(row.provided_nic) : null,
+              email: row.email ? String(row.email) : null,
+              requestedByEmail: row.requested_by_email ? String(row.requested_by_email) : null,
+            });
+
+            if (resolvedPatientId) {
+              await prisma.$executeRawUnsafe(
+                `UPDATE ${DISCREPANCY_TABLE} SET patient_id = $2, updated_at = NOW() WHERE id = $1`,
+                requestId,
+                resolvedPatientId
+              ).catch(() => undefined);
+            }
+          }
+
+          const targetUserIds = new Set<string>();
+          if (row.requested_by_user_id) {
+            targetUserIds.add(String(row.requested_by_user_id));
+          }
+
+          const emailsToMatch = [row.email, row.requested_by_email]
+            .map((value) => normalizeIdentifier(String(value || "")))
+            .filter((value): value is string => value.length > 0);
+
+          for (const email of emailsToMatch) {
+            const matchedUsers = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
+              `SELECT id FROM ${USER_ACCOUNT_TABLE} WHERE lower(email) = lower($1) LIMIT 25`,
+              email
+            );
+            for (const user of matchedUsers) {
+              if (user?.id) {
+                targetUserIds.add(String(user.id));
+              }
+            }
+          }
+
+          const nicToMatch = normalizeNicOrPassport(String(row.provided_nic || ""));
+          if (nicToMatch) {
+            const matchedUsers = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
+              `
+                SELECT id FROM ${USER_ACCOUNT_TABLE}
+                WHERE lower(COALESCE(nic, '')) = lower($1)
+                   OR lower(identifier) = lower($1)
+                LIMIT 25
+              `,
+              nicToMatch
+            );
+            for (const user of matchedUsers) {
+              if (user?.id) {
+                targetUserIds.add(String(user.id));
+              }
+            }
+          }
+
+          if (targetUserIds.size === 0) {
+            approvalWarnings.push("Approved, but no matching user account was found to activate.");
+          }
+
+          for (const userId of targetUserIds) {
+            await prisma.$executeRawUnsafe(
+              `
+                UPDATE ${USER_ACCOUNT_TABLE}
+                SET active = true,
+                    patient_id = COALESCE($2, patient_id),
+                    updated_at = NOW()
+                WHERE id = $1
+              `,
+              userId,
+              resolvedPatientId
+            );
+          }
+
+          if (!resolvedPatientId) {
+            approvalWarnings.push("Approved without linked patient record. User can log in but may need profile linking.");
+          }
+        } catch (approvalError) {
+          logger.error("Discrepancy approval post-processing failed", approvalError);
+          approvalWarnings.push("Approved, but user activation/profile linking encountered an internal error.");
+        }
       }
 
       res.json({
@@ -4773,7 +5860,7 @@ async function startServer() {
         reason: String(row.reason || ""),
         email: row.email ? String(row.email) : undefined,
         providedNic: row.provided_nic ? String(row.provided_nic) : undefined,
-        patientId: row.patient_id ? String(row.patient_id) : undefined,
+        patientId: parsed.patientId ? String(parsed.patientId) : (row.patient_id ? String(row.patient_id) : undefined),
         requestedByUserId: row.requested_by_user_id ? String(row.requested_by_user_id) : undefined,
         requestedByEmail: row.requested_by_email ? String(row.requested_by_email) : undefined,
         reviewNote: row.review_note ? String(row.review_note) : undefined,
@@ -4783,6 +5870,7 @@ async function startServer() {
         grantAccess: typeof row.grant_access === "boolean" ? row.grant_access : undefined,
         createdAt: String(row.created_at || new Date().toISOString()),
         updatedAt: String(row.updated_at || new Date().toISOString()),
+        warnings: approvalWarnings.length > 0 ? approvalWarnings : undefined,
       });
     } catch (error) {
       if (error instanceof ZodError) {
@@ -4798,7 +5886,8 @@ async function startServer() {
   app.get("/api/admin/config", authenticateToken, requireStaffRole, async (_req, res) => {
     try {
       const config = await getSetting("admin_config", DEFAULT_ADMIN_CONFIG);
-      res.json(sanitizeAdminConfigCatalogs(config as unknown as Record<string, unknown>));
+      const hydrated = await hydrateAdminCatalogFallbacks(config as unknown as Record<string, unknown>);
+      res.json(hydrated);
     } catch (error) {
       logger.error("Failed to fetch admin config", error);
       res.status(500).json({ error: "Internal server error." });
@@ -4808,7 +5897,7 @@ async function startServer() {
   app.get("/api/portal/config", authenticateToken, async (_req, res) => {
     try {
       const config = await getSetting("admin_config", DEFAULT_ADMIN_CONFIG);
-      const sanitizedConfig = sanitizeAdminConfigCatalogs(config as unknown as Record<string, unknown>);
+      const sanitizedConfig = await hydrateAdminCatalogFallbacks(config as unknown as Record<string, unknown>);
       const doctorSchedules = await getSetting("doctor_schedules", [] as DoctorScheduleApiPayload[]);
       res.json({
         doctors: Array.isArray((sanitizedConfig as any).doctors) ? (sanitizedConfig as any).doctors : [],
@@ -5043,34 +6132,10 @@ async function startServer() {
     return parsed.toISOString();
   };
 
-  const normalizeMedicationInventoryItem = (raw: Record<string, unknown>, existing?: Record<string, unknown>) => {
-    const id = firstStringValue(raw.id) || firstStringValue(existing?.id) || randomUUID();
-    const medicationCode =
-      firstStringValue(raw.medicationCode) ||
-      firstStringValue(raw.name) ||
-      firstStringValue(existing?.medicationCode) ||
-      firstStringValue(existing?.name);
-    const quantityOnHand = toNumeric(raw.quantityOnHand ?? raw.stockQuantity ?? existing?.quantityOnHand);
+  const normalizeMedicationKey = (value: string) =>
+    normalizeMedicationLookupKey(value, (label) => stripDrugDescriptors(normalizeConceptLabel(label)));
 
-    return {
-      id,
-      medicationCode,
-      name: firstStringValue(raw.name) || firstStringValue(existing?.name) || medicationCode,
-      brand: firstStringValue(raw.brand) || firstStringValue(existing?.brand),
-      form: firstStringValue(raw.form) || firstStringValue(existing?.form) || firstStringValue(raw.unit) || "Unit",
-      unit: firstStringValue(raw.unit) || firstStringValue(existing?.unit) || firstStringValue(raw.form) || "Unit",
-      strength: firstStringValue(raw.strength) || firstStringValue(existing?.strength),
-      batchId: firstStringValue(raw.batchId) || firstStringValue(existing?.batchId),
-      quantityOnHand,
-      purchasePrice: toNumeric(raw.purchasePrice ?? existing?.purchasePrice),
-      sellingPrice: toNumeric(raw.sellingPrice ?? existing?.sellingPrice),
-      expiryDate: firstStringValue(raw.expiryDate) || firstStringValue(existing?.expiryDate),
-      active: raw.active !== false,
-      updatedAt: new Date().toISOString(),
-    };
-  };
-
-  app.get("/api/fhir/Patient/check-nic/:nic", authenticateToken, async (req, res) => {
+  app.get("/api/fhir/Patient/check-nic/:nic", authenticateToken, requireStaffRole, async (req, res) => {
     try {
       const nic = normalizeNicOrPassport(firstStringValue(req.params.nic) || "");
       if (!nic) {
@@ -5110,7 +6175,7 @@ async function startServer() {
     }
   });
 
-  app.get("/api/fhir/Patient/by-nic/:nic", authenticateToken, async (req, res) => {
+  app.get("/api/fhir/Patient/by-nic/:nic", authenticateToken, requireStaffRole, async (req, res) => {
     try {
       const nic = normalizeNicOrPassport(firstStringValue(req.params.nic) || "");
       if (!nic) {
@@ -5139,7 +6204,8 @@ async function startServer() {
         return;
       }
 
-      res.json(matched[0]);
+      const hydrated = (await applyPatientProfileOverrides([matched[0]]))[0] || matched[0];
+      res.json(hydrated);
     } catch (error) {
       if (error instanceof ApiError) {
         res.status(error.status).json({ error: error.message });
@@ -5151,7 +6217,7 @@ async function startServer() {
     }
   });
 
-  app.get("/api/fhir/Patient/by-identity", authenticateToken, async (req, res) => {
+  app.get("/api/fhir/Patient/by-identity", authenticateToken, requireStaffRole, async (req, res) => {
     try {
       const nic = normalizeNicOrPassport(firstStringValue(req.query.nic));
       const email = normalizeIdentifier(firstStringValue(req.query.email));
@@ -5233,585 +6299,53 @@ async function startServer() {
   app.delete("/api/fhir/Patient/:id", authenticateToken, validateUuidParam("id"), deletePatientByIdHandler);
   app.post("/api/fhir/Patient/:id/unvoid", authenticateToken, requireAdminRole, validateUuidParam("id"), unvoidPatientByIdHandler);
 
-  app.get("/api/fhir/Appointment", authenticateToken, async (_req, res) => {
-    try {
-      const rows = await loadStoredAppointments();
-      const queueSettingsConfig = await getSetting("admin_config", DEFAULT_ADMIN_CONFIG as unknown as Record<string, unknown>);
-      const queueSettingsRaw =
-        queueSettingsConfig && typeof queueSettingsConfig === "object"
-          ? ((queueSettingsConfig as Record<string, unknown>).queueSettings as Partial<QueueSettings> | undefined)
-          : undefined;
-      const consultationMinutes = toBoundedNumber(queueSettingsRaw?.consultationMinutes, 12, { min: 3, max: 120 });
-      const lateGraceMinutes = toBoundedNumber(queueSettingsRaw?.lateGraceMinutes, 15, { min: 0, max: 180 });
-
-      const today = new Date().toISOString().slice(0, 10);
-      const activeStatuses = new Set(["CONFIRMED", "ARRIVED"]);
-      const isArrivedBooked = (entry: { appStatus: string; isWalkIn: boolean }) => entry.appStatus === "ARRIVED" && !entry.isWalkIn;
-      const isArrivedWalkIn = (entry: { appStatus: string; isWalkIn: boolean }) => entry.appStatus === "ARRIVED" && entry.isWalkIn;
-      const byPriority = (
-        left: { appStatus: string; isWalkIn: boolean; queueNumber: number; createdAt: string; startAt: string },
-        right: { appStatus: string; isWalkIn: boolean; queueNumber: number; createdAt: string; startAt: string }
-      ) => {
-        const leftRank = isArrivedBooked(left) ? 0 : isArrivedWalkIn(left) ? 1 : left.isWalkIn ? 3 : 2;
-        const rightRank = isArrivedBooked(right) ? 0 : isArrivedWalkIn(right) ? 1 : right.isWalkIn ? 3 : 2;
-        if (leftRank !== rightRank) {
-          return leftRank - rightRank;
-        }
-
-        const leftQueue = left.queueNumber > 0 ? left.queueNumber : Number.MAX_SAFE_INTEGER;
-        const rightQueue = right.queueNumber > 0 ? right.queueNumber : Number.MAX_SAFE_INTEGER;
-        if (leftQueue !== rightQueue) {
-          return leftQueue - rightQueue;
-        }
-
-        const leftTs = new Date(left.createdAt || left.startAt).getTime();
-        const rightTs = new Date(right.createdAt || right.startAt).getTime();
-        return leftTs - rightTs;
-      };
-
-      const waiting = rows
-        .filter((row) => firstStringValue(row.date) === today)
-        .filter((row) => activeStatuses.has(toAppStatus(firstStringValue(row.appStatus))))
-        .map((row) => ({
-          id: firstStringValue(row.id),
-          queueNumber: toNumeric(row.queueNumber),
-          isWalkIn: row.isWalkIn === true,
-          appStatus: toAppStatus(firstStringValue(row.appStatus)),
-          createdAt: firstStringValue(row.createdAt) || firstStringValue(row.startAt),
-          startAt: firstStringValue(row.startAt),
-        }))
-        .filter((row) => row.id)
-        .sort(byPriority);
-
-      const nowServing = waiting[0]?.queueNumber && waiting[0].queueNumber > 0 ? waiting[0].queueNumber : undefined;
-      let maxQueueNumber = Math.max(0, ...rows.map((row) => toNumeric(row.queueNumber)));
-      let shouldPersist = false;
-
-      if (typeof nowServing === "number") {
-        for (const row of rows) {
-          if (firstStringValue(row.date) !== today || row.isWalkIn === true) {
-            continue;
-          }
-
-          const appStatus = toAppStatus(firstStringValue(row.appStatus));
-          if (appStatus !== "CONFIRMED") {
-            continue;
-          }
-
-          const queueNumber = toNumeric(row.queueNumber);
-          if (!Number.isFinite(queueNumber) || queueNumber <= 0 || queueNumber >= nowServing) {
-            continue;
-          }
-
-          const scheduledAt = new Date(firstStringValue(row.startAt)).getTime();
-          if (!Number.isFinite(scheduledAt) || Date.now() - scheduledAt < lateGraceMinutes * 60 * 1000) {
-            continue;
-          }
-
-          maxQueueNumber += 1;
-          row.queueNumber = maxQueueNumber;
-          row.updatedAt = new Date().toISOString();
-          const currentResource =
-            row.resource && typeof row.resource === "object"
-              ? (row.resource as { appData?: Record<string, unknown> })
-              : {};
-          const appData = { ...(currentResource.appData || {}) };
-          appData.isLate = true;
-          appData.queueCategory = "LATE_WALK_IN";
-          appData.queueLifecycleStatus = "LATE_REQUEUED";
-          row.resource = { appData };
-          shouldPersist = true;
-        }
-      }
-
-      if (shouldPersist) {
-        await saveStoredAppointments(rows);
-      }
-
-      const waitingAfterRequeue = rows
-        .filter((row) => firstStringValue(row.date) === today)
-        .filter((row) => activeStatuses.has(toAppStatus(firstStringValue(row.appStatus))))
-        .map((row) => ({
-          id: firstStringValue(row.id),
-          queueNumber: toNumeric(row.queueNumber),
-          isWalkIn: row.isWalkIn === true,
-          appStatus: toAppStatus(firstStringValue(row.appStatus)),
-          createdAt: firstStringValue(row.createdAt) || firstStringValue(row.startAt),
-          startAt: firstStringValue(row.startAt),
-        }))
-        .filter((row) => row.id)
-        .sort(byPriority);
-
-      const nowServingAfterRequeue =
-        waitingAfterRequeue[0]?.queueNumber && waitingAfterRequeue[0].queueNumber > 0
-          ? waitingAfterRequeue[0].queueNumber
-          : undefined;
-      const queueIndex = new Map<string, number>();
-      waitingAfterRequeue.forEach((entry, index) => {
-        queueIndex.set(entry.id, index);
-      });
-
-      const enriched = rows.map((row) => {
-        const rowId = firstStringValue(row.id);
-        if (!rowId) {
-          return row;
-        }
-
-        const idx = queueIndex.get(rowId);
-        if (idx === undefined) {
-          return row;
-        }
-
-        const currentResource =
-          row.resource && typeof row.resource === "object"
-            ? (row.resource as { appData?: Record<string, unknown> })
-            : {};
-        const appData = { ...(currentResource.appData || {}) };
-        appData.queuePosition = idx + 1;
-        appData.nowServingNumber = nowServingAfterRequeue;
-        appData.peopleAhead = idx;
-        appData.estimatedWaitMinutes = idx * consultationMinutes;
-        if (!appData.queueCategory) {
-          appData.queueCategory = row.isWalkIn ? "WALK_IN" : "BOOKED";
-        }
-
-        return {
-          ...row,
-          resource: {
-            appData,
-          },
-        };
-      });
-
-      const sorted = enriched.sort((a, b) => {
-        const left = new Date(firstStringValue(a.startAt) || firstStringValue(a.createdAt)).getTime();
-        const right = new Date(firstStringValue(b.startAt) || firstStringValue(b.createdAt)).getTime();
-        return right - left;
-      });
-      res.json(sorted);
-    } catch (error) {
-      logger.error("Failed to list appointments", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
+  registerAppointmentRoutes(app, {
+    authenticateToken,
+    requireStaffRole,
+    validateUuidParam,
+    getRequestAuthUser,
+    requirePatientLinkForPatientRole,
+    loadStoredAppointments,
+    saveStoredAppointments,
+    firstStringValue,
+    toNumeric,
+    toAppStatus,
+    appStatusToFhirStatus,
+    buildStartAt,
+    getSetting,
+    defaultAdminConfig: DEFAULT_ADMIN_CONFIG as unknown as Record<string, unknown>,
+    toBoundedNumber,
   });
 
-  app.post("/api/fhir/Appointment", authenticateToken, async (req, res) => {
-    try {
-      const payload = (req.body || {}) as AppointmentApiPayload;
-      const patientId = firstStringValue(payload.patientId);
-      if (!patientId) {
-        res.status(400).json({ error: "patientId is required." });
-        return;
-      }
-
-      const appStatus = toAppStatus(payload.appStatus || payload.status || (payload.isWalkIn ? "CONFIRMED" : "PENDING"));
-      const startAt = buildStartAt(payload);
-      const rows = await loadStoredAppointments();
-
-      const queueDate = firstStringValue(payload.date) || startAt.slice(0, 10);
-      const existingQueue = rows
-        .filter((row) => firstStringValue(row.date) === queueDate)
-        .map((row) => toNumeric(row.queueNumber));
-      const nextQueueNumber = Math.max(0, ...existingQueue) + 1;
-
-      const appData =
-        payload.resource && typeof payload.resource === "object" && payload.resource !== null
-          ? ((payload.resource as { appData?: Record<string, unknown> }).appData || {})
-          : {};
-
-      const created: Record<string, unknown> = {
-        id: randomUUID(),
-        patientId,
-        practitionerRoleId: firstStringValue(payload.practitionerRoleId),
-        doctorName: firstStringValue(payload.doctorName),
-        encounterId: firstStringValue(payload.encounterId) || undefined,
-        status: appStatusToFhirStatus(appStatus),
-        appStatus,
-        startAt,
-        endAt: firstStringValue(payload.endAt) || undefined,
-        date: queueDate,
-        time: firstStringValue(payload.time) || startAt.slice(11, 16),
-        reasonText: firstStringValue(payload.reasonText || payload.reason),
-        queueNumber: toNumeric(payload.queueNumber) > 0 ? toNumeric(payload.queueNumber) : nextQueueNumber,
-        isWalkIn: payload.isWalkIn === true,
-        createdAt: new Date().toISOString(),
-        resource: {
-          appData: {
-            ...appData,
-            doctorName: firstStringValue(payload.doctorName) || firstStringValue(appData.doctorName),
-            practitionerRoleId: firstStringValue(payload.practitionerRoleId) || firstStringValue(appData.practitionerRoleId),
-            date: queueDate,
-            time: firstStringValue(payload.time) || startAt.slice(11, 16),
-            reason: firstStringValue(payload.reason),
-            notes: firstStringValue(payload.notes || appData.notes),
-            patientName: firstStringValue(appData.patientName),
-          },
-        },
-      };
-
-      rows.unshift(created);
-      await saveStoredAppointments(rows);
-      res.status(201).json(created);
-    } catch (error) {
-      logger.error("Failed to create appointment", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
+  registerEncounterRoutes(app, {
+    authenticateToken,
+    requireStaffRole,
+    validateUuidParam,
+    encounterSchema: EncounterSchema,
+    encounterPatchSchema: EncounterPatchSchema,
+    validateEncounterPrescriptionDurations,
+    getRequestAuthUser,
+    requirePatientLinkForPatientRole,
+    loadStoredEncounters,
+    saveStoredEncounters,
+    firstStringValue,
+    toNumeric,
+    isUuid,
   });
 
-  app.patch("/api/fhir/Appointment/:id", authenticateToken, validateUuidParam("id"), async (req, res) => {
-    try {
-      const aptId = req.params.id as string;
-      const rows = await loadStoredAppointments();
-      const idx = rows.findIndex((row) => firstStringValue(row.id) === aptId);
-      if (idx < 0) {
-        res.status(404).json({ error: "Appointment not found." });
-        return;
-      }
-
-      const payload = (req.body || {}) as AppointmentApiPayload;
-      const current = rows[idx];
-      const nextAppStatus = payload.appStatus || payload.status ? toAppStatus(payload.appStatus || payload.status) : toAppStatus(current.appStatus);
-      const currentResource =
-        current.resource && typeof current.resource === "object"
-          ? (current.resource as { appData?: Record<string, unknown> })
-          : {};
-      const appData = currentResource.appData || {};
-
-      const next: Record<string, unknown> = {
-        ...current,
-        appStatus: nextAppStatus,
-        status: appStatusToFhirStatus(nextAppStatus),
-        queueNumber: payload.queueNumber !== undefined ? toNumeric(payload.queueNumber) : toNumeric(current.queueNumber),
-        updatedAt: new Date().toISOString(),
-        resource: {
-          appData: {
-            ...appData,
-            ...(payload.notes ? { notes: payload.notes } : {}),
-          },
-        },
-      };
-
-      rows[idx] = next;
-      await saveStoredAppointments(rows);
-      res.json(next);
-    } catch (error) {
-      logger.error("Failed to update appointment", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.patch("/api/fhir/Appointment/:id/queue-event", authenticateToken, validateUuidParam("id"), async (req, res) => {
-    try {
-      const aptId = req.params.id as string;
-      const event = firstStringValue((req.body as Record<string, unknown> | undefined)?.event).toUpperCase();
-      if (!event) {
-        res.status(400).json({ error: "event is required." });
-        return;
-      }
-
-      const rows = await loadStoredAppointments();
-      const idx = rows.findIndex((row) => firstStringValue(row.id) === aptId);
-      if (idx < 0) {
-        res.status(404).json({ error: "Appointment not found." });
-        return;
-      }
-
-      const current = rows[idx];
-      const currentResource =
-        current.resource && typeof current.resource === "object"
-          ? (current.resource as { appData?: Record<string, unknown> })
-          : {};
-      const appData = { ...(currentResource.appData || {}) };
-      let appStatus = toAppStatus(current.appStatus);
-
-      if (event === "MARK_URGENT") {
-        appData.isUrgent = true;
-        appData.queueCategory = "URGENT";
-      } else if (event === "UNMARK_URGENT") {
-        appData.isUrgent = false;
-        appData.queueCategory = appData.isLate ? "LATE_WALK_IN" : (current.isWalkIn ? "WALK_IN" : "BOOKED");
-      } else if (event === "LATE_ARRIVAL") {
-        appData.isLate = true;
-        appData.queueCategory = "LATE_WALK_IN";
-      } else if (event === "NO_SHOW") {
-        appStatus = "CANCELLED";
-        appData.queueLifecycleStatus = "NO_SHOW";
-      } else if (event.startsWith("LEAVE_")) {
-        appData.queueLifecycleStatus = event;
-        appData.departureLog = firstStringValue((req.body as Record<string, unknown>).reason) || event;
-      } else if (event === "RETURN_WAITING") {
-        appData.queueLifecycleStatus = "RETURN_WAITING";
-      }
-
-      const next: Record<string, unknown> = {
-        ...current,
-        appStatus,
-        status: appStatusToFhirStatus(appStatus),
-        updatedAt: new Date().toISOString(),
-        resource: {
-          appData,
-        },
-      };
-
-      rows[idx] = next;
-      await saveStoredAppointments(rows);
-      res.json(next);
-    } catch (error) {
-      logger.error("Failed to update appointment queue event", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.get("/api/fhir/Encounter", authenticateToken, async (_req, res) => {
-    try {
-      const rows = await loadStoredEncounters();
-      const sorted = rows.sort((a, b) => {
-        const left = new Date(firstStringValue(a.date)).getTime();
-        const right = new Date(firstStringValue(b.date)).getTime();
-        return right - left;
-      });
-      res.json(sorted);
-    } catch (error) {
-      logger.error("Failed to list encounters", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.post("/api/fhir/Encounter", authenticateToken, async (req, res) => {
-    try {
-      const parsed = EncounterSchema.parse(req.body || {});
-      const encounterId = isUuid(parsed.id || "") ? parsed.id! : randomUUID();
-      const created: Record<string, unknown> = {
-        ...parsed,
-        id: encounterId,
-        date: firstStringValue(parsed.date) || new Date().toISOString(),
-        version: 1,
-      };
-
-      const rows = await loadStoredEncounters();
-      rows.unshift(created);
-      await saveStoredEncounters(rows);
-      res.status(201).json(created);
-    } catch (error) {
-      if (error instanceof ZodError) {
-        res.status(400).json({
-          error: "Validation failed",
-          details: error.issues.map((issue) => ({
-            field: issue.path.join("."),
-            message: issue.message,
-          })),
-        });
-        return;
-      }
-
-      logger.error("Failed to create encounter", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.patch("/api/fhir/Encounter/:id", authenticateToken, validateUuidParam("id"), async (req, res) => {
-    try {
-      const encounterId = req.params.id as string;
-      const parsed = EncounterPatchSchema.parse(req.body || {});
-      const rows = await loadStoredEncounters();
-      const idx = rows.findIndex((row) => firstStringValue(row.id) === encounterId);
-      if (idx < 0) {
-        res.status(404).json({ error: "Encounter not found." });
-        return;
-      }
-
-      const current = rows[idx];
-      const currentVersion = toNumeric(current.version);
-      if (parsed.version !== undefined && currentVersion > 0 && parsed.version !== currentVersion) {
-        res.status(409).json({ error: "Encounter has been updated by another user. Please refresh and retry." });
-        return;
-      }
-
-      const next: Record<string, unknown> = {
-        ...current,
-        ...parsed,
-        id: encounterId,
-        patientId: firstStringValue(parsed.patientId) || firstStringValue(current.patientId),
-        version: currentVersion + 1,
-      };
-
-      rows[idx] = next;
-      await saveStoredEncounters(rows);
-      res.json(next);
-    } catch (error) {
-      if (error instanceof ZodError) {
-        res.status(400).json({ error: "Validation failed" });
-        return;
-      }
-
-      logger.error("Failed to patch encounter", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.get("/api/fhir/Encounter/:id", authenticateToken, validateUuidParam("id"), async (req, res) => {
-    try {
-      const encounterId = req.params.id as string;
-      const rows = await loadStoredEncounters();
-      const encounter = rows.find((row) => firstStringValue(row.id) === encounterId);
-      if (!encounter) {
-        res.status(404).json({ error: "Encounter not found." });
-        return;
-      }
-
-      res.json(encounter);
-    } catch (error) {
-      logger.error("Failed to read encounter", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.get("/api/fhir/MedicationInventory", authenticateToken, async (_req, res) => {
-    try {
-      const rows = await loadStoredMedicationInventory();
-      res.json(rows);
-    } catch (error) {
-      logger.error("Failed to list medication inventory", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.get("/api/fhir/MedicationInventory/activity", authenticateToken, async (_req, res) => {
-    try {
-      const rows = await getSetting<Record<string, unknown>[]>(MEDICATION_ACTIVITY_STORE_KEY, []);
-      res.json(Array.isArray(rows) ? rows : []);
-    } catch (error) {
-      logger.error("Failed to list medication activity", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.delete("/api/fhir/MedicationInventory", authenticateToken, async (_req, res) => {
-    try {
-      await saveStoredMedicationInventory([]);
-      await setSetting(MEDICATION_ACTIVITY_STORE_KEY, []);
-      res.status(204).send();
-    } catch (error) {
-      logger.error("Failed to clear medication inventory", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.put("/api/fhir/MedicationInventory/sync", authenticateToken, async (req: AuthenticatedRequest, res) => {
-    try {
-      const incoming = Array.isArray(req.body) ? (req.body as Record<string, unknown>[]) : [];
-      const existing = await loadStoredMedicationInventory();
-      const existingMap = new Map(existing.map((row) => [firstStringValue(row.id), row]));
-
-      const normalized = incoming
-        .map((row) => normalizeMedicationInventoryItem(row, existingMap.get(firstStringValue(row.id))))
-        .filter((row) => firstStringValue(row.medicationCode));
-
-      for (const item of normalized) {
-        const previous = existingMap.get(firstStringValue(item.id));
-        const previousQty = toNumeric(previous?.quantityOnHand);
-        const nextQty = toNumeric(item.quantityOnHand);
-        const delta = nextQty - previousQty;
-        if (delta !== 0) {
-          await appendMedicationActivity({
-            id: randomUUID(),
-            medicationId: item.id,
-            medicationCode: item.medicationCode,
-            transactionType: delta > 0 ? "RECEIPT" : "ADJUSTMENT",
-            quantityDelta: delta,
-            previousQty,
-            nextQty,
-            actorUserId: req.authUser?.sub || null,
-            actorEmail: req.authUser?.email || null,
-            note: firstStringValue((incoming.find((entry) => firstStringValue(entry.id) === firstStringValue(item.id)) || {}).reason),
-            createdAt: new Date().toISOString(),
-          });
-        }
-      }
-
-      await saveStoredMedicationInventory(normalized);
-      res.json(normalized);
-    } catch (error) {
-      logger.error("Failed to sync medication inventory", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
-  });
-
-  app.post("/api/fhir/MedicationDispense", authenticateToken, async (req: AuthenticatedRequest, res) => {
-    try {
-      const payload = req.body as MedicationDispenseRequest;
-      const encounterId = firstStringValue(payload?.encounterId);
-      const patientId = firstStringValue(payload?.patientId);
-      const medicationCode = firstStringValue(payload?.medicationCode);
-      const quantityValue = toNumeric(payload?.quantityValue);
-
-      if (!encounterId || !patientId || !medicationCode || quantityValue <= 0) {
-        res.status(400).json({ error: "encounterId, patientId, medicationCode and positive quantityValue are required." });
-        return;
-      }
-
-      const inventoryRows = await loadStoredMedicationInventory();
-      const inventoryId = firstStringValue(payload?.inventoryId);
-      const idx = inventoryRows.findIndex((row) => {
-        if (inventoryId) {
-          return firstStringValue(row.id) === inventoryId;
-        }
-        return firstStringValue(row.medicationCode) === medicationCode;
-      });
-
-      if (idx < 0) {
-        res.status(404).json({ error: "Medication inventory batch was not found." });
-        return;
-      }
-
-      const row = inventoryRows[idx];
-      const currentQty = toNumeric(row.quantityOnHand);
-      if (currentQty < quantityValue) {
-        res.status(409).json({ error: `Insufficient stock. Available=${currentQty}, requested=${quantityValue}.` });
-        return;
-      }
-
-      const nextQty = currentQty - quantityValue;
-      const updatedRow: Record<string, unknown> = {
-        ...row,
-        quantityOnHand: nextQty,
-        updatedAt: new Date().toISOString(),
-      };
-
-      inventoryRows[idx] = updatedRow;
-      await saveStoredMedicationInventory(inventoryRows);
-
-      await appendMedicationActivity({
-        id: randomUUID(),
-        medicationId: firstStringValue(updatedRow.id),
-        medicationCode,
-        transactionType: "DISPENSE",
-        quantityDelta: -quantityValue,
-        previousQty: currentQty,
-        nextQty,
-        encounterId,
-        patientId,
-        actorUserId: req.authUser?.sub || null,
-        actorEmail: req.authUser?.email || null,
-        note: firstStringValue(payload.note),
-        createdAt: new Date().toISOString(),
-      });
-
-      res.status(201).json({
-        id: randomUUID(),
-        encounterId,
-        patientId,
-        medicationCode,
-        inventoryId: firstStringValue(updatedRow.id),
-        quantityValue,
-        quantityUnit: firstStringValue(payload.quantityUnit) || firstStringValue(updatedRow.unit) || "Unit",
-        note: firstStringValue(payload.note),
-        createdAt: new Date().toISOString(),
-      });
-    } catch (error) {
-      logger.error("Failed to create medication dispense", error);
-      res.status(500).json({ error: "Internal server error." });
-    }
+  registerMedicationInventoryRoutes(app, {
+    authenticateToken,
+    requireStaffRole,
+    medicationActivityStoreKey: MEDICATION_ACTIVITY_STORE_KEY,
+    getSetting,
+    setSetting,
+    loadStoredMedicationInventory,
+    saveStoredMedicationInventory,
+    appendMedicationActivity,
+    firstStringValue,
+    toNumeric,
+    isUuid,
+    normalizeMedicationKey,
   });
 
   if (process.env.NODE_ENV !== "production") {
@@ -5822,7 +6356,17 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.join(__dirname, "dist"), { index: false }));
-    app.get(/.*/, (_req, res) => {
+    app.get(/.*/, (req, res) => {
+      const requestPath = req.path || "/";
+      const pathSegments = requestPath.split("/").filter(Boolean);
+      const looksLikeApiRequest = requestPath.startsWith("/api/");
+      const looksLikeFileRequest = pathSegments.some((segment) => segment.includes("."));
+
+      if (looksLikeApiRequest || looksLikeFileRequest) {
+        res.status(404).type("text/plain").send("Not found");
+        return;
+      }
+
       res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
       res.setHeader("Pragma", "no-cache");
       res.setHeader("Expires", "0");

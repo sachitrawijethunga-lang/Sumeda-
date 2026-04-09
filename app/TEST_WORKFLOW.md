@@ -12,15 +12,26 @@ This checklist validates existing functionality for all roles without introducin
   - Doctor
 - Browser cache/cookies are clean before first run.
 
+## 1.1 Baseline Harness
+
+For a repeatable local regression capture, use:
+
+```bash
+cp tests/.env.test.example tests/.env.test
+npm run test:baseline
+```
+
+This harness starts a dedicated app instance, runs the focused Playwright suite, writes `test-results/baseline-report.json`, and cleans up records created with the `Playwright Baseline Patient` marker.
+
 ## 2. System Health and Database Connectivity
 
 1. Open GET `/api/health`.
 2. Expected:
    - HTTP 200
    - JSON includes `status: "ok"`
-   - JSON includes `db: "ok"`
+   - JSON includes `backend: "openmrs"`
 3. Failure behavior:
-   - If DB is down, endpoint should return HTTP 503 with `status: "degraded"` and `db: "error"`.
+   - If service is unavailable, endpoint should return non-200 and include an error payload.
 
 ## 3. Authentication and Session Tests
 

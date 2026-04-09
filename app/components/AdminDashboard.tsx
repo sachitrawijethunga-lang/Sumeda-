@@ -190,7 +190,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ visits, drugStoc
         <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex justify-between items-center">
                 <div>
-                    <h2 className="text-3xl font-black text-slate-800 tracking-tight uppercase tracking-widest flex items-center gap-3">
+                    <h2 className="flex items-center gap-3 text-3xl font-black tracking-tight text-slate-800">
                         <Activity className="text-teal-600" /> Practice Analytics
                     </h2>
                     <p className="text-slate-500 font-medium">Comprehensive overview of clinical and financial performance.</p>
@@ -215,7 +215,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ visits, drugStoc
                                 window.alert('CSV export failed. Please retry or check browser download settings.');
                             }
                         }}
-                        className="bg-white border border-slate-200 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all flex items-center gap-2 shadow-sm"
+                        className="btn-secondary shadow-sm"
                     >
                         <Download size={14} /> Export Data
                     </button>
@@ -227,31 +227,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ visits, drugStoc
                 {analyticsDisplaySettings.showTotalRevenue && (
                     <div className="bg-slate-900 p-8 rounded-[40px] text-white shadow-2xl border-b-8 border-b-teal-500">
                         <div className="flex justify-between items-center mb-4">
-                            <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Revenue</div>
+                            <div className="text-sm font-medium text-slate-400">Total revenue</div>
                             <Banknote size={24} className="text-teal-400" />
                         </div>
                         <div className="text-4xl font-black tracking-tighter">LKR {totalRevenue.toLocaleString()}</div>
-                        <div className="mt-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Gross earnings from all visits</div>
+                        <div className="mt-4 text-sm font-medium text-slate-500">Gross earnings from all visits</div>
                     </div>
                 )}
                 {analyticsDisplaySettings.showTotalProfit && (
                     <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm border-b-8 border-b-blue-500">
                         <div className="flex justify-between items-center mb-4">
-                            <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Profit</div>
+                            <div className="text-sm font-medium text-slate-400">Total profit</div>
                             <TrendingUp size={24} className="text-blue-500" />
                         </div>
                         <div className="text-4xl font-black tracking-tighter text-slate-800">LKR {totalProfit.toLocaleString()}</div>
-                        <div className="mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Net margin after drug costs</div>
+                        <div className="mt-4 text-sm font-medium text-slate-400">Net margin after drug costs</div>
                     </div>
                 )}
                 {analyticsDisplaySettings.showPatientVolume && (
                     <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm border-b-8 border-b-orange-500">
                         <div className="flex justify-between items-center mb-4">
-                            <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Patient Volume</div>
+                            <div className="text-sm font-medium text-slate-400">Patient volume</div>
                             <Users size={24} className="text-orange-500" />
                         </div>
                         <div className="text-4xl font-black tracking-tighter text-slate-800">{totalVisits}</div>
-                        <div className="mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total encounters recorded</div>
+                        <div className="mt-4 text-sm font-medium text-slate-400">Total encounters recorded</div>
                     </div>
                 )}
             </div>
@@ -260,7 +260,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ visits, drugStoc
                 {/* Clinical Trends */}
                 {analyticsDisplaySettings.showClinicalImpressions && (
                     <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm">
-                        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2">
+                        <h3 className="app-section-title mb-8 flex items-center gap-2">
                             <Activity size={16} className="text-teal-600" /> Top Clinical Impressions
                         </h3>
                         <div className="h-80">
@@ -280,7 +280,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ visits, drugStoc
                 {/* Patient Volume Trend */}
                 {analyticsDisplaySettings.showVisitVolumeTrend && (
                     <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm">
-                        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2">
+                        <h3 className="app-section-title mb-8 flex items-center gap-2">
                             <TrendingUp size={16} className="text-blue-600" /> Visit Volume (Last 7 Days)
                         </h3>
                         <div className="h-80">
@@ -303,10 +303,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ visits, drugStoc
                 {analyticsDisplaySettings.showPopulationHealthRisks && (
                     <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm lg:col-span-2">
                         <div className="flex justify-between items-center mb-8">
-                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                            <h3 className="app-section-title flex items-center gap-2">
                                 <AlertCircle size={16} className="text-red-600" /> Population Health Risks
                             </h3>
-                            <div className="flex gap-4 text-[10px] font-black uppercase tracking-widest">
+                            <div className="flex gap-4 text-xs font-semibold text-slate-500">
                                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-red-500"></span> High BP</span>
                                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-teal-500"></span> Normal</span>
                             </div>
@@ -326,14 +326,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ visits, drugStoc
                             </div>
                             <div className="flex-1 grid grid-cols-2 gap-4 w-full">
                                 <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
-                                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">High BP Alerts</div>
+                                    <div className="text-sm font-medium text-slate-500 mb-1">High BP alerts</div>
                                     <div className="text-2xl font-black text-red-600">{abnormalBP}</div>
-                                    <div className="text-[10px] font-bold text-slate-400 mt-1">Patients with Systolic {'>'} 140</div>
+                                    <div className="text-sm font-medium text-slate-400 mt-1">Patients with systolic {'>'} 140</div>
                                 </div>
                                 <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
-                                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">BMI Concerns</div>
+                                    <div className="text-sm font-medium text-slate-500 mb-1">BMI concerns</div>
                                     <div className="text-2xl font-black text-orange-600">{abnormalBMI}</div>
-                                    <div className="text-[10px] font-bold text-slate-400 mt-1">Patients with BMI {'>'} 25</div>
+                                    <div className="text-sm font-medium text-slate-400 mt-1">Patients with BMI {'>'} 25</div>
                                 </div>
                             </div>
                         </div>
@@ -342,28 +342,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ visits, drugStoc
 
                 {/* Stock Alerts */}
                 <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2">
+                    <h3 className="app-section-title mb-8 flex items-center gap-2">
                         <Package size={16} className="text-teal-600" /> Inventory Alerts
                     </h3>
                     <div className="space-y-4">
                         {analyticsDisplaySettings.showLowStockItems && (
                             <div className={`p-6 rounded-3xl border ${lowStockCount > 0 ? 'bg-red-50 border-red-100' : 'bg-teal-50 border-teal-100'}`}>
                                 <div className="flex justify-between items-center">
-                                    <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">Low Stock Batches</div>
+                                    <div className="text-sm font-medium text-slate-500">Low stock batches</div>
                                     <AlertCircle size={18} className={lowStockCount > 0 ? 'text-red-500' : 'text-teal-500'} />
                                 </div>
                                 <div className={`text-3xl font-black mt-2 ${lowStockCount > 0 ? 'text-red-600' : 'text-teal-600'}`}>{lowStockCount}</div>
-                                <p className="text-[10px] font-bold text-slate-400 mt-1">Batches with less than 50 units</p>
+                                <p className="mt-1 text-sm font-medium text-slate-400">Batches with less than 50 units</p>
                             </div>
                         )}
                         {analyticsDisplaySettings.showExpiredBatches && (
                             <div className={`p-6 rounded-3xl border ${expiredCount > 0 ? 'bg-red-50 border-red-100' : 'bg-teal-50 border-teal-100'}`}>
                                 <div className="flex justify-between items-center">
-                                    <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">Expired Batches</div>
+                                    <div className="text-sm font-medium text-slate-500">Expired batches</div>
                                     <AlertCircle size={18} className={expiredCount > 0 ? 'text-red-500' : 'text-teal-500'} />
                                 </div>
                                 <div className={`text-3xl font-black mt-2 ${expiredCount > 0 ? 'text-red-600' : 'text-teal-600'}`}>{expiredCount}</div>
-                                <p className="text-[10px] font-bold text-slate-400 mt-1">Drugs past their expiry date</p>
+                                <p className="mt-1 text-sm font-medium text-slate-400">Drugs past their expiry date</p>
                             </div>
                         )}
                     </div>

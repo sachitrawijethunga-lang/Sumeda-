@@ -29,14 +29,14 @@ export const PortalPrescriptions: React.FC<PortalPrescriptionsProps> = ({ active
                                         <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
                                             <Clock size={16} className="text-slate-400" />
                                             <div>
-                                                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Dosage</div>
+                                                <div className="text-xs font-semibold text-slate-500">Dosage</div>
                                                 <div className="text-sm font-medium text-slate-900">{rx.dosage} • {rx.frequency}</div>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
                                             <AlertCircle size={16} className="text-slate-400" />
                                             <div>
-                                                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Instructions</div>
+                                                <div className="text-xs font-semibold text-slate-500">Instructions</div>
                                                 <div className="text-sm font-medium text-slate-900">{rx.instructions}</div>
                                             </div>
                                         </div>

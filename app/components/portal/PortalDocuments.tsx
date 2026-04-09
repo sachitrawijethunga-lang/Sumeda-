@@ -23,10 +23,10 @@ export const PortalDocuments: React.FC<PortalDocumentsProps> = ({ documents }) =
                                 <div className="text-sm font-medium text-slate-500">{new Date(doc.date).toLocaleDateString('en-GB')}</div>
                             </div>
                             <div className="flex gap-3">
-                                <button className="flex-1 bg-slate-900 text-white py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-slate-800 transition-all">
+                                <button type="button" className="btn-primary flex-1 justify-center bg-slate-900 hover:bg-slate-800">
                                     <Download size={16} /> Download
                                 </button>
-                                <button className="p-2.5 bg-slate-50 text-slate-400 rounded-xl hover:text-[#0f766e] hover:bg-teal-50 transition-all">
+                                <button type="button" className="btn-ghost px-2.5 py-2.5 text-slate-400 hover:bg-teal-50 hover:text-[#0f766e]" aria-label={`Open ${doc.type === 'MC' ? 'medical certificate' : 'medical referral'} details`}>
                                     <ExternalLink size={18} />
                                 </button>
                             </div>

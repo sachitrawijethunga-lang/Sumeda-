@@ -1,9 +1,10 @@
 
 import React, { useState } from 'react';
 import { Patient, Visit, VisitStatus, Role, Appointment, AppointmentStatus } from '../types';
-import { Search, UserPlus, UserCheck, Filter, FlaskConical, ChevronRight, Users, ListFilter, Edit, CheckCircle, Download, Trash2 } from 'lucide-react';
+import { Search, UserPlus, UserCheck, Filter, FlaskConical, ChevronRight, Pill, Users, ListFilter, Edit, CheckCircle, Download, Trash2 } from 'lucide-react';
 import { exportToCSV } from '../utils/exportToCSV';
 import { showAppToast } from '../utils/appToast';
+import { AppDialog } from './AppDialog';
 
 interface PatientListProps {
     employees: Patient[];
@@ -32,6 +33,8 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
     const [doctorFilter, setDoctorFilter] = useState<string>(defaultDoctorFilter);
     const [viewMode, setViewMode] = useState<'active' | 'fulfilled' | 'total'>('active');
     const [deletingPatientId, setDeletingPatientId] = useState<string | null>(null);
+    const [patientPendingDeletion, setPatientPendingDeletion] = useState<Patient | null>(null);
+    const [voidReason, setVoidReason] = useState('');
     const [actionError, setActionError] = useState<string | null>(null);
     const loadMoreRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -216,24 +219,25 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
     });
 
     const handleDeletePatient = async (pat: Patient) => {
-        if (!onDelete) return;
-
         setActionError(null);
-        const reasonInput = window.prompt('Enter a mandatory reason to void this patient record:');
-        const reason = (reasonInput || '').trim();
+        setVoidReason('');
+        setPatientPendingDeletion(pat);
+    };
+
+    const confirmDeletePatient = async () => {
+        if (!onDelete) return;
+        if (!patientPendingDeletion) return;
+        const reason = voidReason.trim();
         if (!reason) {
             setActionError('A reason is required to void a patient record.');
             return;
         }
 
-        const confirmed = window.confirm(`Void patient ${pat.fullName}? This action will deactivate the OpenMRS patient record.`);
-        if (!confirmed) {
-            return;
-        }
-
         try {
-            setDeletingPatientId(pat.id);
-            await onDelete(pat.id, reason);
+            setDeletingPatientId(patientPendingDeletion.id);
+            await onDelete(patientPendingDeletion.id, reason);
+            setPatientPendingDeletion(null);
+            setVoidReason('');
         } catch (error) {
             setActionError(error instanceof Error ? error.message : 'Failed to void patient record.');
         } finally {
@@ -242,6 +246,7 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
     };
 
     return (
+        <>
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
             {/* Tabs */}
             <div className="flex border-b border-slate-100 bg-slate-50/50">
@@ -284,14 +289,21 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
             </div>
 
             {/* Toolbar */}
-            <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row gap-4 justify-between items-center bg-white">
-                <div className="flex flex-1 gap-3 w-full">
+            <div className="border-b border-slate-100 bg-white p-6">
+                <div className="mb-4 flex flex-col gap-2 md:mb-0 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <div className="text-lg font-bold text-slate-900">Patient Registry</div>
+                        <div className="text-sm text-slate-500">Search, filter, and continue each patient workflow from a single queue.</div>
+                    </div>
+                </div>
+                <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
+                <div className="flex w-full flex-1 gap-3">
                     <div className="relative flex-1 group">
                         <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 group-focus-within:text-[#3b8b88] transition-colors" size={18} />
                         <input 
                             type="text" 
                             placeholder="Search by Name, ID, NIC..." 
-                            className="pl-11 pr-4 py-3 w-full bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#3b8b88] focus:ring-4 focus:ring-teal-50 outline-none transition-all text-sm font-medium text-slate-700 placeholder:text-slate-400" 
+                            className="field-input pl-11 pr-4 py-3 font-medium text-slate-700 placeholder:text-slate-400" 
                             value={search} 
                             onChange={(e) => setSearch(e.target.value)} 
                         />
@@ -299,7 +311,7 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                     {role === Role.NURSE && viewMode !== 'total' && (
                         <div className="relative group">
                             <select 
-                                className="pl-10 pr-8 py-3 bg-slate-50 border border-slate-200 rounded-xl appearance-none focus:bg-white focus:border-[#3b8b88] outline-none transition-all text-xs font-semibold text-slate-600 cursor-pointer"
+                                className="field-input cursor-pointer appearance-none py-3 pl-10 pr-8 text-sm font-semibold text-slate-600"
                                 value={doctorFilter}
                                 onChange={(e) => setDoctorFilter(e.target.value)}
                             >
@@ -310,7 +322,7 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                         </div>
                     )}
                 </div>
-                <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+                <div className="flex w-full items-center justify-end gap-2 md:w-auto">
                     <button
                         type="button"
                         onClick={() => {
@@ -338,7 +350,7 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                                 showAppToast({ message: 'Export failed. Please retry.', type: 'error' });
                             }
                         }}
-                        className="flex items-center gap-2 px-4 py-3 bg-slate-900 text-white rounded-xl hover:bg-slate-700 transition-all font-semibold text-sm shadow-sm active:scale-95 whitespace-nowrap"
+                        className="btn-secondary whitespace-nowrap bg-slate-900 text-white hover:bg-slate-700 hover:text-white"
                     >
                         <Download size={16} /> Export CSV
                     </button>
@@ -346,22 +358,23 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                         <button 
                             type="button"
                             onClick={onNewPatient} 
-                            className="flex items-center gap-2 px-6 py-3 bg-[#0f766e] text-white rounded-xl hover:bg-teal-800 transition-all font-semibold text-sm shadow-sm active:scale-95 whitespace-nowrap"
+                            className="btn-primary whitespace-nowrap px-6"
                         >
                             <UserPlus size={18} /> Register Patient
                         </button>
                     )}
                 </div>
+                </div>
             </div>
 
             {actionError ? (
-                <div className="px-6 py-3 bg-rose-50 border-b border-rose-100 text-[11px] font-bold text-rose-700 uppercase tracking-wider">
+                <div className="border-b border-rose-100 bg-rose-50 px-6 py-3 text-sm font-semibold text-rose-700">
                     {actionError}
                 </div>
             ) : null}
 
             {allowedPatientIds && viewMode !== 'total' && (
-                <div className="px-6 py-3 bg-teal-50 border-b border-teal-100 text-[11px] font-bold text-teal-800 uppercase tracking-wider">
+                <div className="border-b border-teal-100 bg-teal-50 px-6 py-3 text-sm font-semibold text-teal-800">
                     Filtered View: {presetFilterLabel || 'Dashboard Selection'} ({filteredPatients.length} patient{filteredPatients.length === 1 ? '' : 's'})
                 </div>
             )}
@@ -371,11 +384,11 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                 <table className="w-full text-left">
                     <thead className="bg-slate-50">
                         <tr>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">Patient Profile</th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">Identification</th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">Assigned Care</th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100 text-center">Status</th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100 text-right">Actions</th>
+                            <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold text-slate-500">Patient profile</th>
+                            <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold text-slate-500">Identification</th>
+                            <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold text-slate-500">Assigned care</th>
+                            <th className="border-b border-slate-100 px-6 py-4 text-center text-xs font-semibold text-slate-500">Status</th>
+                            <th className="border-b border-slate-100 px-6 py-4 text-right text-xs font-semibold text-slate-500">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -399,13 +412,13 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
                                             {(viewMode === 'active' || queueNumber) && (
-                                                <div className="w-8 h-8 bg-teal-50 text-[#0f766e] rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0">
+                                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-xs font-semibold text-[#0f766e]">
                                                     #{queueNumber ?? '--'}
                                                 </div>
                                             )}
                                             <div>
                                                 <div className="font-semibold text-slate-900 text-sm">{pat.title} {pat.fullName}</div>
-                                                <div className="text-[10px] font-medium text-slate-500 mt-0.5">
+                                        <div className="mt-0.5 text-xs font-medium text-slate-500">
                                                     REF: {pat.patientNumber}
                                                     {pat.existingRegNo && <span className="ml-2 text-[#3b8b88] font-semibold">[{pat.existingRegNo}]</span>}
                                                 </div>
@@ -422,14 +435,14 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                                                 {currentVisit.assignedDoctorName}
                                             </div>
                                         ) : (
-                                            <span className="text-slate-400 italic text-[10px] font-medium">Awaiting Triage</span>
+                                            <span className="text-xs italic text-slate-400">Awaiting triage</span>
                                         )}
                                     </td>
                                     <td className="px-6 py-4 text-center">
-                                        <span className={`px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider ${
-                                            status === 'New Case' ? 'bg-slate-100 text-slate-600' : 
-                                            status === VisitStatus.NURSE_COMPLETED ? 'bg-blue-50 text-blue-700' : 
-                                            status === VisitStatus.DOCTOR_COMPLETED ? 'bg-emerald-50 text-emerald-700' : 
+                                            <span className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                                                status === 'New Case' ? 'bg-slate-100 text-slate-600' : 
+                                                status === VisitStatus.NURSE_COMPLETED ? 'bg-blue-50 text-blue-700' : 
+                                                status === VisitStatus.DOCTOR_COMPLETED ? 'bg-emerald-50 text-emerald-700' : 
                                             status === VisitStatus.DISPENSED ? 'bg-teal-50 text-teal-700' :
                                             status === VisitStatus.LOCKED ? 'bg-slate-100 text-slate-700' :
                                             'bg-amber-50 text-amber-700'
@@ -442,7 +455,7 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                                             {onViewInvestigations && (
                                                 <button 
                                                     onClick={() => onViewInvestigations(pat)} 
-                                                    className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-[#3b8b88] hover:border-teal-200 transition-all flex items-center justify-center"
+                                                    className="btn-icon"
                                                     title="Investigation History"
                                                 >
                                                     <FlaskConical size={16} />
@@ -451,26 +464,26 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                                             {onEdit && (
                                                 <button 
                                                     onClick={() => onEdit(pat)} 
-                                                    className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-teal-600 hover:border-teal-200 transition-all flex items-center justify-center"
+                                                    className="btn-icon hover:text-teal-600 hover:border-teal-200"
                                                     title="Edit Patient Details"
                                                 >
                                                     <Edit size={16} />
                                                 </button>
                                             )}
-                                            {role !== Role.ADMIN && (
+                                            {(role !== Role.ADMIN || !!currentVisit) && (
                                                 <button 
                                                     onClick={() => onSelect(pat, currentVisit)} 
-                                                    className="w-8 h-8 rounded-lg bg-[#0f766e] text-white hover:bg-teal-800 transition-all flex items-center justify-center shadow-sm"
-                                                    title="Open Consultation"
+                                                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0f766e] text-white shadow-sm transition-all hover:bg-teal-800"
+                                                    title={role === Role.ADMIN ? 'Open Prescription' : 'Open Consultation'}
                                                 >
-                                                    <ChevronRight size={18} />
+                                                    {role === Role.ADMIN ? <Pill size={16} /> : <ChevronRight size={18} />}
                                                 </button>
                                             )}
                                             {role === Role.ADMIN && onDelete && (
                                                 <button
                                                     onClick={() => void handleDeletePatient(pat)}
                                                     disabled={deletingPatientId === pat.id}
-                                                    className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-100 text-rose-500 hover:bg-rose-100 transition-all flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                                                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-rose-500 transition-all hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
                                                     title="Void Patient"
                                                 >
                                                     <Trash2 size={16} />
@@ -497,11 +510,54 @@ export const PatientList: React.FC<PatientListProps> = ({ employees, visits, app
                 )}
 
                 {(hasMorePatients || isLoadingMorePatients) && (
-                    <div ref={loadMoreRef} className="py-4 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <div ref={loadMoreRef} className="py-4 text-center text-xs font-semibold text-slate-500">
                         {isLoadingMorePatients ? 'Loading more patients...' : 'Scroll to load more'}
                     </div>
                 )}
             </div>
         </div>
+        {patientPendingDeletion ? (
+            <AppDialog
+                title="Void patient record"
+                description={`This will deactivate ${patientPendingDeletion.fullName} in OpenMRS. A reason is required for audit history.`}
+                onClose={() => {
+                    setPatientPendingDeletion(null);
+                    setVoidReason('');
+                }}
+                maxWidthClassName="max-w-lg"
+                footer={
+                    <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setPatientPendingDeletion(null);
+                                setVoidReason('');
+                            }}
+                            className="btn-secondary"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => void confirmDeletePatient()}
+                            disabled={deletingPatientId === patientPendingDeletion.id}
+                            className="btn-danger"
+                        >
+                            {deletingPatientId === patientPendingDeletion.id ? 'Voiding...' : 'Confirm void'}
+                        </button>
+                    </div>
+                }
+            >
+                    <label htmlFor="void-reason" className="field-label">Reason for voiding</label>
+                    <textarea
+                        id="void-reason"
+                        value={voidReason}
+                        onChange={(e) => setVoidReason(e.target.value)}
+                        className="field-input min-h-[120px] resize-y"
+                        placeholder="Explain why this patient record is being voided."
+                    />
+            </AppDialog>
+        ) : null}
+        </>
     );
 };

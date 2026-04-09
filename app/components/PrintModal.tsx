@@ -33,7 +33,7 @@ export const PrintModal: React.FC<PrintModalProps> = ({
                         <h3 className="text-2xl font-black">Payment Confirmed</h3>
                         <p className="text-teal-100 text-sm font-medium">The bill has been finalized. You can now print the receipt.</p>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-xl transition-all">
+                    <button type="button" onClick={onClose} className="btn-ghost px-2 py-2 text-white hover:bg-white/10" aria-label="Close print modal">
                         <X size={24} />
                     </button>
                 </div>
@@ -42,9 +42,10 @@ export const PrintModal: React.FC<PrintModalProps> = ({
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <div className="lg:col-span-1 space-y-6">
                             <div className="space-y-4">
-                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Printer Type</h4>
+                                <h4 className="app-kicker px-2">Printer Type</h4>
                                 <div className="grid grid-cols-1 gap-3">
                                     <button 
+                                        type="button"
                                         onClick={() => setPrintType('normal')}
                                         className={`p-6 rounded-3xl border-2 transition-all flex items-center gap-4 ${printType === 'normal' ? 'border-teal-600 bg-teal-50 text-teal-900 shadow-lg' : 'border-white bg-white text-slate-400 hover:border-slate-200'}`}
                                     >
@@ -52,11 +53,12 @@ export const PrintModal: React.FC<PrintModalProps> = ({
                                             <FileText size={24} />
                                         </div>
                                         <div className="text-left">
-                                            <div className="font-black uppercase tracking-tight text-sm">Normal Printer</div>
-                                            <div className="text-[10px] font-bold opacity-60">A4 / A5 Standard</div>
+                                            <div className="text-sm font-black tracking-tight">Normal Printer</div>
+                                            <div className="text-xs font-medium opacity-70">A4 / A5 Standard</div>
                                         </div>
                                     </button>
                                     <button 
+                                        type="button"
                                         onClick={() => setPrintType('thermal')}
                                         className={`p-6 rounded-3xl border-2 transition-all flex items-center gap-4 ${printType === 'thermal' ? 'border-teal-600 bg-teal-50 text-teal-900 shadow-lg' : 'border-white bg-white text-slate-400 hover:border-slate-200'}`}
                                     >
@@ -64,15 +66,15 @@ export const PrintModal: React.FC<PrintModalProps> = ({
                                             <Smartphone size={24} />
                                         </div>
                                         <div className="text-left">
-                                            <div className="font-black uppercase tracking-tight text-sm">Thermal Printer</div>
-                                            <div className="text-[10px] font-bold opacity-60">80mm POS Receipt</div>
+                                            <div className="text-sm font-black tracking-tight">Thermal Printer</div>
+                                            <div className="text-xs font-medium opacity-70">80mm POS Receipt</div>
                                         </div>
                                     </button>
                                 </div>
                             </div>
 
                             <div className="bg-white p-6 rounded-[32px] border border-slate-200 shadow-sm">
-                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Quick Summary</h4>
+                                <h4 className="app-kicker mb-4">Quick Summary</h4>
                                 <div className="space-y-3">
                                     <div className="flex justify-between text-xs font-bold text-slate-500">
                                         <span>Patient</span>
@@ -86,15 +88,16 @@ export const PrintModal: React.FC<PrintModalProps> = ({
                             </div>
 
                             <button 
+                                type="button"
                                 onClick={() => window.print()}
-                                className="w-full bg-slate-900 text-white py-5 rounded-3xl font-black shadow-xl hover:bg-black flex items-center justify-center gap-3 transition-all active:scale-95"
+                                className="btn-primary w-full justify-center bg-slate-900 py-5 hover:bg-black"
                             >
                                 <Printer size={24} className="text-teal-400"/> Print Receipt
                             </button>
                         </div>
                         
                         <div className="lg:col-span-2">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 mb-4">Preview</h4>
+                            <h4 className="app-kicker mb-4 px-2">Preview</h4>
                             <div className="bg-slate-200 p-8 rounded-[40px] shadow-inner overflow-x-auto">
                                 <div className="min-w-fit">
                                     <BillPrint 

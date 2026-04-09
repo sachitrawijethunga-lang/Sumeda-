@@ -1,0 +1,119 @@
+sr_code,drug_name,dose,route_or_form,uuid_present
+00501302,Chlorpheniramine(Chlorphenamine) Oral solu BP,,Oral Susp,Yes
+00501301,Chlorphenamine Tab BP/USP/IP 4mg(Chlorpheniramine),4mg,Tablets,Yes
+00501101,Cetirizine Tab BP/USP/IP 10mg,10mg,Tablets,Yes
+00500706,"Beclomethasone MDI BP 250mcg, 200dose",250mcg,MDI,Yes
+00500705,"Beclomethasone MDI BP 100mcg, 200dose",100mcg,MDI,Yes
+00500205,Fluticasone+Salmeterol MDI250/25 BP 120 dose,,MDI,Yes
+00500204,Fluticasone+Salmeterol MDI125/25 BP 120 dose,,MDI,Yes
+00500111,Salbutamol Oral solu.2mg/5ml BP 60ml Bott.,2mg/5ml,Oral Solution,Yes
+00500107,Salbutamol MDI 100mcg BP/IP 200 doses,100mcg,Inhaler,Yes
+00500106,Salbutamol D.P Caps BP 400mcg,400mcg,Capsules,Yes
+00500105,Salbutamol D.P Caps BP 200mcg,200mcg,Capsules,Yes
+00403401,Folic Acid Tab BP/USP 1mg,1mg,Tablets,Yes
+00403101,Alfacalcidol Capsule 0.25mcg,0.25mcg,Capsules,Yes
+00402901,Ascorbic Acid Tab BP/USP 100mg(Vitamin C),100mg,Tablets,Yes
+01402301,Celecoxib Cap. 100mg,100mg,Capsules,Yes
+01401302,Baclofen Tab BP/USP 10mg,10mg,Tablets,Yes
+01400801,Hydroxychloroquine Sulph.Tab BP/USP 200mg,200mg,Tablets,Yes
+01400302,Diclofenac Sodium Tab BP 50 mg,50 mg,Tablets,Yes
+01400201,Ibuprofen Tab BP/USP 200mg,200mg,Tablets,Yes
+01301901,Solifenacin Tab. 5mg,5mg,Tablets,Yes
+01301502,Tamsulosin Cap BP 0.4 mg,0.4 mg,Capsules,Yes
+00306701,Quetiapine Tab USP 25mg,25mg,Tablets,Yes
+00306601,Pregabalin Cap. 75 mg,75 mg,Capsules,Yes
+00306301,Donepezil HCl Tab 5mg,5mg,Tablets,Yes
+00305902,Levetiracetam Tab USP 250mg,250mg,Tablets,Yes
+00305602,Betahistine Tab 16mg,16mg,Tablets,Yes
+01208501,Abiraterone Acetate Tablets USP 250mg,250mg,Tablets,Yes
+00304702,Flunarizine Tab. 5mg,5mg,Tablets,Yes
+00304502,Topiramate Tab 50mg,50mg,Tablets,Yes
+00304302,Gabapentin Cap USP 100mg,100mg,Capsules,Yes
+00304301,Gabapentin Cap USP 300mg,300mg,Capsules,Yes
+00304002,Sodium Valproate Tab BP 200mg,200mg,Tablets,Yes
+01206901,Letrozole Tab 2.5mg,2.5mg,Tablets,Yes
+00303302,Paracetamol Oral solu.120mg/5ml BP/USP 60ml Bott.,120mg/5ml,Ora Solution,Yes
+00303301,Paracetamol Tab BP/USP 500mg,500mg,Tablets,Yes
+00303104,Ondansetron Tablets BP 4mg,4mg,Tablets,Yes
+01205602,Tacrolimus Cap 1mg,1mg,Capsules,Yes
+01205601,Tacrolimus Cap 0.5mg,0.5mg,Capsules,Yes
+00302701,Fluoxetine HCl Cap BP 20mg,20mg,Capsules,Yes
+01205303,Mycophenolate MofetilCap/Tab USP 500mg,500mg,Tablets/Capsules,Yes
+00302001,Risperidone Tab USP/BP 2mg,2mg,Tablets,Yes
+00301902,Olanzapine Tab 10mg,10mg,Tablets,Yes
+01204601,Sorafenib Tab. 200mg,200mg,Tablets,Yes
+01204401,Imatinib Mesilate Tab/Cap 100mg,100mg,Tablets/Capsules,Yes
+01201601,Capecitabine Tab USP 500mg,500mg,Tablets,Yes
+00206502,Atorvastatin Tab. 20mg,20mg,Tablets,Yes
+00206501,Atorvastatin Tab. 10mg,10mg,Tablets,Yes
+01107901,"Terbinafine Cream 1%,15g Tube",15g,Cream,Yes
+00205902,Tranexamic Acid Tab/Cap BP/USP/IP 500mg,500mg,Tablets/Capsules,Yes
+00205501,Clopidogrel Tab 75mg,75mg,Tablets,Yes
+01104606,Povidone Iodine Ointment 5% w/w USP 15g Tube,15g,Ointment,Yes
+00203501,Nifedipine ER Tab BP/USP 20mg,20mg,Tablets,Yes
+00203301,Amlodipine Besylate Tab USP/BP 5mg,5mg,Tablets,Yes
+00202901,Losartan Potassium Tab 50mg,50mg,Tablets,Yes
+00202701,Captopril Tab BP/USP 25mg,25mg,Tablets,Yes
+01102701,Clotrimazole Cream 1% BP 15g Tube,15g,Cream,Yes
+00202601,Enalapril Tab USP 5mg,5mg,Tablets,Yes
+01102401,Mupirocin 2% Ointment 5g Tube USP/BP/IP,5g,Ointment,Yes
+00202201,Methyldopa Tab. USP/BP 250 mg,250 mg,Tablets,Yes
+00202101,Bosentan Tab. 125mg,125mg,Tablets,Yes
+00201901,Sildenafil Tab BP 50mg,50mg,Tablets,Yes
+01102001,Clobetasol Ointment 0.05% BP/USP/IP 15gTube,,Ointment,Yes
+01101604,"Betamethasone Cream BP/USP/IP 0.1%,15gTube",,Cream,Yes
+01101602,Betamethasone Ointment0.1% BP/USP/IP 15g Tube,15g,Ointment,Yes
+00201301,Bisoprolol Fumarate Tab. USP/BP/IP 5mg,5mg,Tablets,Yes
+01101404,Hydrocortisone Cream 1% BP/USP/IP 15gTube,,Cream,Yes
+00200401,Spironolactone Tab BP/USP 25 mg,25 mg,Tablets,Yes
+00110901,Terbinafine Tab USP/BP 250mg,250mg,Tablets,Yes
+00904501,Olopatadine HCl Eyedrop 1mg/ml BP 5ml Dropper Bot.,1mg,Eye drop,Yes
+00904302,"Tobramycin 0.3% +Dexamethasone 0.1% Eye drops, 5ml-",5ml,Eye drop,Yes
+00108801,Albendazole Tab USP/BP 400mg,400mg,Tablets,Yes
+00108302,Linezolid Tab. 600mg,600mg,Tablets,Yes
+00107901,Aciclovir Tablets BP/USP 200mg,200mg,Tablets,Yes
+00107201,Itraconazole Cap. BP 100mg,100mg,Capsules,Yes
+00106602,Mebendazole Tab.USP 500mg,500mg,Tablets,Yes
+00106601,Mebendazole Tab.USP 100mg,100mg,Tablets,Yes
+00105801,Levofloxacin Tab 500mg,500mg,Tablets,Yes
+00105402,Ciprofloxacin Tab BP/USP 500mg,500mg,Tablets,Yes
+00105401,Ciprofloxacin Tab USP/BP 250mg,250mg,Tablets,Yes
+00105202,Metronidazole Tab BP/USP 400 mg,400 mg,Tablets,Yes
+00105201,Metronidazole Tab BP/USP 200mg,200mg,Tablets,Yes
+00801302,Lactulose Syr.3.0g-3.7g/5ml USP 120ml Bot.,3.0g,Syrup,Yes
+00801201,Bisacodyl Tab BP/USP 5mg,5mg,Tablets,Yes
+00800802,Omeprazole Cap/Tab USP/IP/BP 20mg,20mg,Tablets/Capsules,Yes
+00800601,Famotidine Tab USP/BP 20mg,20mg,Tablets,Yes
+00800402,"Domperidone Syr. BP 5mg/5ml,60ml Bot.",5mg/5ml,Syrup,Yes
+00800401,Domperidone Tab. BP 10mg,10mg,Tablets,Yes
+00103202,Clindamycin Cap BP/USP 300mg,300mg,Capsules,Yes
+00103201,Clindamycin Cap. 150mg,150mg,Capsules,Yes
+00103102,Azithromycin Oral Susp.200mg/5mL BP/USP 15mL Bott.,200mg/5mL,Oral Susp,Yes
+00103101,Azithromycin Tab USP/BP 250mg,250mg,Tablets,Yes
+00103006,Clarithromycin Tab USP/BP 500mg,500mg,Tablets,Yes
+00103003,Clarithromycin Oral Susp. BP 125mg/5ml USP 100mL Bott. Oral Susp,125mg/5ml,49 00103001   Clarithromycin Tab USP/BP 250mg                        Tablets,Yes
+00706501,Sitagliptin Tab. BP 100mg,100mg,Tablets,Yes
+00706301,Finasteride Tab USP/BP/IP 5mg,5mg,Tablets,Yes
+00102301,Doxycycline Cap BP/USP 100mg,100mg,Capsules,Yes
+00101404,Cefuroxime Oral Susp.125mg/5ml USP 100mL Bot.,125mg/5ml,Oral Susp,Yes
+00101403,Cefuroxime Tab USP/BP 500mg,500mg,Tablets,Yes
+00101301,Cefalexin (Cephalexin) Cap BP/USP/IP 250mg,250mg,Capsules,Yes
+00703502,Alendronate Sodiu. Tab BP/USP 70mg,70mg,Tablets,Yes
+00100903,Co-Amoxiclav Oral Susp.125/31mg/5ml BP/USP 100mL,31mg/5ml,Oral Suspension,Yes
+00100902,Co-amoxiclav Tab BP/USP 625mg,625mg,Tablets,Yes
+00100901,Co-amoxiclav Tab BP/USP 375mg,375mg,Tablets,Yes
+00100805,Flucloxacillin Cap BP 250mg,250mg,Capsules,Yes
+00100801,Flucloxacillin Cap BP 500mg,500mg,Capsules,Yes
+00702801,Clomifene Tab BP/USP 50mg,50mg,Tablets,Yes
+00702501,Norethisterone Tab BP/USP 5mg,5mg,Tablets,Yes
+00100104,Amoxicillin Oral Susp.125mg/5ml BP/USP 100ml Bot.,125mg/5ml,Oral Suspension,Yes
+00100102,Amoxicillin Cap BP/USP 500mg,500mg,Capsules,Yes
+00100101,Amoxicillin Cap BP/USP 250mg,250mg,Capsules,Yes
+00701704,Prednisolone Oral solu.5mg/5ml USP/BP 60ml Bott.,5mg/5ml,Oral Solution,Yes
+00701701,Prednisolone Tab BP/USP 5mg,5mg,Tablets,Yes
+00701601,Dexamethasone Tab BP/USP 0.5 mg,0.5 mg,Tablets,Yes
+00701201,Carbimazole Tab BP 5mg,5mg,Capsules,Yes
+00701101,LevoThyroxine Tab BP/USP 50mcg,50mcg,Tablets,Yes
+00700401,Metformin Tab BP 500mg,500mg,Tablets,Yes
+00700302,Gliclazide Tab BP 80mg,80mg,Tablets,Yes
+00700301,Gliclazide Tab 40mg,40mg,Tablets,Yes

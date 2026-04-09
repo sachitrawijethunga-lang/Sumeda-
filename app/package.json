@@ -9,15 +9,20 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
-    "start": "node server.ts",
+    "start": "tsx server.ts",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
+    "test:unit": "node --import tsx --test tests/unit/*.test.ts",
     "smoke": "node scripts/smoke-test.mjs",
     "ui:smoke": "node scripts/ui-click-smoke.mjs",
+    "test:baseline": "node scripts/test-baseline.mjs",
+    "test:baseline:cleanup": "node scripts/cleanup-baseline-patients.mjs",
+    "deploy:validate": "node scripts/validate-prod-stack.mjs",
+    "db:backup:check": "node scripts/check-backup-first.mjs",
     "docs:generate": "node scripts/generate-workspace-docs.mjs",
-    "auth:reset-users": "tsx scripts/reset-auth-users.ts",
-    "patients:purge": "tsx scripts/purge-patients.ts",
-    "db:reset-clean": "tsx scripts/reset-clean-slate.ts"
+    "auth:reset-users": "tsx scripts/admin-tools/reset-auth-users.ts",
+    "patients:purge": "tsx scripts/admin-tools/purge-patients.ts",
+    "db:reset-clean": "tsx scripts/admin-tools/reset-clean-slate.ts"
   },
   "prisma": {
     "seed": "prisma db push && tsx prisma/seed.ts"
@@ -47,7 +52,8 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@playwright/test": "^1.58.2",
+    "@ai-sdk/openai": "^3.0.52",
+    "@playwright/test": "^1.59.1",
     "@prisma/config": "^7.5.0",
     "@types/cookie-parser": "^1.4.9",
     "@types/express": "^5.0.6",

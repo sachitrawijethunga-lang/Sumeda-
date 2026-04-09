@@ -32,7 +32,7 @@ services:
     environment:
       POSTGRES_DB: openmrs
       POSTGRES_USER: openmrs
-      POSTGRES_PASSWORD: StrongCommercialPassword123!
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
@@ -49,7 +49,7 @@ services:
       OMRS_DB_PORT: 5432
       OMRS_DB_NAME: openmrs
       OMRS_DB_USER: openmrs
-      OMRS_DB_PASSWORD: StrongCommercialPassword123!
+      OMRS_DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     networks:
       - internal_network
     restart: always

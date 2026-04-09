@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Appointment, AppointmentStatus } from '../types';
+import { dispatchSessionExpired } from '../utils/authEvents';
 
 type AppointmentApiRecord = {
     id: string;
     patientId: string;
+    doctorName?: string | null;
     practitionerRoleId?: string | null;
     status?: string;
     appStatus?: string | null;
@@ -15,7 +17,23 @@ type AppointmentApiRecord = {
     resource?: any;
 };
 
-const normalizeAppointmentStatus = (appStatus?: string | null, status?: string): AppointmentStatus => {
+export const isUuidLike = (value?: string | null): boolean => {
+    if (!value) return false;
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.trim());
+};
+
+export const normalizeDoctorDisplayName = (...candidates: Array<string | null | undefined>): string => {
+    for (const candidate of candidates) {
+        const normalized = (candidate || '').trim();
+        if (!normalized || isUuidLike(normalized)) {
+            continue;
+        }
+        return normalized;
+    }
+    return '';
+};
+
+export const normalizeAppointmentStatus = (appStatus?: string | null, status?: string): AppointmentStatus => {
     const normalizedApp = (appStatus || '').toUpperCase();
     if (normalizedApp === 'PENDING') return AppointmentStatus.PENDING;
     if (normalizedApp === 'CONFIRMED') return AppointmentStatus.CONFIRMED;
@@ -33,17 +51,20 @@ const normalizeAppointmentStatus = (appStatus?: string | null, status?: string):
     return AppointmentStatus.PENDING;
 };
 
-const toUiAppointment = (row: AppointmentApiRecord): Appointment => {
+export const toUiAppointment = (row: AppointmentApiRecord): Appointment => {
     const start = new Date(row.startAt);
     const resource = row.resource || {};
     const appData = resource.appData || {};
+    const practitionerRoleId = isUuidLike(appData.practitionerRoleId)
+        ? appData.practitionerRoleId
+        : (isUuidLike(row.practitionerRoleId) ? row.practitionerRoleId : undefined);
 
     return {
         id: row.id,
         patientId: row.patientId,
         patientName: appData.patientName || '',
-        doctorName: appData.doctorName || row.practitionerRoleId || '',
-        practitionerRoleId: appData.practitionerRoleId || row.practitionerRoleId || undefined,
+        doctorName: normalizeDoctorDisplayName(appData.doctorName, row.doctorName, appData.practitionerRoleId, row.practitionerRoleId),
+        practitionerRoleId,
         date: appData.date || (Number.isNaN(start.getTime()) ? '' : start.toISOString().split('T')[0]),
         time: appData.time || (Number.isNaN(start.getTime()) ? '' : start.toISOString().slice(11, 16)),
         reason: appData.reason || row.reasonText || '',
@@ -82,12 +103,25 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
         }
 
         let isMounted = true;
+        let authFailed = false;
 
         const fetchAppointments = async () => {
+            if (authFailed) {
+                return;
+            }
+
             try {
                 const response = await fetch('/api/fhir/Appointment', {
                     credentials: 'include'
                 });
+                if (response.status === 401) {
+                    authFailed = true;
+                    if (isMounted) {
+                        setAppointments([]);
+                    }
+                    dispatchSessionExpired({ message: 'Your session expired while loading appointments. Please sign in again.' });
+                    return;
+                }
                 if (!response.ok) {
                     throw new Error(`Failed to fetch appointments (${response.status}).`);
                 }
@@ -111,6 +145,7 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
     }, [isAuthenticated, refreshToken]);
 
     const requestAppointment = async (apt: Omit<Appointment, 'id' | 'status' | 'createdAt'>) => {
+        const practitionerRoleId = isUuidLike(apt.practitionerRoleId) ? apt.practitionerRoleId : undefined;
         const response = await fetch('/api/fhir/Appointment', {
             method: 'POST',
             headers: {
@@ -119,7 +154,7 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
             credentials: 'include',
             body: JSON.stringify({
                 patientId: apt.patientId,
-                practitionerRoleId: apt.practitionerRoleId || apt.doctorName,
+                practitionerRoleId,
                 doctorName: apt.doctorName,
                 date: apt.date,
                 time: apt.time,
@@ -130,7 +165,7 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
                     appData: {
                         patientName: apt.patientName,
                         doctorName: apt.doctorName,
-                        practitionerRoleId: apt.practitionerRoleId || apt.doctorName,
+                        practitionerRoleId,
                         date: apt.date,
                         time: apt.time,
                         reason: apt.reason,
@@ -141,6 +176,9 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while creating an appointment. Please sign in again.' });
+            }
             let message = `Failed to create appointment (${response.status}).`;
             try {
                 const payload = await response.json();
@@ -172,6 +210,9 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while updating an appointment. Please sign in again.' });
+            }
             let message = `Failed to update appointment (${response.status}).`;
             try {
                 const payload = await response.json();
@@ -190,6 +231,7 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
     };
 
     const addWalkIn = async (apt: Omit<Appointment, 'id' | 'status' | 'createdAt' | 'queueNumber' | 'isWalkIn'>) => {
+        const practitionerRoleId = isUuidLike(apt.practitionerRoleId) ? apt.practitionerRoleId : undefined;
         const response = await fetch('/api/fhir/Appointment', {
             method: 'POST',
             headers: {
@@ -198,7 +240,7 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
             credentials: 'include',
             body: JSON.stringify({
                 patientId: apt.patientId,
-                practitionerRoleId: apt.practitionerRoleId || apt.doctorName,
+                practitionerRoleId,
                 doctorName: apt.doctorName,
                 date: apt.date,
                 time: apt.time,
@@ -209,7 +251,7 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
                     appData: {
                         patientName: apt.patientName,
                         doctorName: apt.doctorName,
-                        practitionerRoleId: apt.practitionerRoleId || apt.doctorName,
+                        practitionerRoleId,
                         date: apt.date,
                         time: apt.time,
                         reason: apt.reason,
@@ -220,6 +262,9 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while creating a walk-in appointment. Please sign in again.' });
+            }
             let message = `Failed to create walk-in appointment (${response.status}).`;
             try {
                 const payload = await response.json();
@@ -248,6 +293,9 @@ export const useAppointments = (isAuthenticated: boolean, refreshToken: number =
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while updating the queue. Please sign in again.' });
+            }
             let message = `Failed to apply queue event (${response.status}).`;
             try {
                 const payload = await response.json();

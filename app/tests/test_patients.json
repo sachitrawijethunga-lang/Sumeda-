@@ -1,0 +1,112 @@
+[
+  {
+    "firstName": "Kasun",
+    "lastName": "Perera",
+    "email": "kasunperera@emrflex.com",
+    "password": "Password123*",
+    "nic": "880150012V", 
+    "dob": "1988-01-15",
+    "gender": "male",
+    "phone": "0771234567",
+    "address": "15/A, Galle Road, Colombo 03"
+  },
+  {
+    "firstName": "Nimali",
+    "lastName": "Silva",
+    "email": "nimalisilva@emrflex.com",
+    "password": "Password123*",
+    "nic": "926500123V", 
+    "dob": "1992-05-29",
+    "gender": "female",
+    "phone": "0719876543",
+    "address": "42, Kandy Road, Kiribathgoda"
+  },
+  {
+    "firstName": "Dinesh",
+    "lastName": "Kumar",
+    "email": "dineshkumar@emrflex.com",
+    "password": "Password123*",
+    "nic": "198501500012", 
+    "dob": "1985-01-15",
+    "gender": "male",
+    "phone": "0751122334",
+    "address": "8, Station Road, Wellawatte"
+  },
+  {
+    "firstName": "Fathima",
+    "lastName": "Zahra",
+    "email": "fathimazahra@emrflex.com",
+    "password": "Password123*",
+    "nic": "199551500789", 
+    "dob": "1995-01-15",
+    "gender": "female",
+    "phone": "0785566778",
+    "address": "112, Main Street, Dehiwala"
+  },
+  {
+    "firstName": "Chathura",
+    "lastName": "Bandara",
+    "email": "chathurabandara@emrflex.com",
+    "password": "Password123*",
+    "nic": "900450998V", 
+    "dob": "1990-02-14",
+    "gender": "male",
+    "phone": "0703344556",
+    "address": "23, Dalada Vidiya, Kandy"
+  },
+  {
+    "firstName": "Priyanka",
+    "lastName": "Fernando",
+    "email": "priyankafernando@emrflex.com",
+    "password": "Password123*",
+    "nic": "848000112V", 
+    "dob": "1984-10-26",
+    "gender": "female",
+    "phone": "0729988776",
+    "address": "77, Negombo Road, Kurunegala"
+  },
+  {
+    "firstName": "Abdul",
+    "lastName": "Rahman",
+    "email": "abdulrahman@emrflex.com",
+    "password": "Password123*",
+    "nic": "200104500123", 
+    "dob": "2001-02-14",
+    "gender": "male",
+    "phone": "0764455667",
+    "address": "45, Marine Drive, Bambalapitiya"
+  },
+  {
+    "firstName": "Samanthi",
+    "lastName": "Rajapaksha",
+    "email": "samanthirajapaksha@emrflex.com",
+    "password": "Password123*",
+    "nic": "197871500456", 
+    "dob": "1978-08-02",
+    "gender": "female",
+    "phone": "0712233445",
+    "address": "88, High Level Road, Nugegoda"
+  },
+  {
+    "firstName": "Tharindu",
+    "lastName": "Jayasinghe",
+    "email": "tharindujayasinghe@emrflex.com",
+    "password": "Password123*",
+    "nic": "981230456V", 
+    "dob": "1998-05-02",
+    "gender": "male",
+    "phone": "0778899001",
+    "address": "12, Lake View, Battaramulla"
+  },
+  {
+    "firstName": "Meena",
+    "lastName": "Ramanathan",
+    "email": "meenaramanathan@emrflex.com",
+    "password": "Password123*",
+    "nic": "946200789V", 
+    "dob": "1994-04-29",
+    "gender": "female",
+    "phone": "0756677889",
+    "address": "56, Hospital Road, Jaffna"
+  }
+]

@@ -14,7 +14,6 @@ type SetConfig = {
   description: string;
 };
 
-const OPENMRS_DEFAULT_DB_URL = 'postgresql://openmrs:StrongCommercialPassword123!@db:5432/openmrs';
 const CREATOR_USER_ID = Number(process.env.OPENMRS_CREATOR_USER_ID || '1');
 
 // Added the SYMPTOMS set to keep the Allergy set clean
@@ -139,7 +138,10 @@ const replaceSetMembers = async (client: Client, counters: InsertCounters, setCo
 const main = async () => {
   requireDangerConfirmation('categorize-gp-concept-sets');
 
-  const connectionString = process.env.OPENMRS_DB_URL || process.env.DATABASE_URL || OPENMRS_DEFAULT_DB_URL;
+  const connectionString = process.env.OPENMRS_DB_URL || process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error('OPENMRS_DB_URL (or DATABASE_URL) is required.');
+  }
   const client = new Client({ connectionString });
 
   await client.connect();

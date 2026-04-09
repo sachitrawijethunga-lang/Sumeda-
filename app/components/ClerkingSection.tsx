@@ -100,10 +100,10 @@ export const ClerkingSection: React.FC<ClerkingSectionProps> = ({
                 {config.visibleClerkingFields.presentingComplaints && (
                     <div>
                         <div className="flex justify-between items-center mb-2">
-                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Presenting Complaints</label>
+                            <label className="field-label block">Presenting Complaints</label>
                         </div>
                         <textarea 
-                            className="w-full h-32 border rounded-2xl p-4 text-sm outline-none border-slate-200 transition-all focus:ring-4 focus:ring-teal-50" 
+                            className="field-input h-32 w-full p-4 text-sm" 
                             placeholder="Patient narrative..." 
                             value={presentingComplaints} 
                             onChange={e => setPresentingComplaints(e.target.value)} 
@@ -112,18 +112,18 @@ export const ClerkingSection: React.FC<ClerkingSectionProps> = ({
                 )}
                 <div className="p-5 bg-teal-50/20 rounded-2xl border border-teal-100">
                     <div className="flex justify-between items-center mb-4">
-                        <label className="block text-[10px] font-black text-teal-800 uppercase tracking-widest underline decoration-teal-200 decoration-2 underline-offset-4">Patient Background Catalog</label>
+                        <label className="block text-sm font-black tracking-tight text-teal-800 underline decoration-teal-200 decoration-2 underline-offset-4">Patient Background Catalog</label>
                         <button 
                             type="button"
                             onClick={() => setAllergies(['No known allergies'])}
-                            className="text-[9px] font-black text-teal-600 uppercase hover:underline"
+                            className="btn-ghost px-2 py-2 text-teal-600 hover:bg-teal-50"
                         >
                             No Allergies
                         </button>
                     </div>
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <label className="text-[10px] text-slate-500 font-black uppercase">Known Allergies</label>
+                            <label className="field-label">Known Allergies</label>
                             <div className="flex gap-2">
                                 <SearchableSelect
                                     options={allergySearch.options}
@@ -149,18 +149,18 @@ export const ClerkingSection: React.FC<ClerkingSectionProps> = ({
                                         }
                                         setTempAllergy('');
                                     }}
-                                    className="bg-teal-600 text-white px-3 h-[40px] rounded-lg shadow hover:bg-teal-700 active:scale-95 transition-all"
+                                    className="btn-primary h-[40px] px-3"
                                 >
                                     <Plus size={18}/>
                                 </button>
                             </div>
-                            {allergySearch.searchError && <p className="text-[10px] font-black uppercase tracking-widest text-rose-500">{allergySearch.searchError}</p>}
+                            {allergySearch.searchError && <p className="text-sm font-medium text-rose-500">{allergySearch.searchError}</p>}
                             <div className="flex flex-wrap gap-1.5 mt-2">
-                                {allergies.map(a => (<span key={a} className="bg-white border border-teal-200 px-2.5 py-1 rounded-full text-[9px] font-black uppercase flex items-center gap-1.5 shadow-sm text-teal-900">{a}<button type="button" onClick={() => setAllergies(allergies.filter(x => x !== a))} className="text-slate-300 hover:text-red-500"><X size={12}/></button></span>))}
+                                {allergies.map(a => (<span key={a} className="badge-info gap-1.5 text-teal-900">{a}<button type="button" onClick={() => setAllergies(allergies.filter(x => x !== a))} className="btn-ghost px-1 py-1 text-slate-300 hover:bg-transparent hover:text-red-500"><X size={12}/></button></span>))}
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] text-slate-500 font-black uppercase">Ongoing Long-term Conditions</label>
+                            <label className="field-label">Ongoing Long-term Conditions</label>
                             <div className="flex gap-2">
                                 <SearchableSelect
                                     options={chronicSearch.options}
@@ -174,11 +174,11 @@ export const ClerkingSection: React.FC<ClerkingSectionProps> = ({
                                     placeholder="Select condition..."
                                     className="flex-1"
                                 />
-                                <button type="button" onClick={() => { if(tempCondition) setChronicConditions([...new Set([...chronicConditions, tempCondition])]); setTempCondition(''); }} className="bg-teal-600 text-white px-3 h-[40px] rounded-lg shadow hover:bg-teal-700 active:scale-95 transition-all"><Plus size={18}/></button>
+                                <button type="button" onClick={() => { if(tempCondition) setChronicConditions([...new Set([...chronicConditions, tempCondition])]); setTempCondition(''); }} className="btn-primary h-[40px] px-3"><Plus size={18}/></button>
                             </div>
-                            {chronicSearch.searchError && <p className="text-[10px] font-black uppercase tracking-widest text-rose-500">{chronicSearch.searchError}</p>}
+                            {chronicSearch.searchError && <p className="text-sm font-medium text-rose-500">{chronicSearch.searchError}</p>}
                             <div className="flex flex-wrap gap-1.5 mt-2">
-                                {chronicConditions.map(c => (<span key={c} className="bg-white border border-teal-200 px-2.5 py-1 rounded-full text-[9px] font-black uppercase flex items-center gap-1.5 shadow-sm text-teal-900">{c}<button type="button" onClick={() => setChronicConditions(chronicConditions.filter(x => x !== c))} className="text-slate-300 hover:text-red-500"><X size={12}/></button></span>))}
+                                {chronicConditions.map(c => (<span key={c} className="badge-info gap-1.5 text-teal-900">{c}<button type="button" onClick={() => setChronicConditions(chronicConditions.filter(x => x !== c))} className="btn-ghost px-1 py-1 text-slate-300 hover:bg-transparent hover:text-red-500"><X size={12}/></button></span>))}
                             </div>
                         </div>
                     </div>
@@ -188,17 +188,17 @@ export const ClerkingSection: React.FC<ClerkingSectionProps> = ({
                 {config.visibleClerkingFields.socialLifestyleHistory && (
                     <div>
                         <div className="flex justify-between items-center mb-2">
-                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">History of Presenting Complaint</label>
+                            <label className="field-label block">History of Presenting Complaint</label>
                             <button 
                                 type="button"
                                 onClick={() => setSocialLifestyleHistory('Patient reports gradual onset of symptoms, no previous similar episodes.')}
-                                className="text-[9px] font-black text-teal-600 uppercase hover:underline"
+                                className="btn-ghost px-2 py-2 text-teal-600 hover:bg-teal-50"
                             >
                                 Normal
                             </button>
                         </div>
                         <textarea 
-                            className="w-full h-32 border rounded-2xl p-4 text-sm border-slate-200 outline-none focus:ring-4 focus:ring-teal-50" 
+                            className="field-input h-32 w-full p-4 text-sm" 
                             placeholder="Onset, duration, progression..." 
                             value={socialLifestyleHistory} 
                             onChange={e => setSocialLifestyleHistory(e.target.value)} 
@@ -206,7 +206,7 @@ export const ClerkingSection: React.FC<ClerkingSectionProps> = ({
                     </div>
                 )}
                 <div className="space-y-2">
-                    <label className="text-[10px] text-slate-500 font-black uppercase">Family Medical History</label>
+                    <label className="field-label">Family Medical History</label>
                     <div className="flex gap-2">
                         <SearchableSelect
                             options={familySearch.options}
@@ -220,11 +220,11 @@ export const ClerkingSection: React.FC<ClerkingSectionProps> = ({
                             placeholder="Select illness..."
                             className="flex-1"
                         />
-                        <button type="button" onClick={() => { if(tempFH) setFamilyHistory([...new Set([...familyHistory, tempFH])]); setTempFH(''); }} className="bg-teal-600 text-white px-3 h-[40px] rounded-lg shadow hover:bg-teal-700 active:scale-95 transition-all"><Plus size={18}/></button>
+                        <button type="button" onClick={() => { if(tempFH) setFamilyHistory([...new Set([...familyHistory, tempFH])]); setTempFH(''); }} className="btn-primary h-[40px] px-3"><Plus size={18}/></button>
                     </div>
-                    {familySearch.searchError && <p className="text-[10px] font-black uppercase tracking-widest text-rose-500">{familySearch.searchError}</p>}
+                    {familySearch.searchError && <p className="text-sm font-medium text-rose-500">{familySearch.searchError}</p>}
                     <div className="flex flex-wrap gap-1.5 mt-2">
-                        {familyHistory.map(fh => (<span key={fh} className="bg-white border border-slate-200 px-2.5 py-1 rounded-full text-[9px] font-black uppercase flex items-center gap-1.5 shadow-sm text-slate-600">{fh}<button type="button" onClick={() => setFamilyHistory(familyHistory.filter(x => x !== fh))} className="text-slate-300 hover:text-red-500"><X size={12}/></button></span>))}
+                        {familyHistory.map(fh => (<span key={fh} className="badge-muted gap-1.5">{fh}<button type="button" onClick={() => setFamilyHistory(familyHistory.filter(x => x !== fh))} className="btn-ghost px-1 py-1 text-slate-300 hover:bg-transparent hover:text-red-500"><X size={12}/></button></span>))}
                     </div>
                 </div>
             </div>

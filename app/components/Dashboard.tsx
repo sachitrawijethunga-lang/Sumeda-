@@ -268,7 +268,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ role, visits, appointments
 
     const widgetFallback = (title: string) => (error: Error, retry: () => void) => (
         <div className="bg-white border border-rose-200 rounded-2xl p-4 text-left">
-            <p className="text-xs font-bold text-rose-700 uppercase tracking-wider mb-1">{title} failed to render</p>
+            <p className="mb-1 text-sm font-semibold text-rose-700">{title} failed to render</p>
             <p className="text-xs text-rose-600 mb-3">{error.message}</p>
             <button type="button" onClick={retry} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition-colors">
                 Retry widget
@@ -280,7 +280,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ role, visits, appointments
         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                 <div className="flex items-center gap-6">
-                    <div className="w-16 h-16 rounded-2xl bg-[#102a3a] flex items-center justify-center text-teal-400 shadow-sm">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#102a3a] text-teal-400 shadow-sm">
                         <Activity size={32} />
                     </div>
                     <div>
@@ -298,7 +298,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ role, visits, appointments
                         <button
                             type="button"
                             onClick={() => onAction('REGISTER_PATIENT')}
-                            className="bg-[#0f766e] text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-3 shadow-sm hover:bg-teal-800 transition-all active:scale-95 text-sm"
+                            className="btn-primary px-6"
                         >
                             <UserPlus size={20} />
                             <span>Register Patient</span>
@@ -449,7 +449,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ role, visits, appointments
                 <ErrorBoundary fallback={widgetFallback('Live feed')}>
                 <div className="space-y-6">
                     <div className="flex items-center justify-between">
-                        <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Live Feed</h3>
+                        <h3 className="text-sm font-semibold text-slate-500">Live Feed</h3>
                         <div className="h-px flex-1 bg-slate-200 ml-4" />
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
@@ -494,17 +494,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ role, visits, appointments
                                     </div>
                                     <div className="flex-1">
                                         <p className="text-xs font-semibold text-slate-900 group-hover:text-[#3b8b88] transition-colors">{p?.fullName}</p>
-                                        <div className={`mt-1 flex items-center gap-1 text-[11px] font-bold ${meta.tone}`}>
+                                        <div className={`mt-1 flex items-center gap-1 text-xs font-semibold ${meta.tone}`}>
                                             <FeedIcon size={12} />
                                             {meta.label}
                                         </div>
-                                        <div className="text-[10px] text-slate-500 font-medium">{meta.detail}</div>
-                                        <div className="text-[10px] text-slate-500 font-semibold mt-0.5">{getElapsedLabel(v.date)}</div>
+                                        <div className="text-xs text-slate-500">{meta.detail}</div>
+                                        <div className="mt-0.5 text-xs font-medium text-slate-500">{getElapsedLabel(v.date)}</div>
                                         <div className="flex items-center gap-2 mt-1">
-                                            <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded-md">Q#{typeof v.queueNumber === 'number' ? v.queueNumber : '--'}</span>
-                                            <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">{v.status}</span>
+                                            <span className="rounded-md bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-700">Q#{typeof v.queueNumber === 'number' ? v.queueNumber : '--'}</span>
+                                            <span className="text-xs font-medium text-slate-500">{v.status}</span>
                                             <div className="w-1 h-1 rounded-full bg-slate-200" />
-                                            <span className="text-[10px] font-medium text-slate-400 flex items-center gap-1">
+                                            <span className="flex items-center gap-1 text-xs font-medium text-slate-400">
                                                 <Clock size={10} /> {new Date(v.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                             </span>
                                         </div>
@@ -517,7 +517,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ role, visits, appointments
                                 <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300">
                                     <Zap size={24} />
                                 </div>
-                                <p className="text-slate-400 font-medium text-xs uppercase tracking-wider">No Activity</p>
+                                <p className="text-sm font-medium text-slate-400">No activity</p>
                             </div>
                         )}
                     </div>

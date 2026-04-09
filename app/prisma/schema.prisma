@@ -19,7 +19,10 @@ enum StockTransactionType {
 model InventoryItem {
   id                String       @id @default(uuid())
   openmrsConceptUuid String      @unique
+  fullConceptName   String?
   genericName       String
+  strength          String?
+  form              String?
   unitCost          Decimal      @db.Decimal(12, 2)
   isActive          Boolean      @default(true)
   createdAt         DateTime     @default(now())
@@ -47,6 +50,23 @@ model StockLedger {
   @@index([itemId, createdAt])
   @@index([transactionType])
   @@index([expiryDate])
+  @@schema("emrflex_inventory")
+}
+
+model MohlkDrug {
+  id            String    @id @db.Text
+  displayName   String    @map("display_name") @db.Text
+  genericName   String    @map("generic_name") @db.Text
+  strength      String?   @db.Text
+  form          String?   @db.Text
+  cielUuid      String?   @map("ciel_uuid") @db.Text
+  hasPriceMatch Boolean?  @default(false) @map("has_price_match")
+  price         String?   @db.Text
+  source        String?   @db.Text
+  createdAt     DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("mohlk_drug")
   @@schema("emrflex_inventory")
 }
 

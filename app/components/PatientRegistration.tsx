@@ -244,7 +244,7 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({ onSave
                     </div>
                 )}
                 <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
-                    <h3 className="text-sm font-black text-teal-600 uppercase tracking-widest mb-6 border-b pb-2">Primary Information</h3>
+                    <h3 className="mb-6 border-b pb-2 text-base font-semibold text-teal-700">Primary information</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FormField label="Title" error={errors.title}>
                             <select 

@@ -141,7 +141,7 @@ export const DrugGroupsConfig: React.FC<DrugGroupsConfigProps> = ({ config, onSa
                 <input 
                     type="text" 
                     placeholder="New Group Name (e.g., Fever)" 
-                    className="flex-1 bg-white border border-slate-200 rounded-2xl px-4 py-2 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500"
+                    className="field-input flex-1 bg-white px-4 py-2 text-sm font-semibold"
                     value={newGroupName}
                     onChange={(e) => setNewGroupName(e.target.value)}
                     onKeyDown={(e) => {
@@ -153,7 +153,7 @@ export const DrugGroupsConfig: React.FC<DrugGroupsConfigProps> = ({ config, onSa
                 <button 
                     type="button"
                     onClick={addGroup}
-                    className="px-6 bg-teal-600 text-white rounded-2xl font-black shadow-lg hover:bg-teal-700 transition-all active:scale-95 flex items-center gap-2"
+                    className="btn-primary px-6"
                 >
                     <Plus size={18} /> Add Group
                 </button>
@@ -165,11 +165,11 @@ export const DrugGroupsConfig: React.FC<DrugGroupsConfigProps> = ({ config, onSa
                         <div className="flex justify-between items-center mb-4">
                             <input 
                                 type="text" 
-                                className="bg-transparent text-lg font-black text-slate-800 uppercase tracking-tight outline-none focus:border-b-2 border-teal-500"
+                                className="bg-transparent text-lg font-black tracking-tight text-slate-800 outline-none focus:border-b-2 border-teal-500"
                                 value={group.name}
                                 onChange={(e) => updateGroup(group.id, { name: e.target.value })}
                             />
-                            <button type="button" onClick={() => removeGroup(group.id)} className="text-red-400 hover:text-red-600 transition-colors">
+                            <button type="button" onClick={() => removeGroup(group.id)} className="btn-ghost px-2 py-2 text-red-400 hover:bg-red-50 hover:text-red-600" aria-label={`Remove ${group.name}`}>
                                 <Trash2 size={20} />
                             </button>
                         </div>
@@ -178,7 +178,7 @@ export const DrugGroupsConfig: React.FC<DrugGroupsConfigProps> = ({ config, onSa
                             {(group.medications || []).map((med, idx) => (
                                 <div key={idx} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
                                     <div className="md:col-span-2">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase mb-1 block">Medication</label>
+                                        <label className="field-label">Medication</label>
                                         <SearchableSelect 
                                             options={dynamicMedicationOptions} 
                                             value={med.strength !== '-' ? `${med.medicationName} ${med.strength}` : med.medicationName} 
@@ -199,20 +199,20 @@ export const DrugGroupsConfig: React.FC<DrugGroupsConfigProps> = ({ config, onSa
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase mb-1 block">Dosage (Qty)</label>
+                                        <label className="field-label">Dosage (Qty)</label>
                                         <input 
                                             type="number" 
                                             min="0.1"
                                             step="0.1"
-                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold"
+                                            className="field-input w-full bg-slate-50 px-3 py-1.5 text-sm font-semibold"
                                             value={med.dosageValue}
                                             onChange={(e) => updateMedInGroup(group.id, idx, { dosageValue: parseFloat(e.target.value) || 0 })}
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase mb-1 block">Freq</label>
+                                        <label className="field-label">Frequency</label>
                                         <select 
-                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold"
+                                            className="field-input w-full bg-slate-50 px-3 py-1.5 text-sm font-semibold"
                                             value={med.frequency}
                                             onChange={(e) => {
                                                 const freq = FREQUENCY_OPTIONS.find(f => f.value === e.target.value);
@@ -224,20 +224,20 @@ export const DrugGroupsConfig: React.FC<DrugGroupsConfigProps> = ({ config, onSa
                                     </div>
                                     <div className="flex gap-1">
                                         <div className="flex-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase mb-1 block">Dur</label>
+                                            <label className="field-label">Duration</label>
                                             <input 
                                                 type="number" 
                                                 min="1"
                                                 step="1"
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold"
+                                                className="field-input w-full bg-slate-50 px-3 py-1.5 text-sm font-semibold"
                                                 value={med.durationValue}
                                                 onChange={(e) => updateMedInGroup(group.id, idx, { durationValue: parseInt(e.target.value) || 0 })}
                                             />
                                         </div>
                                         <div className="flex-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase mb-1 block">Unit</label>
+                                            <label className="field-label">Unit</label>
                                             <select 
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold"
+                                                className="field-input w-full bg-slate-50 px-3 py-1.5 text-sm font-semibold"
                                                 value={med.durationUnit}
                                                 onChange={(e) => updateMedInGroup(group.id, idx, { durationUnit: e.target.value as any })}
                                             >
@@ -248,15 +248,15 @@ export const DrugGroupsConfig: React.FC<DrugGroupsConfigProps> = ({ config, onSa
                                         </div>
                                     </div>
                                     <div className="flex gap-2">
-                                        <button type="button" onClick={() => removeMedFromGroup(group.id, idx)} className="p-2 text-red-400 hover:text-red-600 transition-colors">
+                                        <button type="button" onClick={() => removeMedFromGroup(group.id, idx)} className="btn-ghost px-2 py-2 text-red-400 hover:bg-red-50 hover:text-red-600" aria-label={`Remove medication ${med.medicationName || idx + 1}`}>
                                             <Trash2 size={16} />
                                         </button>
                                     </div>
                                     <div className="md:col-span-6">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase mb-1 block">Instructions</label>
+                                        <label className="field-label">Instructions</label>
                                         <input 
                                             type="text" 
-                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold"
+                                            className="field-input w-full bg-slate-50 px-3 py-1.5 text-sm font-semibold"
                                             value={med.instructions}
                                             onChange={(e) => updateMedInGroup(group.id, idx, { instructions: e.target.value })}
                                         />
@@ -266,7 +266,7 @@ export const DrugGroupsConfig: React.FC<DrugGroupsConfigProps> = ({ config, onSa
                             <button 
                                 type="button"
                                 onClick={() => addMedToGroup(group.id)}
-                                className="w-full py-3 border-2 border-dashed border-slate-200 rounded-2xl text-slate-400 font-black text-[10px] uppercase tracking-widest hover:border-teal-500 hover:text-teal-600 transition-all flex items-center justify-center gap-2"
+                                className="btn-ghost w-full justify-center border-2 border-dashed border-slate-200 py-3 text-slate-500 hover:border-teal-500 hover:bg-teal-50 hover:text-teal-600"
                             >
                                 <Plus size={14} /> Add Medication to Group
                             </button>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Visit, VisitStatus, InvestigationResult } from '../types';
+import { dispatchSessionExpired } from '../utils/authEvents';
 
 type ApiValidationDetail = {
     field?: string;
@@ -21,12 +22,25 @@ export const useVisits = (isAuthenticated: boolean, refreshToken: number = 0) =>
         }
 
         let isMounted = true;
+        let authFailed = false;
 
         const fetchVisits = async () => {
+            if (authFailed) {
+                return;
+            }
+
             try {
                 const response = await fetch('/api/fhir/Encounter', {
                     credentials: 'include'
                 });
+                if (response.status === 401) {
+                    authFailed = true;
+                    if (isMounted) {
+                        setVisits([]);
+                    }
+                    dispatchSessionExpired({ message: 'Your session expired while loading encounters. Please sign in again.' });
+                    return;
+                }
                 if (!response.ok) {
                     throw new Error(`Failed to load encounters (${response.status}).`);
                 }
@@ -70,6 +84,9 @@ export const useVisits = (isAuthenticated: boolean, refreshToken: number = 0) =>
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while creating an encounter. Please sign in again.' });
+            }
             let message = `Failed to create encounter (${response.status}).`;
             let details: ApiValidationDetail[] | undefined;
             try {
@@ -104,6 +121,9 @@ export const useVisits = (isAuthenticated: boolean, refreshToken: number = 0) =>
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while updating an encounter. Please sign in again.' });
+            }
             let message = `Failed to update encounter (${response.status}).`;
             let details: ApiValidationDetail[] | undefined;
             try {
@@ -153,6 +173,9 @@ export const useVisits = (isAuthenticated: boolean, refreshToken: number = 0) =>
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while saving investigations. Please sign in again.' });
+            }
             let message = `Failed to save standalone investigations (${response.status}).`;
             try {
                 const payload = await response.json();

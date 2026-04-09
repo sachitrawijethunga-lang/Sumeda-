@@ -24,6 +24,28 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        chunkSizeWarningLimit: 700,
+        rollupOptions: {
+          output: {
+            manualChunks(id) {
+              if (!id.includes('node_modules')) {
+                return undefined;
+              }
+
+              if (id.includes('recharts')) {
+                return 'charts';
+              }
+
+              if (id.includes('lucide-react')) {
+                return 'icons';
+              }
+
+              return 'vendor';
+            }
+          }
+        }
       }
     };
 });

@@ -108,7 +108,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                         e.preventDefault();
                         handleAdd();
                     }}
-                    className="bg-teal-600 text-white px-6 py-4 rounded-2xl font-black shadow-lg hover:bg-teal-700 transition-all flex items-center justify-center mt-[2px]"
+                    className="btn-primary px-6 py-4 mt-[2px]"
                 >
                     Add
                 </button>
@@ -116,7 +116,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
 
             <div className="flex flex-wrap gap-2 mt-4">
                 {dedupedItems.map((item) => (
-                    <span key={item} className="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase flex items-center gap-2 shadow-sm">
+                    <span key={item} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm">
                         {item}
                         <button
                             type="button"

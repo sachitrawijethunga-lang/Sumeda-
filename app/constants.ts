@@ -51,7 +51,12 @@ export const FREQUENCY_OPTIONS = [
     { label: 'Stat (Immediately)', value: 'Stat', multiplier: 1 },
 ];
 
-export const INVESTIGATION_CATALOG: string[] = [];
+export const INVESTIGATION_CATALOG: string[] = [
+    'ECG / EKG',
+    'Echocardiogram',
+    'Echo cardiogram',
+    'Troponin T high sensitivity rapid test',
+];
 
 export const THRESHOLDS = {
     bpSystolicHigh: 140,

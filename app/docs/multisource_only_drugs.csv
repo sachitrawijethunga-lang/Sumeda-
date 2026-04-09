@@ -1,0 +1,31 @@
+sr_code,drug_name,dose,route_or_form,uuid_present
+00501502,Adrenaline/Epinephrin Inj BP/USP 1mg/1ml Amp.,1mg/1ml,Injection,No
+00902901,"Bimatoprost Ophthalmic Susp.300mcg/ml,3ml Vial",300mcg,Eye drop,No
+01203602,Carboplatin Inj. BP/USP 450mg/45mLVial,450mg,Injection,No
+00101502,Cefotaxime for Inj. USP/BP 1g Vial,1g,Injection,No
+00101704,Ceftriaxone for Inj USP 1g Vial,1g,Injection,No
+00101406,Cefuroxime Inj USP/BP 750mg Vial,750mg,Injection,No
+00101602,Ceftazidime for Inj. 1g USP/BP Vial,1g,Injection,No
+00900101,"Ciprofloxacin Eye drop BP/USP 0.3%, 5ml Vial",5ml,Eye drop,No
+01203702,Cisplatin Inj BP/USP 50mg/50ml Vial,50mg/50ml,Injection,No
+00204701,Enoxaparin Inj USP 4000IU/0.4mLPFS/Vial BP/Eur Ph,4000IU,Injection,No
+00204702,Enoxaparin Inj USP 6000IU/0.6mLPFS/Vial BP/Eur Ph,6000IU,Injection,No
+01206101,"Filgrastim Inj 300mcg in0.5mL-1ml, PFS/Vial",300mcg,Injection,No
+00200302,Furosemide (Frusemide) Inj. BP/USP 20mg/2ml Amp.,20mg/2ml,Injection,No
+01202001,Gemcitabine HCl Inj USP 200mg Vial,200mg,Injection,No
+00401101,"Glucose/Dextrose Injection 5%, BP/USP 500ml Bot.",500ml,Injection,No
+00405301,Human Albumin Sol. 20% BP 50ml Bot.,50ml,Injection,No
+01502102,Lidocaine (Lignocaine)HCl Inj. 2% BP 20ml Vial,20ml,Injection,No
+00702601,Medroxyprogesterone Inj USP/BP 150mg/1ml Vial,150mg/1ml,Injection,No
+00102102,Meropenem Inj USP/BP 1g Vial,1g,Injection,No
+00105203,Metronidazole Inj USP/BP 500mg/100ml Bot.,500mg/100ml,Injection,No
+00904101,Moxifloxacin HCl ophthalmicsol. 0.5% USP 5ml Vial,5ml,Eye drop,No
+00903201,"Nepafenac Ophthalmic Susp.0.1%,3ml -5ml Vial",3ml,Eye drop,No
+00303103,Ondansetron Inj 8mg/4ml Amp.,8mg/4ml,Injection,No
+00303307,"Paracetamol Infu. 10mg/ml,100ml",10mg,Solution for,No
+01104601,Povidone Iodine Sol.10% USP/BP 500ml Bot.,500ml,Solution,No
+00800701,Ranitidine Inj USP/BP 50mg/2ml Amp.,50mg/2ml,Injection,No
+00401003,Sodium Chloride for IV Infu.0.9% BP/USP 500ml Bott.,500ml,Injection,No
+00205903,Tranexamic acid Inj BP 500mg/5ml Amp.,500mg/5ml,Injection,No
+01205102,Trastuzumab Inj. 440mgVial in 20ml (With Solvent),20ml,Injection,No
+00103501,Vancomycin Inj USP/BP 500mg Vial,500mg,Injection,No

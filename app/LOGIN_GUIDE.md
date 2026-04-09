@@ -7,24 +7,24 @@ The backend authentication system is **100% verified working**. All login endpoi
 
 ### Primary Admin Account
 - **Email:** `admin@example.com`
-- **Password:** `adminpass123`
+- **Password:** `<admin-password>`
 - **Status:** ✅ Verified working
 
 ### Backup Admin Account  
 - **Email:** `admin@emrflex.local`
-- **Password:** `adminpass123`
+- **Password:** `<admin-password>`
 - **Status:** ✅ Verified working
 
 ### Test Account (for diagnostics)
-- **Email:** `testadmin@test.com`
-- **Password:** `test123`
+- **Email:** `<test-email>`
+- **Password:** `<test-password>`
 - **Status:** ✅ Verified working
 
 ## What To Do
 
 ### Option 1: Use Diagnostic Test Page (Recommended)
 1. Open: `http://207.180.199.134/test-login.html`
-2. The form will be pre-filled with `admin@example.com` / `adminpass123`
+2. The form will be pre-filled with `admin@example.com` / `<admin-password>`
 3. Click **"Test Login"**
 4. If it succeeds here, your network/CORS is fine and the issue is with the main app
 5. If it fails here too, check the browser console (F12) and share the error
@@ -32,9 +32,9 @@ The backend authentication system is **100% verified working**. All login endpoi
 ### Option 2: Direct Login on Main App
 1. Go to: `http://207.180.199.134/`
 2. Try **ONE** of these credential pairs:
-   - `admin@example.com` / `adminpass123`
-   - `admin@emrflex.local` / `adminpass123`  
-   - `testadmin@test.com` / `test123`
+   - `admin@example.com` / `<admin-password>`
+   - `admin@emrflex.local` / `<admin-password>`  
+   - `<test-email>` / `<test-password>`
 3. **Important:** Do **Ctrl+Shift+R** (or **Cmd+Shift+R** on Mac) to force a hard refresh first
 4. Make sure cookies are enabled in your browser
 
@@ -77,7 +77,7 @@ The following tests confirm the backend is working:
 # Admin account test
 curl -X POST http://207.180.199.134/api/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"admin@example.com","password":"adminpass123"}'
+  -d '{"email":"admin@example.com","password":"<admin-password>"}'
 
 # Response should be HTTP 200 with:
 {

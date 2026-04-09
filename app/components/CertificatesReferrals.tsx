@@ -8,10 +8,11 @@ interface CertificatesReferralsProps {
     patients: Patient[];
     visits: Visit[];
     config: AdminConfig;
+    currentDoctorName?: string;
     onIssueQuickDoc: (patientId: string, doc: { type: 'certificate' | 'referral', data: any }) => void;
 }
 
-export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ patients, visits, config, onIssueQuickDoc }) => {
+export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ patients, visits, config, currentDoctorName, onIssueQuickDoc }) => {
     const [activeTab, setActiveTab] = useState<'quick' | 'certificates' | 'referrals'>('quick');
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedDoc, setSelectedDoc] = useState<{ visit: Visit, patient: Patient, type: 'certificate' | 'referral' } | null>(null);
@@ -42,6 +43,7 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
         clinicalSummary: '',
         reasonForReferral: ''
     });
+    const resolvedDoctorName = (currentDoctorName || '').trim() || 'Medical Physician';
 
     const filteredQuickPatients = useMemo(() => {
         if (!quickPatientSearch) return [];
@@ -69,7 +71,7 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                     endDate: certData.endDate,
                     isFit: certData.isFit,
                     remarks: certData.remarks,
-                    doctorName: 'Medical Physician'
+                    doctorName: resolvedDoctorName
                 }
             });
         } else if (quickDocType === 'referral') {
@@ -88,7 +90,7 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                     urgency: refData.urgency,
                     clinicalSummary: refData.clinicalSummary,
                     reasonForReferral: refData.reasonForReferral,
-                    doctorName: 'Medical Physician'
+                    doctorName: resolvedDoctorName
                 }
             });
         }
@@ -110,7 +112,7 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
             date: now,
             visitType: 'Quick Document Preview',
             status: visits.find(v => v.patientId === selectedQuickPatient.id)?.status || VisitStatus.DOCTOR_COMPLETED,
-            assignedDoctorName: 'Medical Physician',
+            assignedDoctorName: resolvedDoctorName,
             medicalCertificate: quickDocType === 'certificate' ? {
                 id: `preview-cert-${Date.now()}`,
                 patientId: selectedQuickPatient.id,
@@ -122,7 +124,7 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                 endDate: certData.endDate,
                 isFit: certData.isFit,
                 remarks: certData.remarks,
-                doctorName: 'Medical Physician'
+                doctorName: resolvedDoctorName
             } : undefined,
             medicalReferral: quickDocType === 'referral' ? {
                 id: `preview-ref-${Date.now()}`,
@@ -137,7 +139,7 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                 urgency: refData.urgency,
                 clinicalSummary: refData.clinicalSummary,
                 reasonForReferral: refData.reasonForReferral,
-                doctorName: 'Medical Physician'
+                doctorName: resolvedDoctorName
             } : undefined,
         };
 
@@ -182,9 +184,9 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
 
     return (
         <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <h2 className="text-3xl font-black text-slate-800 tracking-tight uppercase tracking-widest">Medical Documentation</h2>
+                    <h2 className="text-3xl font-black tracking-tight text-slate-800">Medical Documentation</h2>
                     <p className="text-slate-500 font-medium">Issue quick documents or review history.</p>
                 </div>
                 {activeTab !== 'quick' && (
@@ -193,7 +195,7 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                         <input 
                             type="text" 
                             placeholder="Search history..." 
-                            className="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-2xl shadow-sm outline-none focus:ring-4 focus:ring-teal-50 transition-all font-bold"
+                            className="field-input w-full pl-12 pr-4 py-3 shadow-sm font-semibold"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
                         />
@@ -201,48 +203,57 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                 )}
             </div>
 
-            <div className="flex gap-2 p-1 bg-slate-100 rounded-2xl w-fit">
+            <div className="flex w-full flex-wrap gap-2 rounded-2xl bg-slate-100 p-1 md:w-fit" role="tablist" aria-label="Medical documentation sections">
                 <button 
+                    type="button"
                     onClick={() => setActiveTab('quick')}
-                    className={`px-8 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${activeTab === 'quick' ? 'bg-white text-teal-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                    className={`flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition-all ${activeTab === 'quick' ? 'bg-white text-teal-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                    role="tab"
+                    aria-selected={activeTab === 'quick'}
                 >
                     <Plus size={16} /> Quick Documents
                 </button>
                 <button 
+                    type="button"
                     onClick={() => setActiveTab('certificates')}
-                    className={`px-8 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${activeTab === 'certificates' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                    className={`flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition-all ${activeTab === 'certificates' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                    role="tab"
+                    aria-selected={activeTab === 'certificates'}
                 >
                     <FileText size={16} /> Certificates ({filteredCertificates.length})
                 </button>
                 <button 
+                    type="button"
                     onClick={() => setActiveTab('referrals')}
-                    className={`px-8 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${activeTab === 'referrals' ? 'bg-white text-teal-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                    className={`flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition-all ${activeTab === 'referrals' ? 'bg-white text-teal-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                    role="tab"
+                    aria-selected={activeTab === 'referrals'}
                 >
                     <ShieldAlert size={16} /> Referrals ({filteredReferrals.length})
                 </button>
             </div>
 
             {activeTab === 'quick' ? (
-                <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-xl min-h-[600px] flex flex-col md:flex-row gap-8">
-                    <div className="w-full md:w-1/3 space-y-8 border-r border-slate-100 pr-8">
+                <div className="flex min-h-[600px] flex-col gap-8 rounded-[40px] border border-slate-100 bg-white p-6 shadow-xl lg:flex-row lg:p-8">
+                    <div className="w-full space-y-8 lg:w-[340px] lg:border-r lg:border-slate-100 lg:pr-8">
                         <div className="flex items-center gap-4 mb-2">
                             <div className="bg-teal-50 p-3 rounded-2xl text-teal-600">
                                 <FileText size={24} />
                             </div>
                             <div>
-                                <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest">Quick Documents & Referrals</h3>
-                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">Generate medical certificates or referral letters independently of a clinical encounter.</p>
+                                <h3 className="text-xl font-black tracking-tight text-slate-800">Quick Documents & Referrals</h3>
+                                <p className="text-sm text-slate-500">Generate certificates or referral letters without opening a clinical encounter.</p>
                             </div>
                         </div>
 
                         <div className="space-y-4">
-                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Search & Select Patient</label>
+                            <label className="field-label">Search & select patient</label>
                             <div className="relative">
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                                 <input 
                                     type="text" 
                                     placeholder="Name, ID, or Phone..." 
-                                    className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-teal-50 transition-all font-bold text-sm"
+                                    className="field-input w-full pl-12 pr-4 py-4 text-sm font-semibold"
                                     value={quickPatientSearch}
                                     onChange={e => { setQuickPatientSearch(e.target.value); if(!e.target.value) setSelectedQuickPatient(null); }}
                                 />
@@ -250,13 +261,14 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                                     <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-2xl z-10 overflow-hidden">
                                         {filteredQuickPatients.map(p => (
                                             <button 
+                                                type="button"
                                                 key={p.id} 
                                                 onClick={() => { setSelectedQuickPatient(p); setQuickPatientSearch(p.fullName); }}
                                                 className="w-full p-4 text-left hover:bg-slate-50 flex items-center justify-between group transition-all"
                                             >
                                                 <div>
-                                                    <div className="font-black text-slate-800 uppercase text-xs">{p.fullName}</div>
-                                                    <div className="text-[10px] text-slate-400 font-bold">{p.patientNumber} | {p.nic}</div>
+                                                    <div className="text-sm font-black text-slate-800">{p.fullName}</div>
+                                                    <div className="text-xs text-slate-400 font-medium">{p.patientNumber} | {p.nic}</div>
                                                 </div>
                                                 <Plus size={16} className="text-slate-200 group-hover:text-teal-600" />
                                             </button>
@@ -269,23 +281,23 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                         {selectedQuickPatient && (
                             <div className="space-y-6 animate-in slide-in-from-left-4">
                                 <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
-                                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Patient Summary</h4>
+                                    <h4 className="app-kicker mb-3">Patient Summary</h4>
                                     <div className="space-y-1">
-                                        <div className="text-sm font-black text-slate-800 uppercase">{selectedQuickPatient.fullName}</div>
-                                        <div className="text-[10px] text-slate-500 font-bold">
+                                        <div className="text-sm font-black text-slate-800">{selectedQuickPatient.fullName}</div>
+                                        <div className="text-xs text-slate-500 font-medium">
                                             <span className="font-black text-slate-800">ID:</span> {selectedQuickPatient.id}
                                         </div>
-                                        <div className="text-[10px] text-slate-500 font-bold">
+                                        <div className="text-xs text-slate-500 font-medium">
                                             <span className="font-black text-slate-800">Age/Sex:</span> {selectedQuickPatient.dob} / {selectedQuickPatient.sex}
                                         </div>
-                                        <div className="text-[10px] text-slate-500 font-bold">
+                                        <div className="text-xs text-slate-500 font-medium">
                                             <span className="font-black text-slate-800">Allergies:</span> {selectedQuickPatient.allergies.length > 0 ? selectedQuickPatient.allergies.join(', ') : 'None'}
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-                                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                    <h4 className="app-kicker mb-3 flex items-center gap-2">
                                         <FileText size={14} /> Past Documents
                                     </h4>
                                     <div className="space-y-2">
@@ -294,27 +306,29 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                                                 .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                                                 .slice(0, 3)
                                                 .map(v => (
-                                                    <div key={v.id} className="text-[10px] font-bold text-slate-600 flex justify-between items-center p-2 bg-slate-50 rounded-xl">
+                                                    <div key={v.id} className="flex items-center justify-between rounded-xl bg-slate-50 p-2 text-xs font-medium text-slate-600">
                                                         <span>{v.medicalCertificate ? 'Certificate' : 'Referral'}</span>
                                                         <span>{new Date(v.date).toLocaleDateString('en-GB')}</span>
                                                     </div>
                                                 ))
                                         ) : (
-                                            <p className="text-[10px] text-slate-400 font-bold italic">No past documents found.</p>
+                                            <p className="text-xs italic text-slate-400">No past documents found.</p>
                                         )}
                                     </div>
                                 </div>
 
                                 <div className="flex flex-col gap-3">
                                     <button 
+                                        type="button"
                                         onClick={() => setQuickDocType('certificate')}
-                                        className={`w-full py-4 rounded-2xl border-2 transition-all font-black text-[10px] uppercase tracking-widest ${quickDocType === 'certificate' ? 'bg-blue-600 text-white border-blue-600 shadow-lg' : 'bg-blue-50 text-blue-600 border-transparent hover:bg-blue-100'}`}
+                                        className={`w-full rounded-2xl border-2 py-4 text-sm font-semibold transition-all ${quickDocType === 'certificate' ? 'border-blue-600 bg-blue-600 text-white shadow-lg' : 'border-transparent bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
                                     >
                                         + New Medical Certificate
                                     </button>
                                     <button 
+                                        type="button"
                                         onClick={() => setQuickDocType('referral')}
-                                        className={`w-full py-4 rounded-2xl border-2 transition-all font-black text-[10px] uppercase tracking-widest ${quickDocType === 'referral' ? 'bg-purple-50 text-purple-600 border-transparent hover:bg-purple-100' : 'bg-purple-50 text-purple-600 border-transparent hover:bg-purple-100'}`}
+                                        className={`w-full rounded-2xl border-2 py-4 text-sm font-semibold transition-all ${quickDocType === 'referral' ? 'border-purple-600 bg-purple-600 text-white shadow-lg' : 'border-transparent bg-purple-50 text-purple-600 hover:bg-purple-100'}`}
                                     >
                                         + New Referral Letter
                                     </button>
@@ -323,55 +337,55 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                         )}
                     </div>
 
-                    <div className="flex-1 flex flex-col items-center justify-center">
+                    <div className="flex flex-1 flex-col items-center justify-center">
                         {!selectedQuickPatient || !quickDocType ? (
                             <div className="text-center space-y-4 opacity-40">
                                 <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto">
                                     <FileText size={32} className="text-slate-400" />
                                 </div>
-                                <p className="text-slate-500 font-black uppercase text-[10px] tracking-widest">Select a patient and document type to begin.</p>
+                                <p className="text-sm font-medium text-slate-500">Select a patient and document type to begin.</p>
                             </div>
                         ) : (
                             <div className="w-full h-full flex flex-col animate-in fade-in zoom-in-95">
                                 <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-                                    <h4 className="text-sm font-black text-blue-600 uppercase tracking-widest">
+                                    <h4 className="text-base font-black tracking-tight text-blue-600">
                                         {quickDocType === 'certificate' ? 'Medical Certificate (Sick Leave)' : 'Referral Letter'}
                                     </h4>
-                                    <button onClick={() => setQuickDocType(null)} className="text-slate-400 hover:text-red-500"><X size={20}/></button>
+                                    <button type="button" onClick={() => setQuickDocType(null)} className="btn-ghost px-2 py-2 text-slate-400 hover:bg-red-50 hover:text-red-500" aria-label="Close quick document form"><X size={20}/></button>
                                 </div>
 
                                 <div className="flex-1 overflow-y-auto space-y-6 pr-2 scrollbar-hide">
                                     {quickDocType === 'certificate' ? (
                                         <div className="space-y-6">
-                                            <div className="grid grid-cols-3 gap-4">
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black uppercase text-slate-400">Examination Date</label>
-                                                    <input type="date" className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-blue-50" value={certData.examinationDate} onChange={e => setCertData({...certData, examinationDate: e.target.value})} />
+                                                    <label className="field-label">Examination date</label>
+                                                    <input type="date" className="field-input w-full p-4 text-sm font-semibold" value={certData.examinationDate} onChange={e => setCertData({...certData, examinationDate: e.target.value})} />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black uppercase text-slate-400">Start Date</label>
-                                                    <input type="date" className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-blue-50" value={certData.startDate} onChange={e => setCertData({...certData, startDate: e.target.value})} />
+                                                    <label className="field-label">Start date</label>
+                                                    <input type="date" className="field-input w-full p-4 text-sm font-semibold" value={certData.startDate} onChange={e => setCertData({...certData, startDate: e.target.value})} />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black uppercase text-slate-400">End Date</label>
-                                                    <input type="date" className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-blue-50" value={certData.endDate} onChange={e => setCertData({...certData, endDate: e.target.value})} />
+                                                    <label className="field-label">End date</label>
+                                                    <input type="date" className="field-input w-full p-4 text-sm font-semibold" value={certData.endDate} onChange={e => setCertData({...certData, endDate: e.target.value})} />
                                                 </div>
                                             </div>
                                             <div className="space-y-2">
-                                                <label className="text-[10px] font-black uppercase text-slate-400">Reason/Diagnosis</label>
-                                                <input type="text" className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-blue-50" placeholder="e.g. Acute viral fever" value={certData.diagnosis} onChange={e => setCertData({...certData, diagnosis: e.target.value})} />
+                                                <label className="field-label">Reason / Diagnosis</label>
+                                                <input type="text" className="field-input w-full p-4 text-sm font-semibold" placeholder="e.g. Acute viral fever" value={certData.diagnosis} onChange={e => setCertData({...certData, diagnosis: e.target.value})} />
                                             </div>
                                             <div className="space-y-2">
-                                                <label className="text-[10px] font-black uppercase text-slate-400">Additional Notes</label>
-                                                <textarea className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-blue-50 h-32" placeholder="e.g. No COVID Contact History" value={certData.remarks} onChange={e => setCertData({...certData, remarks: e.target.value})} />
+                                                <label className="field-label">Additional notes</label>
+                                                <textarea className="field-input h-32 w-full p-4 text-sm font-medium" placeholder="e.g. No COVID Contact History" value={certData.remarks} onChange={e => setCertData({...certData, remarks: e.target.value})} />
                                             </div>
                                         </div>
                                     ) : (
                                         <div className="space-y-6">
-                                            <div className="grid grid-cols-2 gap-4">
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black uppercase text-slate-400">Salutation</label>
-                                                    <select className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-purple-50 appearance-none" value={refData.salutation} onChange={e => setRefData({...refData, salutation: e.target.value})}>
+                                                    <label className="field-label">Salutation</label>
+                                                    <select className="field-input w-full appearance-none p-4 text-sm font-semibold" value={refData.salutation} onChange={e => setRefData({...refData, salutation: e.target.value})}>
                                                         <option>Dear colleague</option>
                                                         <option>Dear Sir</option>
                                                         <option>Dear Madam</option>
@@ -381,43 +395,43 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                                                     </select>
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black uppercase text-slate-400">Referred Doctor Name</label>
-                                                    <input type="text" className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-purple-50" placeholder="e.g. Dr. John Doe" value={refData.referredDoctorName} onChange={e => setRefData({...refData, referredDoctorName: e.target.value})} />
+                                                    <label className="field-label">Referred doctor name</label>
+                                                    <input type="text" className="field-input w-full p-4 text-sm font-semibold" placeholder="e.g. Dr. John Doe" value={refData.referredDoctorName} onChange={e => setRefData({...refData, referredDoctorName: e.target.value})} />
                                                 </div>
                                             </div>
-                                            <div className="grid grid-cols-2 gap-4">
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black uppercase text-slate-400">To Specialist/Department</label>
-                                                    <input type="text" className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-purple-50" placeholder="e.g. Cardiologist" value={refData.referredTo} onChange={e => setRefData({...refData, referredTo: e.target.value})} />
+                                                    <label className="field-label">To specialist / department</label>
+                                                    <input type="text" className="field-input w-full p-4 text-sm font-semibold" placeholder="e.g. Cardiologist" value={refData.referredTo} onChange={e => setRefData({...refData, referredTo: e.target.value})} />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black uppercase text-slate-400">To Facility/Hospital</label>
-                                                    <input type="text" className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-purple-50" placeholder="e.g. General Hospital" value={refData.facility} onChange={e => setRefData({...refData, facility: e.target.value})} />
+                                                    <label className="field-label">To facility / hospital</label>
+                                                    <input type="text" className="field-input w-full p-4 text-sm font-semibold" placeholder="e.g. General Hospital" value={refData.facility} onChange={e => setRefData({...refData, facility: e.target.value})} />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black uppercase text-slate-400">Reason for Referral</label>
-                                                    <input type="text" className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-purple-50" placeholder="e.g. Acute chest pain" value={refData.reasonForReferral} onChange={e => setRefData({...refData, reasonForReferral: e.target.value})} />
+                                                    <label className="field-label">Reason for referral</label>
+                                                    <input type="text" className="field-input w-full p-4 text-sm font-semibold" placeholder="e.g. Acute chest pain" value={refData.reasonForReferral} onChange={e => setRefData({...refData, reasonForReferral: e.target.value})} />
                                                 </div>
                                             </div>
                                             <div className="space-y-2">
-                                                <label className="text-[10px] font-black uppercase text-slate-400">Urgency</label>
-                                                <select className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-purple-50 appearance-none" value={refData.urgency} onChange={e => setRefData({...refData, urgency: e.target.value as 'Routine' | 'Urgent'})}>
+                                                <label className="field-label">Urgency</label>
+                                                <select className="field-input w-full appearance-none p-4 text-sm font-semibold" value={refData.urgency} onChange={e => setRefData({...refData, urgency: e.target.value as 'Routine' | 'Urgent'})}>
                                                     <option value="Routine">Routine</option>
                                                     <option value="Urgent">Urgent</option>
                                                 </select>
                                             </div>
                                             <div className="space-y-2">
-                                                <label className="text-[10px] font-black uppercase text-slate-400">Clinical Notes for Specialist</label>
-                                                <textarea className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-purple-50 h-32" placeholder="e.g. ECG - ST Depressions (I, II, IV)" value={refData.clinicalSummary} onChange={e => setRefData({...refData, clinicalSummary: e.target.value})} />
+                                                <label className="field-label">Clinical notes for specialist</label>
+                                                <textarea className="field-input h-32 w-full p-4 text-sm font-medium" placeholder="e.g. ECG - ST Depressions (I, II, IV)" value={refData.clinicalSummary} onChange={e => setRefData({...refData, clinicalSummary: e.target.value})} />
                                             </div>
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="mt-8 flex justify-end gap-4 border-t border-slate-100 pt-6">
-                                    <button onClick={() => setQuickDocType(null)} className="px-8 py-3 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all">Cancel</button>
-                                    <button onClick={handleQuickPreview} className="px-8 py-3 bg-slate-200 text-slate-700 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-300 transition-all">Preview & Print</button>
-                                    <button onClick={handleIssue} className="px-8 py-3 bg-blue-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg active:scale-95">Save to Record</button>
+                                <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+                                    <button type="button" onClick={() => setQuickDocType(null)} className="btn-secondary">Cancel</button>
+                                    <button type="button" onClick={handleQuickPreview} className="btn-secondary bg-slate-200 text-slate-700 hover:bg-slate-300">Preview & Print</button>
+                                    <button type="button" onClick={handleIssue} className="btn-primary bg-blue-600 hover:bg-blue-700">Save to Record</button>
                                 </div>
                             </div>
                         )}
@@ -434,25 +448,26 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                                             <FileText size={24} />
                                         </div>
                                         <div className="text-right">
-                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">{new Date(visit.date).toLocaleDateString('en-GB')}</span>
-                                            <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-full ${cert.isFit ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
+                                            <span className="block text-xs font-medium text-slate-400">{new Date(visit.date).toLocaleDateString('en-GB')}</span>
+                                            <span className={cert.isFit ? 'badge-success' : 'badge-danger'}>
                                                 {cert.isFit ? 'Fit' : 'Unfit'}
                                             </span>
                                         </div>
                                     </div>
-                                    <h3 className="text-lg font-black text-slate-800 tracking-tight mb-1 uppercase truncate">{patient.fullName}</h3>
-                                    <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold mb-4">
+                                    <h3 className="mb-1 truncate text-lg font-black tracking-tight text-slate-800">{patient.fullName}</h3>
+                                    <div className="mb-4 flex items-center gap-2 text-xs font-medium text-slate-400">
                                         <User size={12} /> {patient.patientNumber}
                                         <span className="text-slate-200">|</span>
                                         <Calendar size={12} /> {cert.startDate} to {cert.endDate}
                                     </div>
                                     <div className="bg-slate-50 p-3 rounded-xl mb-6">
-                                        <span className="text-[8px] font-black text-slate-400 uppercase block mb-1">Diagnosis</span>
+                                        <span className="mb-1 block text-xs font-medium text-slate-400">Diagnosis</span>
                                         <p className="text-xs font-bold text-slate-700 truncate">{cert.diagnosis}</p>
                                     </div>
                                     <button 
+                                        type="button"
                                         onClick={() => setSelectedDoc({ visit, patient, type: 'certificate' })}
-                                        className="w-full py-3 bg-slate-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black transition-all active:scale-95"
+                                        className="btn-primary w-full justify-center bg-slate-900 hover:bg-black"
                                     >
                                         <Eye size={16} /> View & Reprint
                                     </button>
@@ -475,25 +490,26 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
                                             <ShieldAlert size={24} />
                                         </div>
                                         <div className="text-right">
-                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">{new Date(visit.date).toLocaleDateString('en-GB')}</span>
-                                            <span className="text-[8px] font-black uppercase px-2 py-0.5 bg-teal-50 text-teal-600 rounded-full">
+                                            <span className="block text-xs font-medium text-slate-400">{new Date(visit.date).toLocaleDateString('en-GB')}</span>
+                                            <span className="badge-info">
                                                 {referral.specialty || 'General'}
                                             </span>
                                         </div>
                                     </div>
-                                    <h3 className="text-lg font-black text-slate-800 tracking-tight mb-1 uppercase truncate">{patient.fullName}</h3>
-                                    <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold mb-4">
+                                    <h3 className="mb-1 truncate text-lg font-black tracking-tight text-slate-800">{patient.fullName}</h3>
+                                    <div className="mb-4 flex items-center gap-2 text-xs font-medium text-slate-400">
                                         <User size={12} /> {patient.patientNumber}
                                         <span className="text-slate-200">|</span>
                                         <span className="truncate">To: {referral.referredDoctorName || referral.referredTo || 'Specialist'}</span>
                                     </div>
                                     <div className="bg-slate-50 p-3 rounded-xl mb-6">
-                                        <span className="text-[8px] font-black text-slate-400 uppercase block mb-1">Reason</span>
+                                        <span className="mb-1 block text-xs font-medium text-slate-400">Reason</span>
                                         <p className="text-xs font-bold text-slate-700 truncate">{referral.reasonForReferral}</p>
                                     </div>
                                     <button 
+                                        type="button"
                                         onClick={() => setSelectedDoc({ visit, patient, type: 'referral' })}
-                                        className="w-full py-3 bg-slate-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black transition-all active:scale-95"
+                                        className="btn-primary w-full justify-center bg-slate-900 hover:bg-black"
                                     >
                                         <Eye size={16} /> View & Reprint
                                     </button>
@@ -513,16 +529,16 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
 
             {selectedDoc && (
                 <div className="fixed inset-0 z-50 bg-slate-900/95 flex flex-col h-screen overflow-hidden backdrop-blur-md animate-in fade-in duration-300 no-print">
-                    <div className="bg-white p-5 shadow-2xl flex justify-between items-center border-b border-slate-100">
+                    <div className="flex items-center justify-between border-b border-slate-100 bg-white p-5 shadow-2xl">
                         <div className="flex items-center gap-3">
                             <div className="bg-teal-600 p-2 rounded-xl text-white shadow-lg">
                                 <Printer size={24} />
                             </div>
-                            <h2 className="text-xl font-black text-slate-800 tracking-tight uppercase tracking-widest">Document Preview</h2>
+                            <h2 className="text-xl font-black tracking-tight text-slate-800">Document Preview</h2>
                         </div>
                         <div className="flex gap-4">
-                            <button onClick={() => setSelectedDoc(null)} className="px-8 py-2.5 border-2 border-slate-200 rounded-2xl font-black text-slate-500 hover:bg-slate-50 transition-all">Dismiss</button>
-                            <button onClick={() => window.print()} className="px-12 py-2.5 bg-teal-600 text-white rounded-2xl flex items-center gap-3 font-black shadow-xl hover:bg-teal-700 transition-all active:scale-95">
+                            <button type="button" onClick={() => setSelectedDoc(null)} className="btn-secondary">Dismiss</button>
+                            <button type="button" onClick={() => window.print()} className="btn-primary bg-teal-600 hover:bg-teal-700">
                                 <Printer size={24} /> Print
                             </button>
                         </div>
@@ -537,16 +553,16 @@ export const CertificatesReferrals: React.FC<CertificatesReferralsProps> = ({ pa
 
             {quickPreviewDoc && (
                 <div className="fixed inset-0 z-50 bg-slate-900/95 flex flex-col h-screen overflow-hidden backdrop-blur-md animate-in fade-in duration-300 no-print">
-                    <div className="bg-white p-5 shadow-2xl flex justify-between items-center border-b border-slate-100">
+                    <div className="flex items-center justify-between border-b border-slate-100 bg-white p-5 shadow-2xl">
                         <div className="flex items-center gap-3">
                             <div className="bg-teal-600 p-2 rounded-xl text-white shadow-lg">
                                 <Printer size={24} />
                             </div>
-                            <h2 className="text-xl font-black text-slate-800 tracking-tight uppercase tracking-widest">Quick Document Preview</h2>
+                            <h2 className="text-xl font-black tracking-tight text-slate-800">Quick Document Preview</h2>
                         </div>
                         <div className="flex gap-4">
-                            <button onClick={() => setQuickPreviewDoc(null)} className="px-8 py-2.5 border-2 border-slate-200 rounded-2xl font-black text-slate-500 hover:bg-slate-50 transition-all">Dismiss</button>
-                            <button onClick={() => window.print()} className="px-12 py-2.5 bg-teal-600 text-white rounded-2xl flex items-center gap-3 font-black shadow-xl hover:bg-teal-700 transition-all active:scale-95">
+                            <button type="button" onClick={() => setQuickPreviewDoc(null)} className="btn-secondary">Dismiss</button>
+                            <button type="button" onClick={() => window.print()} className="btn-primary bg-teal-600 hover:bg-teal-700">
                                 <Printer size={24} /> Print
                             </button>
                         </div>

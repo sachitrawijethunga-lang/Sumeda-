@@ -28,7 +28,6 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
         return Array.from(new Set([...INVESTIGATION_CATALOG, ...fromConfig].map(item => item.trim()).filter(Boolean)));
     }, [config.investigationCatalog]);
 
-    const allowedInvestigationSet = useMemo(() => new Set(allowedInvestigations), [allowedInvestigations]);
     const {
         searchTerm,
         setSearchTerm,
@@ -72,11 +71,6 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
         setEntryError(null);
         if (!selectedTest) {
             setEntryError('Please select an investigation test.');
-            return;
-        }
-
-        if (!allowedInvestigationSet.has(selectedTest)) {
-            setEntryError('Please select a valid investigation from the approved catalog.');
             return;
         }
 
@@ -143,7 +137,7 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
 
     return (
         <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
-            <h3 className="text-xs font-black text-teal-700 mb-8 border-b border-slate-50 pb-4 flex items-center gap-2 uppercase tracking-widest">
+            <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-teal-700">
                 <FlaskConical size={20} /> Patient Investigations (Brought)
             </h3>
             <div className="flex flex-col gap-6 mb-8">
@@ -153,7 +147,7 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
                     </div>
                 )}
                 <div className="w-full">
-                    <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-widest">Select Investigation</label>
+                    <label className="field-label">Select investigation</label>
                     <SearchableSelect 
                         options={investigationOptions}
                         value={selectedTest}
@@ -172,10 +166,10 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
                 )}
 
                 <div className="w-full md:w-72">
-                    <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-widest">Date Conducted</label>
+                    <label className="field-label">Date conducted</label>
                     <input
                         type="date"
-                        className="w-full border-2 border-slate-100 rounded-2xl p-3 h-[48px] focus:ring-4 focus:ring-teal-50 outline-none transition-all font-bold text-slate-700"
+                        className="field-input h-[48px] px-3 py-3 font-semibold text-slate-700"
                         value={conductedDate}
                         onChange={(e) => setConductedDate(e.target.value)}
                         max={new Date().toISOString().split('T')[0]}
@@ -186,15 +180,15 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
                     <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 animate-in zoom-in-95 duration-200">
                         <div className="flex items-center gap-2 mb-4">
                             <ClipboardList size={18} className="text-teal-600" />
-                            <h4 className="text-xs font-black text-slate-700 uppercase tracking-widest">{activeTemplate.name} Template</h4>
+                            <h4 className="text-sm font-black text-slate-700">{activeTemplate.name} template</h4>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             {activeTemplate.fields.map(field => (
                                 <div key={field.name} className="space-y-1">
-                                    <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest">{field.name} {field.unit && `(${field.unit})`}</label>
+                                    <label className="field-label">{field.name} {field.unit && `(${field.unit})`}</label>
                                     <input 
                                         type="text"
-                                        className="w-full border-2 border-white rounded-xl p-2 text-sm font-bold outline-none focus:border-teal-500 transition-all shadow-sm"
+                                        className="field-input border-white px-3 py-2 text-sm font-semibold shadow-sm"
                                         value={templateValues[field.name] || ''}
                                         onChange={e => setTemplateValues({...templateValues, [field.name]: e.target.value})}
                                     />
@@ -205,7 +199,7 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
                             <button 
                                 type="button" 
                                 onClick={addLabResult}
-                                className="bg-teal-600 text-white px-8 py-3 rounded-2xl font-black shadow-lg hover:bg-teal-700 transition-all active:scale-95 flex items-center gap-2"
+                                className="btn-primary px-8 py-3"
                             >
                                 <Plus size={18} /> Add {activeTemplate.name}
                             </button>
@@ -214,10 +208,10 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
                 ) : selectedTest ? (
                     <div className="flex flex-col md:flex-row gap-4 animate-in slide-in-from-top-2 duration-200">
                         <div className="flex-1">
-                            <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-widest">Result / Value</label>
+                            <label className="field-label">Result / Value</label>
                             <input 
                                 type="text" 
-                                className="w-full border-2 border-slate-100 rounded-2xl p-3 h-[48px] focus:ring-4 focus:ring-teal-50 outline-none transition-all font-bold text-slate-700" 
+                                className="field-input h-[48px] px-3 py-3 font-semibold text-slate-700" 
                                 placeholder="e.g. 110 mg/dL" 
                                 value={testValue} 
                                 onChange={e => setTestValue(e.target.value)} 
@@ -227,7 +221,7 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
                             <button 
                                 type="button" 
                                 onClick={addLabResult} 
-                                className="bg-teal-600 text-white p-3 rounded-2xl hover:bg-teal-700 flex items-center justify-center gap-2 px-8 h-[48px] font-black shadow-lg transition-all active:scale-95"
+                                className="btn-primary h-[48px] px-8"
                             >
                                 <Plus size={18} /> Record
                             </button>
@@ -240,18 +234,18 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
                 {Object.entries(groupedResults).map(([group, results]) => (
                     <div key={group} className="space-y-3">
                         <div className="flex justify-between items-center border-b border-slate-50 pb-1">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{group}</h4>
+                            <h4 className="text-sm font-semibold text-slate-600">{group}</h4>
                             {group !== 'Individual Tests' && (
-                                <button type="button" onClick={() => removeGroupedResults(group)} className="text-[9px] font-black text-red-400 uppercase hover:text-red-600 transition-colors">Remove Group</button>
+                                <button type="button" onClick={() => removeGroupedResults(group)} className="btn-ghost px-2 py-2 text-red-500 hover:bg-red-50 hover:text-red-600">Remove group</button>
                             )}
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             {(results as InvestigationResult[]).map((res, idx) => (
                                 <div key={idx} className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 group hover:bg-white hover:shadow-md transition-all">
                                     <div>
-                                        <div className="font-black text-slate-400 text-[8px] uppercase tracking-widest mb-0.5">{res.testName}</div>
-                                        <div className="text-sm font-black text-teal-700 tracking-tight">{res.value} <span className="text-[10px] text-slate-400 font-medium">{res.unit}</span></div>
-                                        <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1">Conducted: {(res.conductedDate || res.date || '').split('T')[0]}</div>
+                                        <div className="text-sm font-black text-slate-700">{res.testName}</div>
+                                        <div className="text-sm font-black text-teal-700 tracking-tight">{res.value} <span className="text-xs font-medium text-slate-400">{res.unit}</span></div>
+                                        <div className="mt-1 text-xs text-slate-400">Conducted: {(res.conductedDate || res.date || '').split('T')[0]}</div>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button 
@@ -261,11 +255,11 @@ export const InvestigationEntry: React.FC<InvestigationEntryProps> = ({
                                                 newResults[investigationResults.indexOf(res)].isAbnormal = !res.isAbnormal;
                                                 setInvestigationResults(newResults);
                                             }}
-                                            className={`text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-md transition-colors ${res.isAbnormal ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+                                            className={res.isAbnormal ? 'badge-danger' : 'badge-muted'}
                                         >
                                             {res.isAbnormal ? 'Abnormal' : 'Normal'}
                                         </button>
-                                        <button type="button" onClick={() => removeLabResult(investigationResults.indexOf(res))} className="text-slate-200 hover:text-red-500 transition-colors p-1">
+                                        <button type="button" onClick={() => removeLabResult(investigationResults.indexOf(res))} className="btn-ghost px-2 py-2 text-slate-400 hover:bg-red-50 hover:text-red-500" aria-label={`Remove ${res.testName}`}>
                                             <Trash2 size={16} />
                                         </button>
                                     </div>

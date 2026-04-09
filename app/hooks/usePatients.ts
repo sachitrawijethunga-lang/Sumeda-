@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Patient } from '../types';
+import { dispatchSessionExpired } from '../utils/authEvents';
 
 type ApiValidationDetail = {
     field?: string;
@@ -106,6 +107,12 @@ export const usePatients = (isAuthenticated: boolean, refreshToken: number = 0) 
             const response = await fetch(`/api/fhir/Patient?limit=${pageSize}&offset=${nextOffset}&includeVoided=false`, {
                 credentials: 'include'
             });
+            if (response.status === 401) {
+                setPatients([]);
+                setHasMorePatients(false);
+                dispatchSessionExpired({ message: 'Your session expired while loading patients. Please sign in again.' });
+                return;
+            }
             if (!response.ok) {
                 throw new Error(`Failed to load patients (${response.status}).`);
             }
@@ -171,6 +178,9 @@ export const usePatients = (isAuthenticated: boolean, refreshToken: number = 0) 
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while creating a patient. Please sign in again.' });
+            }
             let message = `Failed to create patient (${response.status}).`;
             let details: ApiValidationDetail[] | undefined;
             try {
@@ -214,6 +224,9 @@ export const usePatients = (isAuthenticated: boolean, refreshToken: number = 0) 
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while updating a patient. Please sign in again.' });
+            }
             let message = `Failed to update patient (${response.status}).`;
             let details: ApiValidationDetail[] | undefined;
             try {
@@ -264,6 +277,9 @@ export const usePatients = (isAuthenticated: boolean, refreshToken: number = 0) 
         });
 
         if (!response.ok) {
+            if (response.status === 401) {
+                dispatchSessionExpired({ message: 'Your session expired while voiding a patient. Please sign in again.' });
+            }
             let message = `Failed to void patient (${response.status}).`;
             try {
                 const payload = await response.json();

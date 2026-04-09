@@ -12,9 +12,9 @@ interface FormFieldProps {
 export const FormField: React.FC<FormFieldProps> = ({ label, error, children, className = "" }) => {
     return (
         <div className={className}>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{label}</label>
+            <label className="field-label">{label}</label>
             {children}
-            {error && <div className="text-red-500 text-[10px] mt-1 font-bold flex items-center gap-1"><AlertCircle size={12}/> {error}</div>}
+            {error && <div className="mt-1 flex items-center gap-1 text-xs font-semibold text-red-600"><AlertCircle size={12}/> {error}</div>}
         </div>
     );
 };

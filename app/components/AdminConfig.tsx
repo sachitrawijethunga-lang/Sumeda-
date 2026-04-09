@@ -5,9 +5,11 @@ import { AutocompleteCatalogManager as CatalogManager } from './AutocompleteCata
 import { DrugGroupsConfig } from './DrugGroupsConfig';
 import { StaffCodeManager } from './StaffCodeManager';
 import { StaffAccessManager } from './StaffAccessManager';
+import { PatientAccessManager } from './PatientAccessManager';
 import { DiscrepancyApprovalManager } from './DiscrepancyApprovalManager';
 import { AdminFormularyManager } from './AdminFormularyManager';
 import { VoidedPatientsManager } from './VoidedPatientsManager';
+import { applyVisibleVitalsDependencyRules } from '../lib/admin-config.ts';
 
 interface AdminConfigProps {
     config: AdminConfigType;
@@ -32,7 +34,7 @@ interface ToggleItemProps {
 
 const ConfigSection: React.FC<ConfigSectionProps> = ({ title, icon: Icon, children }) => (
     <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
-        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-slate-50 pb-4">
+        <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-slate-600">
             <Icon size={18} className="text-teal-600" /> {title}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -50,14 +52,21 @@ const ToggleItem: React.FC<ToggleItemProps> = ({ label, active, onClick }) => (
         }}
         className={`flex items-center justify-between p-4 rounded-2xl border-2 transition-all ${active ? 'border-teal-500 bg-teal-50/30 text-teal-900' : 'border-slate-100 text-slate-400 hover:border-slate-200'}`}
     >
-        <span className="text-xs font-black uppercase tracking-widest">{label}</span>
+        <span className="text-sm font-semibold">{label}</span>
         <div className={`w-10 h-5 rounded-full relative transition-all ${active ? 'bg-teal-500' : 'bg-slate-200'}`}>
             <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${active ? 'right-1' : 'left-1'}`} />
         </div>
     </button>
 );
 
-export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugStocks, doctors, isAdmin, canReadConfig }) => {
+export const AdminConfig: React.FC<AdminConfigProps> = ({ config: initialConfig, onSave, drugStocks, doctors, isAdmin, canReadConfig }) => {
+    const [config, setConfig] = React.useState<AdminConfigType>(initialConfig);
+    const [isSaving, setIsSaving] = React.useState(false);
+
+    React.useEffect(() => {
+        setConfig(initialConfig);
+    }, [initialConfig]);
+
     const analyticsDisplaySettings = {
         showTotalRevenue: true,
         showTotalProfit: true,
@@ -84,11 +93,23 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
         ...(config.queueSettings || {})
     };
 
-    const saveConfig = async (nextConfig: AdminConfigType) => {
+    const hasUnsavedChanges = JSON.stringify(config) !== JSON.stringify(initialConfig);
+
+    const saveConfig = (nextConfig: AdminConfigType) => {
+        setConfig(nextConfig);
+    };
+
+    const persistConfig = async () => {
+        if (!hasUnsavedChanges) return;
         const mainScrollContainer = document.querySelector('main.overflow-auto') as HTMLElement | null;
         const previousContainerScrollTop = mainScrollContainer?.scrollTop ?? 0;
 
-        await onSave(nextConfig);
+        setIsSaving(true);
+        try {
+            await onSave(config);
+        } finally {
+            setIsSaving(false);
+        }
 
         if (mainScrollContainer) {
             requestAnimationFrame(() => {
@@ -97,13 +118,19 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
         }
     };
 
+    const discardChanges = () => {
+        setConfig(initialConfig);
+    };
+
     const handleToggleVitals = async (field: keyof AdminConfigType['visibleVitals']) => {
+        const nextVisibleVitals = applyVisibleVitalsDependencyRules({
+            ...config.visibleVitals,
+            [field]: !config.visibleVitals[field]
+        });
+
         await saveConfig({
             ...config,
-            visibleVitals: {
-                ...config.visibleVitals,
-                [field]: !config.visibleVitals[field]
-            }
+            visibleVitals: nextVisibleVitals
         });
     };
 
@@ -174,8 +201,25 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
                     <Settings size={32} />
                 </div>
                 <div>
-                    <h2 className="text-3xl font-black text-slate-800 tracking-tight uppercase tracking-widest">System Configuration</h2>
+                    <h2 className="text-3xl font-black tracking-tight text-slate-800">System Configuration</h2>
                     <p className="text-slate-500 font-medium">Customize clinical workflows and documentation standards.</p>
+                </div>
+            </div>
+
+            <div className="sticky top-3 z-20 flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white/95 p-4 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <div className="text-sm font-semibold text-slate-900">Configuration changes stay local until you save.</div>
+                    <div className="text-sm text-slate-500">
+                        {hasUnsavedChanges ? 'You have unsaved updates ready to apply.' : 'No pending changes.'}
+                    </div>
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <button type="button" onClick={discardChanges} disabled={!hasUnsavedChanges || isSaving} className="btn-secondary">
+                        Discard changes
+                    </button>
+                    <button type="button" onClick={() => void persistConfig()} disabled={!hasUnsavedChanges || isSaving} className="btn-primary">
+                        {isSaving ? 'Saving...' : 'Save changes'}
+                    </button>
                 </div>
             </div>
 
@@ -266,12 +310,12 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
             <ConfigSection title="Vitals Thresholds" icon={Activity}>
                 {Object.entries(config.vitalsThresholds || {}).map(([key, value]) => (
                     <div key={key} className="flex flex-col gap-2 p-4 border border-slate-100 rounded-2xl bg-slate-50/30">
-                        <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{key.replace(/([A-Z])/g, ' $1')}</span>
+                        <span className="text-xs font-semibold text-slate-500">{key.replace(/([A-Z])/g, ' $1')}</span>
                         <input 
                             type="number" 
                             min="0"
                             step="0.1"
-                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-black outline-none focus:ring-2 focus:ring-teal-500"
+                            className="field-input px-3 py-2 font-semibold"
                             value={value}
                             onChange={(e) => {
                                 saveConfig({
@@ -321,7 +365,7 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
 
             {canReadConfig ? (
                 <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-slate-50 pb-4">
+                    <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-slate-600">
                         <Key size={18} className="text-teal-600" /> Staff Registration Codes (Server-Side Managed)
                     </h3>
                     {isAdmin ? <StaffCodeManager /> : <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-500">Staff registration code management is available to administrators only.</div>}
@@ -330,10 +374,19 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
 
             {canReadConfig ? (
                 <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-slate-50 pb-4">
+                    <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-slate-600">
                         <User size={18} className="text-teal-600" /> Staff Access Control
                     </h3>
                     {isAdmin ? <StaffAccessManager /> : <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-500">Staff access control is available to administrators only.</div>}
+                </div>
+            ) : null}
+
+            {canReadConfig ? (
+                <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
+                    <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-slate-600">
+                        <User size={18} className="text-teal-600" /> Patient Portal Access Control
+                    </h3>
+                    {isAdmin ? <PatientAccessManager /> : <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-500">Patient access control is available to administrators only.</div>}
                 </div>
             ) : null}
 
@@ -384,12 +437,12 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
 
             <ConfigSection title="Queue Policy Settings" icon={Clock}>
                 <div className="flex flex-col gap-2 p-4 border border-slate-100 rounded-2xl bg-slate-50/30">
-                    <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Consultation Minutes per Patient</span>
+                    <span className="text-xs font-semibold text-slate-500">Consultation Minutes per Patient</span>
                     <input
                         type="number"
                         min="3"
                         max="120"
-                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-black outline-none focus:ring-2 focus:ring-teal-500"
+                        className="field-input px-3 py-2 font-semibold"
                         value={queueSettings.consultationMinutes}
                         onChange={(e) => {
                             saveConfig({
@@ -403,12 +456,12 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
                     />
                 </div>
                 <div className="flex flex-col gap-2 p-4 border border-slate-100 rounded-2xl bg-slate-50/30">
-                    <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Late Arrival Grace (Minutes)</span>
+                    <span className="text-xs font-semibold text-slate-500">Late Arrival Grace (Minutes)</span>
                     <input
                         type="number"
                         min="0"
                         max="180"
-                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-black outline-none focus:ring-2 focus:ring-teal-500"
+                        className="field-input px-3 py-2 font-semibold"
                         value={queueSettings.lateGraceMinutes}
                         onChange={(e) => {
                             saveConfig({
@@ -424,7 +477,7 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
             </ConfigSection>
 
             <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
-                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-slate-50 pb-4">
+                <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-slate-600">
                     <Shield size={18} className="text-teal-600" /> Patient Identity Review Queue
                 </h3>
                 <DiscrepancyApprovalManager />
@@ -432,7 +485,7 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
 
             {isAdmin ? (
                 <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-slate-50 pb-4">
+                    <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-slate-600">
                         <Shield size={18} className="text-teal-600" /> Voided Patient Records
                     </h3>
                     <VoidedPatientsManager />
@@ -453,12 +506,12 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
             <ConfigSection title="Standard Doctor Charges" icon={Settings}>
                 {doctors.map((doctor) => (
                     <div key={doctor} className="flex flex-col gap-2 p-4 border border-slate-100 rounded-2xl bg-slate-50/30">
-                        <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{doctor}</span>
+                        <span className="text-xs font-semibold text-slate-500">{doctor}</span>
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-slate-400">LKR</span>
                             <input 
                                 type="number" 
-                                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-black outline-none focus:ring-2 focus:ring-teal-500"
+                                className="field-input px-3 py-2 font-semibold"
                                 value={config.doctorCharges?.[doctor] || 0}
                                 onChange={(e) => {
                                     saveConfig({
@@ -476,14 +529,14 @@ export const AdminConfig: React.FC<AdminConfigProps> = ({ config, onSave, drugSt
             </ConfigSection>
 
             <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
-                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-slate-50 pb-4">
+                <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-slate-600">
                     <Pill size={18} className="text-teal-600" /> Drug Groups (Prescription Templates)
                 </h3>
-                <DrugGroupsConfig config={config} onSave={onSave} drugStocks={drugStocks} />
+                <DrugGroupsConfig config={config} onSave={saveConfig} drugStocks={drugStocks} />
             </div>
 
             <div className="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
-                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-slate-50 pb-4">
+                <h3 className="mb-8 flex items-center gap-2 border-b border-slate-50 pb-4 text-sm font-semibold text-slate-600">
                     <Pill size={18} className="text-teal-600" /> Local Pharmacy Formulary (Master Catalog Filter)
                 </h3>
                 <AdminFormularyManager />

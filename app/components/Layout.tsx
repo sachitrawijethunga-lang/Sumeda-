@@ -26,6 +26,7 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ role, onLogout, currentView, onChangeView, children, userName }) => {
     const [now, setNow] = useState(new Date());
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const profileRoleTitle = useMemo(() => {
         switch (role) {
@@ -94,27 +95,38 @@ export const Layout: React.FC<LayoutProps> = ({ role, onLogout, currentView, onC
 
     return (
         <div className="flex h-screen bg-[#F1F5F9] overflow-hidden font-sans selection:bg-[#0f766e] selection:text-white">
+            <div
+                className={`fixed inset-0 z-30 bg-slate-950/40 transition-opacity md:hidden ${mobileMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+                onClick={() => setMobileMenuOpen(false)}
+                aria-hidden={!mobileMenuOpen}
+            />
             {/* Sidebar */}
-            <aside className="w-64 bg-[#102a3a] border-r border-[#102a3a] flex flex-col hidden md:flex no-print z-20 text-slate-300">
+            <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-[#102a3a] bg-[#102a3a] text-slate-300 transition-transform md:static md:z-20 md:w-64 md:translate-x-0 ${mobileMenuOpen ? 'translate-x-0' : ''}`}>
                 <div className="p-6 border-b border-white/10">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
                         <div className="w-9 h-9 bg-transparent border border-white/20 rounded-lg flex items-center justify-center text-white shadow-sm">
                             <ShieldCheck size={20} />
                         </div>
                         <div className="flex flex-col">
                             <span className="text-white font-bold text-lg tracking-tight leading-none">EMR<span className="text-teal-400">Flex</span></span>
-                            <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-1">Integrated Care</span>
+                            <span className="mt-1 text-xs font-medium text-slate-400">Integrated Care</span>
                         </div>
+                        </div>
+                        <button type="button" onClick={() => setMobileMenuOpen(false)} className="btn-ghost px-3 py-2 text-slate-300 md:hidden">Close</button>
                     </div>
                 </div>
 
                 <nav className="flex-1 p-4 space-y-1 overflow-y-auto custom-scrollbar">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 px-3">Main Menu</div>
+                    <div className="mb-4 px-3 text-xs font-semibold text-slate-500">Main Menu</div>
                     {getMenuItems().map((item) => (
                         <button
                             key={item.id}
                             type="button"
-                            onClick={() => onChangeView(item.id)}
+                            onClick={() => {
+                                onChangeView(item.id);
+                                setMobileMenuOpen(false);
+                            }}
                             className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200 group ${
                                 currentView === item.id 
                                 ? 'bg-[#3b8b88] text-white font-semibold' 
@@ -131,7 +143,7 @@ export const Layout: React.FC<LayoutProps> = ({ role, onLogout, currentView, onC
 
                 <div className="p-4 border-t border-white/10">
                     <div className="mb-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                        <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Current Time</div>
+                        <div className="text-xs font-semibold text-slate-500">Current Time</div>
                         <div className="mt-1 text-xs font-semibold text-white">{dateLabel}</div>
                         <div className="text-[11px] font-bold text-teal-300 tracking-wide">{timeLabel}</div>
                     </div>
@@ -142,7 +154,7 @@ export const Layout: React.FC<LayoutProps> = ({ role, onLogout, currentView, onC
                             </div>
                             <div className="flex-1 min-w-0">
                                 <div className="text-xs font-bold text-white whitespace-normal break-words leading-tight">{profileRoleTitle}</div>
-                                <div className="text-[10px] text-slate-300 font-semibold whitespace-normal break-words leading-tight mt-0.5">{userName}</div>
+                                <div className="mt-0.5 whitespace-normal break-words text-xs font-medium leading-tight text-slate-300">{userName}</div>
                             </div>
                         </div>
                         <button 
@@ -159,25 +171,22 @@ export const Layout: React.FC<LayoutProps> = ({ role, onLogout, currentView, onC
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col overflow-hidden">
-                <div className="md:hidden border-b border-slate-200 bg-white px-3 py-2 no-print">
-                    <div className="flex gap-2 overflow-x-auto pb-1">
-                        {getMenuItems().map((item) => (
-                            <button
-                                key={`mobile-${item.id}`}
-                                type="button"
-                                onClick={() => onChangeView(item.id)}
-                                className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold ${
-                                    currentView === item.id
-                                        ? 'border-teal-600 bg-teal-50 text-teal-700'
-                                        : 'border-slate-200 bg-white text-slate-600'
-                                }`}
-                            >
-                                {item.label}
-                            </button>
-                        ))}
+                <div className="no-print border-b border-slate-200 bg-white px-3 py-3 md:hidden">
+                    <div className="flex items-center justify-between gap-3">
+                        <div>
+                            <div className="text-sm font-semibold text-slate-900">EMRFlex</div>
+                            <div className="text-xs text-slate-500">{profileRoleTitle}</div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen(true)}
+                            className="btn-secondary px-3 py-2 text-xs"
+                        >
+                            Menu
+                        </button>
                     </div>
                 </div>
-                <main className="flex-1 overflow-auto p-8 relative custom-scrollbar">
+                <main className="relative flex-1 overflow-auto p-4 sm:p-6 md:p-8 custom-scrollbar">
                     <div className="max-w-[1400px] mx-auto">
                         {children}
                     </div>

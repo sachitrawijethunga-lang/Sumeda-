@@ -3,23 +3,17 @@ import { Layout } from './components/Layout';
 import { PatientList } from './components/PatientList';
 import { NurseScreening } from './components/NurseScreening';
 import { DoctorConsultation } from './components/DoctorConsultation';
-import { AdminDashboard } from './components/AdminDashboard';
 import { PatientRegistration } from './components/PatientRegistration';
-import { PatientLinkOrRegister } from './components/PatientLinkOrRegister';
+import { PatientAccountRegistration } from './components/PatientAccountRegistration';
 import { Dashboard } from './components/Dashboard';
 import { Dispensing } from './components/Dispensing';
-import { StockManagement } from './components/StockManagement';
 import { Role, VisitStatus, AppointmentStatus } from './types';
-import { AdminConfig } from './components/AdminConfig';
-import { CertificatesReferrals } from './components/CertificatesReferrals';
 import { Login } from './components/Login';
 import { PatientPortal } from './components/PatientPortal';
-import { AppointmentManager } from './components/AppointmentManager';
-import { ScheduleManager } from './components/ScheduleManager';
 import { useEMRState } from './hooks/useEMRState';
-import { InvestigationModule } from './components/InvestigationModule';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { APP_TOAST_EVENT, AppToastPayload } from './utils/appToast';
+import { APP_SESSION_EXPIRED_EVENT } from './utils/authEvents';
 
 type RootToast = {
     id: string;
@@ -27,9 +21,18 @@ type RootToast = {
     type: 'info' | 'success' | 'error' | 'warning';
 };
 
+const AdminDashboard = React.lazy(() => import('./components/AdminDashboard').then((module) => ({ default: module.AdminDashboard })));
+const StockManagement = React.lazy(() => import('./components/StockManagement').then((module) => ({ default: module.StockManagement })));
+const AdminConfig = React.lazy(() => import('./components/AdminConfig').then((module) => ({ default: module.AdminConfig })));
+const CertificatesReferrals = React.lazy(() => import('./components/CertificatesReferrals').then((module) => ({ default: module.CertificatesReferrals })));
+const AppointmentManager = React.lazy(() => import('./components/AppointmentManager').then((module) => ({ default: module.AppointmentManager })));
+const ScheduleManager = React.lazy(() => import('./components/ScheduleManager').then((module) => ({ default: module.ScheduleManager })));
+const InvestigationModule = React.lazy(() => import('./components/InvestigationModule').then((module) => ({ default: module.InvestigationModule })));
+
 const App = () => {
     const [rootToasts, setRootToasts] = React.useState<RootToast[]>([]);
     const toastTimersRef = React.useRef<number[]>([]);
+    const hasHandledSessionExpiryRef = React.useRef(false);
 
     React.useEffect(() => {
         const handler = (event: Event) => {
@@ -86,10 +89,53 @@ const App = () => {
         isAuthReady
     } = useEMRState();
 
+    React.useEffect(() => {
+        hasHandledSessionExpiryRef.current = false;
+    }, [currentView, currentUser?.uid]);
+
+    React.useEffect(() => {
+        const onSessionExpired = (event: Event) => {
+            if (hasHandledSessionExpiryRef.current) {
+                return;
+            }
+
+            hasHandledSessionExpiryRef.current = true;
+            const detail = (event as CustomEvent<{ message?: string }>).detail;
+            const message = (detail?.message || 'Your session expired. Please sign in again.').trim();
+            const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+            setRootToasts((prev) => [...prev, { id, message, type: 'warning' }]);
+
+            const timer = window.setTimeout(() => {
+                setRootToasts((prev) => prev.filter((toast) => toast.id !== id));
+            }, 3500);
+            toastTimersRef.current.push(timer);
+
+            void handleLogout();
+        };
+
+        window.addEventListener(APP_SESSION_EXPIRED_EVENT, onSessionExpired as EventListener);
+        return () => {
+            window.removeEventListener(APP_SESSION_EXPIRED_EVENT, onSessionExpired as EventListener);
+        };
+    }, [handleLogout]);
+
     const withBoundary = (node: React.ReactNode) => (
         <ErrorBoundary>
             {node}
         </ErrorBoundary>
+    );
+
+    const withDeferredBoundary = (label: string, node: React.ReactNode) => withBoundary(
+        <React.Suspense
+            fallback={
+                <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+                    <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
+                    <p className="text-sm font-semibold text-slate-600">Loading {label}...</p>
+                </div>
+            }
+        >
+            {node}
+        </React.Suspense>
     );
 
     const loggedInDoctorName = currentUser?.name || null;
@@ -313,18 +359,28 @@ const App = () => {
                         onBack={() => setCurrentView('PATIENT_LIST')} 
                         onViewInvestigations={() => setCurrentView('INVESTIGATION_MODULE')}
                         config={adminConfig}
-                        readOnly={(userRole === Role.NURSE || userRole === Role.DOCTOR) && (canonicalVisitStatus(activeVisit?.status) === VisitStatus.DOCTOR_COMPLETED || canonicalVisitStatus(activeVisit?.status) === VisitStatus.DISPENSED || canonicalVisitStatus(activeVisit?.status) === VisitStatus.LOCKED)}
+                        readOnly={userRole === Role.ADMIN || ((userRole === Role.NURSE || userRole === Role.DOCTOR) && (canonicalVisitStatus(activeVisit?.status) === VisitStatus.DOCTOR_COMPLETED || canonicalVisitStatus(activeVisit?.status) === VisitStatus.DISPENSED || canonicalVisitStatus(activeVisit?.status) === VisitStatus.LOCKED))}
                         drugStocks={drugStocks}
                     />
                 ) : null;
             case 'ADMIN_REPORTS':
-                return <AdminDashboard visits={visits} drugStocks={drugStocks} adminConfig={adminConfig} />;
+                return withDeferredBoundary('analytics', <AdminDashboard visits={visits} drugStocks={drugStocks} adminConfig={adminConfig} />);
             case 'DISPENSING':
-                return withBoundary(<Dispensing visits={visits} patients={patients} onDispense={handleDispense} drugStocks={drugStocks} />);
+                return withBoundary(
+                    <Dispensing
+                        visits={visits}
+                        patients={patients}
+                        onDispense={handleDispense}
+                        drugStocks={drugStocks}
+                        selectedPatientId={selectedPatient?.id || null}
+                        selectedVisitId={activeVisit?.id || null}
+                        onBackToPatients={() => setCurrentView('PATIENT_LIST')}
+                    />
+                );
             case 'STOCK_MANAGEMENT':
-                return withBoundary(<StockManagement drugStocks={drugStocks} setDrugStocks={setDrugStocks} />);
+                return withDeferredBoundary('inventory', <StockManagement drugStocks={drugStocks} setDrugStocks={setDrugStocks} />);
             case 'ADMIN_CONFIG':
-                return (
+                return withDeferredBoundary('system settings', (
                     <AdminConfig
                         config={adminConfig}
                         onSave={setAdminConfig}
@@ -333,18 +389,19 @@ const App = () => {
                         isAdmin={isAdmin}
                         canReadConfig={canReadConfig}
                     />
-                );
+                ));
             case 'CERTIFICATES_REFERRALS':
-                return (
+                return withDeferredBoundary('documents', (
                     <CertificatesReferrals 
                         patients={patients} 
                         visits={visits}
                         config={adminConfig}
+                        currentDoctorName={resolvedUserName}
                         onIssueQuickDoc={handleIssueQuickDoc}
                     />
-                );
+                ));
             case 'APPOINTMENT_MANAGER':
-                return withBoundary(
+                return withDeferredBoundary('appointments',
                     <AppointmentManager 
                         appointments={appointments}
                         visits={visits}
@@ -357,15 +414,15 @@ const App = () => {
                     />
                 );
             case 'SCHEDULE_MANAGER':
-                return (
+                return withDeferredBoundary('doctor rosters', (
                     <ScheduleManager 
                         schedules={doctorSchedules}
                         onSave={handleSaveSchedules}
                         doctors={doctors.filter(d => d.active !== false).map(d => ({ uid: d.uid, name: d.name, active: d.active }))}
                     />
-                );
+                ));
             case 'INVESTIGATION_MODULE':
-                return selectedPatient ? withBoundary(
+                return selectedPatient ? withDeferredBoundary('investigations',
                     <InvestigationModule 
                         patient={selectedPatient}
                         visits={visits}
@@ -395,16 +452,49 @@ const App = () => {
                         onResetPassword={handleResetPassword}
                     />
                 ) : (
-                    <div className="min-h-screen bg-slate-50 p-8">
-                        <PatientLinkOrRegister 
-                            onRegister={(newPatient) => handleRegisterPatient(newPatient)}
-                            onLinkSuccess={(patientId) => {
-                                handleLogin(Role.PATIENT, patientId);
-                            }}
-                            onCancel={handleLogout}
-                            config={adminConfig}
-                        />
-                    </div>
+                    loggedInPatientId ? (
+                        <div className="min-h-screen bg-slate-50 p-8 flex items-center justify-center">
+                            <div className="max-w-lg w-full bg-white border border-slate-200 rounded-3xl p-8 shadow-sm text-center">
+                                <h2 className="text-xl font-black text-slate-800">Syncing patient profile</h2>
+                                <p className="mt-3 text-sm font-semibold text-slate-500">
+                                    Your account is linked. Please wait while your clinic record is loaded.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className="mt-6 px-4 py-2 rounded-xl border border-slate-300 text-xs font-black uppercase tracking-wider text-slate-600 hover:bg-slate-100"
+                                >
+                                    Sign Out
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="min-h-screen bg-slate-50 p-8">
+                            <PatientAccountRegistration
+                                initialPatientType="EXISTING"
+                                onBack={handleLogout}
+                                onRegisterSuccess={() => {
+                                    void (async () => {
+                                        try {
+                                            const response = await fetch('/api/auth/me', { credentials: 'include' });
+                                            if (!response.ok) {
+                                                throw new Error('Unable to refresh patient session.');
+                                            }
+                                            const payload = await response.json();
+                                            const refreshedUser = payload?.user;
+                                            if (refreshedUser?.role) {
+                                                handleLogin(refreshedUser.role as Role, refreshedUser.patientId as string | undefined, refreshedUser);
+                                                return;
+                                            }
+                                        } catch {
+                                            // Ignore refresh errors and keep the user in portal context.
+                                        }
+                                        setCurrentView('PATIENT_PORTAL');
+                                    })();
+                                }}
+                            />
+                        </div>
+                    )
                 );
             }
             default:

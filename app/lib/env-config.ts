@@ -11,7 +11,10 @@ const EnvSchema = z.object({
   // JWT & Authentication
   JWT_SECRET: z.string().min(32).describe("JWT signing secret (min 32 chars)"),
   AUTH_STRATEGY: z.enum(["openmrs-standard", "legacy-local", "hybrid"]).default("hybrid"),
-  ENABLE_LEGACY_AUTH: z.string().transform(v => v === "true").default("false"),
+  ENABLE_LEGACY_AUTH: z
+    .string()
+    .transform((v) => v === "true")
+    .default(() => false),
   
   // OpenMRS Integration (REQUIRED - no defaults to avoid fallback to "admin")
   OPENMRS_URL: z.string().url().default("http://openmrs:8080/openmrs"),
@@ -19,22 +22,25 @@ const EnvSchema = z.object({
   OPENMRS_API_PASSWORD: z.string().min(1).describe("OpenMRS API password (required)"),
   
   // CORS
-  CORS_ORIGIN: z.string().transform(s => s.split(",").map(a => a.trim())).default("http://localhost:5173,http://localhost:3000"),
+  CORS_ORIGIN: z
+    .string()
+    .transform((s) => s.split(",").map((a) => a.trim()).filter(Boolean))
+    .default(() => ["http://localhost:5173", "http://localhost:3000"]),
   
   // Node Environment
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   
   // Patient Discovery
   OPENMRS_PATIENT_DISCOVERY_TOKENS: z.string().optional(),
-  OPENMRS_PATIENT_DISCOVERY_LIMIT: z.string().transform(Number).default("100"),
-  OPENMRS_PATIENT_DISCOVERY_CONCURRENCY: z.string().transform(Number).default("10"),
-  OPENMRS_PATIENT_DISCOVERY_CACHE_MS: z.string().transform(Number).default("60000"),
+  OPENMRS_PATIENT_DISCOVERY_LIMIT: z.string().transform(Number).default(() => 100),
+  OPENMRS_PATIENT_DISCOVERY_CONCURRENCY: z.string().transform(Number).default(() => 10),
+  OPENMRS_PATIENT_DISCOVERY_CACHE_MS: z.string().transform(Number).default(() => 60000),
   
   // Formulary
-  OPENMRS_FORMULARY_FALLBACK_MAX_PAGES: z.string().transform(Number).default("30"),
+  OPENMRS_FORMULARY_FALLBACK_MAX_PAGES: z.string().transform(Number).default(() => 30),
   
   // Creator user ID for seeding
-  OPENMRS_CREATOR_USER_ID: z.string().transform(Number).default("1"),
+  OPENMRS_CREATOR_USER_ID: z.string().transform(Number).default(() => 1),
 });
 
 export type EnvConfig = z.infer<typeof EnvSchema>;
@@ -47,7 +53,7 @@ export function loadEnvConfig(): EnvConfig {
   const result = EnvSchema.safeParse(process.env);
   
   if (!result.success) {
-    const errors = result.error.errors
+    const errors = result.error.issues
       .map(err => `  ${err.path.join(".")}: ${err.message}`)
       .join("\n");
     

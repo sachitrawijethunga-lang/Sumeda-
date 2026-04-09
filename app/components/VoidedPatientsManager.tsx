@@ -1,6 +1,7 @@
 import React from 'react';
 import { RotateCcw, AlertCircle } from 'lucide-react';
 import { Patient } from '../types';
+import { AppDialog } from './AppDialog';
 
 type VoidedPatientRow = Patient & {
     openmrsUuid?: string;
@@ -11,6 +12,7 @@ export const VoidedPatientsManager: React.FC = () => {
     const [isLoading, setIsLoading] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
     const [restoringId, setRestoringId] = React.useState<string | null>(null);
+    const [patientPendingRestore, setPatientPendingRestore] = React.useState<VoidedPatientRow | null>(null);
 
     const loadVoidedPatients = React.useCallback(async () => {
         setIsLoading(true);
@@ -40,12 +42,7 @@ export const VoidedPatientsManager: React.FC = () => {
         void loadVoidedPatients();
     }, [loadVoidedPatients]);
 
-    const restorePatient = async (patientId: string, fullName: string) => {
-        const confirmed = window.confirm(`Restore patient ${fullName}? This will reactivate the OpenMRS patient record.`);
-        if (!confirmed) {
-            return;
-        }
-
+    const restorePatient = async (patientId: string) => {
         setRestoringId(patientId);
         setError(null);
 
@@ -69,6 +66,7 @@ export const VoidedPatientsManager: React.FC = () => {
             }
 
             setVoidedPatients((prev) => prev.filter((row) => row.id !== patientId));
+            setPatientPendingRestore(null);
         } catch (restoreError) {
             setError(restoreError instanceof Error ? restoreError.message : 'Failed to restore patient.');
         } finally {
@@ -79,13 +77,13 @@ export const VoidedPatientsManager: React.FC = () => {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between gap-4">
-                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Voided Patients</div>
+                <div className="text-sm font-semibold text-slate-500">Voided Patients</div>
                 <button
                     type="button"
                     onClick={() => {
                         void loadVoidedPatients();
                     }}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-600 hover:bg-slate-50"
+                    className="btn-secondary"
                 >
                     Refresh
                 </button>
@@ -111,7 +109,7 @@ export const VoidedPatientsManager: React.FC = () => {
                         <div key={row.id} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 flex items-center justify-between gap-3">
                             <div className="min-w-0">
                                 <div className="text-sm font-black text-slate-800 truncate">{row.fullName}</div>
-                                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate">
+                                <div className="text-xs font-medium text-slate-500 truncate">
                                     {row.patientNumber || row.id}
                                 </div>
                             </div>
@@ -120,9 +118,9 @@ export const VoidedPatientsManager: React.FC = () => {
                                 type="button"
                                 disabled={restoringId === row.id}
                                 onClick={() => {
-                                    void restorePatient(row.id, row.fullName);
+                                    setPatientPendingRestore(row);
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="btn-primary bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                                 <RotateCcw size={12} /> {restoringId === row.id ? 'Restoring...' : 'Restore'}
                             </button>
@@ -130,6 +128,42 @@ export const VoidedPatientsManager: React.FC = () => {
                     ))}
                 </div>
             )}
+
+            {patientPendingRestore ? (
+                <AppDialog
+                    title="Restore voided patient"
+                    description={`Restore ${patientPendingRestore.fullName} and reactivate the OpenMRS patient record.`}
+                    onClose={() => {
+                        if (!restoringId) {
+                            setPatientPendingRestore(null);
+                        }
+                    }}
+                    footer={
+                        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setPatientPendingRestore(null)}
+                                className="btn-secondary"
+                                disabled={Boolean(restoringId)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void restorePatient(patientPendingRestore.id)}
+                                className="btn-primary bg-emerald-600 hover:bg-emerald-700"
+                                disabled={Boolean(restoringId)}
+                            >
+                                {restoringId ? 'Restoring...' : 'Restore patient'}
+                            </button>
+                        </div>
+                    }
+                >
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                        This patient will become active again and return to the normal registry.
+                    </div>
+                </AppDialog>
+            ) : null}
         </div>
     );
 };

@@ -19,34 +19,34 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
             <div className="bg-white text-slate-900 p-12 mx-auto w-full max-w-[148mm] min-h-[210mm] text-[11px] leading-relaxed font-sans flex flex-col shadow-none border border-slate-50 relative overflow-hidden">
                 <div className="flex justify-between items-start mb-10 border-b-2 border-blue-600 pb-6">
                     <div>
-                        <h1 className="text-2xl font-black text-blue-600 uppercase tracking-tighter leading-none">{CLINIC_NAME}</h1>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-2">Panagoda, Sri Lanka</p>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">0711558775</p>
+                        <h1 className="text-2xl font-black leading-none tracking-tight text-blue-600">{CLINIC_NAME}</h1>
+                        <p className="mt-2 text-[11px] font-medium text-slate-500">Panagoda, Sri Lanka</p>
+                        <p className="text-[11px] font-medium text-slate-500">0711558775</p>
                     </div>
                     <div className="text-right">
-                        <h2 className="text-lg font-black text-slate-800 uppercase tracking-widest">MEDICAL CERTIFICATE</h2>
-                        <p className="text-[10px] font-black text-slate-500 uppercase">Date: {new Date(visit.date).toLocaleDateString('en-GB')}</p>
+                        <h2 className="text-lg font-black tracking-tight text-slate-800">Medical Certificate</h2>
+                        <p className="text-[11px] font-semibold text-slate-500">Date: {new Date(visit.date).toLocaleDateString('en-GB')}</p>
                     </div>
                 </div>
 
                 <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 mb-8">
-                    <h3 className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-4">Patient Information</h3>
+                    <h3 className="mb-4 text-[10px] font-semibold text-slate-500">Patient information</h3>
                     <div className="grid grid-cols-2 gap-y-4 gap-x-12">
                         <div className="flex justify-between border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase">Name:</span>
-                            <span className="text-[10px] font-bold text-slate-800">{patient.fullName}</span>
+                            <span className="text-[11px] font-medium text-slate-500">Name:</span>
+                            <span className="text-[11px] font-semibold text-slate-800">{patient.fullName}</span>
                         </div>
                         <div className="flex justify-between border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase">Patient ID:</span>
-                            <span className="text-[10px] font-bold text-slate-800">{patient.id}</span>
+                            <span className="text-[11px] font-medium text-slate-500">Patient ID:</span>
+                            <span className="text-[11px] font-semibold text-slate-800">{patient.id}</span>
                         </div>
                         <div className="flex justify-between border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase">Age/Sex:</span>
-                            <span className="text-[10px] font-bold text-slate-800">{calculateAge(patient.dob)} / {patient.sex}</span>
+                            <span className="text-[11px] font-medium text-slate-500">Age / Sex:</span>
+                            <span className="text-[11px] font-semibold text-slate-800">{calculateAge(patient.dob)} / {patient.sex}</span>
                         </div>
                         <div className="flex justify-between border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase">National ID:</span>
-                            <span className="text-[10px] font-bold text-slate-800">{patient.nic}</span>
+                            <span className="text-[11px] font-medium text-slate-500">National ID:</span>
+                            <span className="text-[11px] font-semibold text-slate-800">{patient.nic}</span>
                         </div>
                     </div>
                 </div>
@@ -58,21 +58,21 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                     
                     {cert.remarks && (
                         <div className="mt-4">
-                            <p className="font-black text-slate-900 text-xs uppercase mb-1">Additional Remarks:</p>
+                            <p className="mb-1 text-xs font-semibold text-slate-900">Additional remarks:</p>
                             <p className="italic text-slate-600">{cert.remarks}</p>
                         </div>
                     )}
                 </div>
 
                 <div className="mt-auto pt-12 flex justify-between items-end border-t border-slate-100">
-                    <div className="text-[7px] text-slate-400 font-bold uppercase tracking-widest space-y-1">
+                    <div className="space-y-1 text-[9px] font-medium text-slate-500">
                         <p>Generated by {CLINIC_NAME} EMR</p>
                         <p>Ref: {cert.id}</p>
                     </div>
                     <div className="text-center">
                         <div className="w-48 border-b-2 border-slate-900 h-12 mb-2"></div>
-                        <p className="text-[10px] font-black uppercase text-slate-900 tracking-widest">{cert.doctorName}</p>
-                        <p className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">Medical Officer</p>
+                        <p className="text-[11px] font-semibold text-slate-900">{cert.doctorName}</p>
+                        <p className="text-[9px] font-medium text-slate-500">Medical officer</p>
                     </div>
                 </div>
             </div>
@@ -85,34 +85,34 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
             <div className="bg-white text-slate-900 p-12 mx-auto w-full max-w-[148mm] min-h-[210mm] text-[11px] leading-relaxed font-sans flex flex-col shadow-none border border-slate-50">
                 <div className="flex justify-between items-start mb-10 border-b-2 border-blue-600 pb-6">
                     <div>
-                        <h1 className="text-2xl font-black text-blue-600 uppercase tracking-tighter leading-none">{CLINIC_NAME}</h1>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-2">Panagoda, Sri Lanka</p>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">0711558775</p>
+                        <h1 className="text-2xl font-black leading-none tracking-tight text-blue-600">{CLINIC_NAME}</h1>
+                        <p className="mt-2 text-[11px] font-medium text-slate-500">Panagoda, Sri Lanka</p>
+                        <p className="text-[11px] font-medium text-slate-500">0711558775</p>
                     </div>
                     <div className="text-right">
-                        <h2 className="text-lg font-black text-slate-800 uppercase tracking-widest">REFERRAL LETTER</h2>
-                        <p className="text-[10px] font-black text-slate-500 uppercase">Date: {new Date(visit.date).toLocaleDateString('en-GB')}</p>
+                        <h2 className="text-lg font-black tracking-tight text-slate-800">Referral Letter</h2>
+                        <p className="text-[11px] font-semibold text-slate-500">Date: {new Date(visit.date).toLocaleDateString('en-GB')}</p>
                     </div>
                 </div>
 
                 <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 mb-8">
-                    <h3 className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-4">Patient Information</h3>
+                    <h3 className="mb-4 text-[10px] font-semibold text-slate-500">Patient information</h3>
                     <div className="grid grid-cols-2 gap-y-4 gap-x-12">
                         <div className="flex justify-between border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase">Name:</span>
-                            <span className="text-[10px] font-bold text-slate-800">{patient.fullName}</span>
+                            <span className="text-[11px] font-medium text-slate-500">Name:</span>
+                            <span className="text-[11px] font-semibold text-slate-800">{patient.fullName}</span>
                         </div>
                         <div className="flex justify-between border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase">Patient ID:</span>
-                            <span className="text-[10px] font-bold text-slate-800">{patient.id}</span>
+                            <span className="text-[11px] font-medium text-slate-500">Patient ID:</span>
+                            <span className="text-[11px] font-semibold text-slate-800">{patient.id}</span>
                         </div>
                         <div className="flex justify-between border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase">Age/Sex:</span>
-                            <span className="text-[10px] font-bold text-slate-800">{calculateAge(patient.dob)} / {patient.sex}</span>
+                            <span className="text-[11px] font-medium text-slate-500">Age / Sex:</span>
+                            <span className="text-[11px] font-semibold text-slate-800">{calculateAge(patient.dob)} / {patient.sex}</span>
                         </div>
                         <div className="flex justify-between border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase">National ID:</span>
-                            <span className="text-[10px] font-bold text-slate-800">{patient.nic}</span>
+                            <span className="text-[11px] font-medium text-slate-500">National ID:</span>
+                            <span className="text-[11px] font-semibold text-slate-800">{patient.nic}</span>
                         </div>
                     </div>
                 </div>
@@ -132,7 +132,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                     <p>I am referring this patient to you for further evaluation and management regarding <span className="font-black text-slate-900">{ref.reasonForReferral}</span>.</p>
 
                     <div className="mt-4">
-                        <p className="font-black text-slate-900 text-xs uppercase mb-1">Clinical Notes:</p>
+                            <p className="mb-1 text-xs font-semibold text-slate-900">Clinical notes:</p>
                         <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 min-h-[100px] whitespace-pre-wrap italic">
                             {ref.clinicalSummary}
                         </div>
@@ -142,14 +142,14 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                 </div>
 
                 <div className="mt-auto pt-12 flex justify-between items-end border-t border-slate-100">
-                    <div className="text-[7px] text-slate-400 font-bold uppercase tracking-widest space-y-1">
+                    <div className="space-y-1 text-[9px] font-medium text-slate-500">
                         <p>Generated by {CLINIC_NAME} EMR</p>
                         <p>Ref: {ref.id}</p>
                     </div>
                     <div className="text-center">
                         <div className="w-48 border-b-2 border-slate-900 h-12 mb-2"></div>
-                        <p className="text-[10px] font-black uppercase text-slate-900 tracking-widest">{ref.doctorName}</p>
-                        <p className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">Medical Officer</p>
+                        <p className="text-[11px] font-semibold text-slate-900">{ref.doctorName}</p>
+                        <p className="text-[9px] font-medium text-slate-500">Medical officer</p>
                     </div>
                 </div>
             </div>
@@ -157,7 +157,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
     }
 
     return (
-        <div className="bg-white text-slate-900 p-8 mx-auto w-full max-w-[148mm] min-h-[210mm] text-[10px] leading-relaxed font-sans flex flex-col shadow-none border border-slate-50">
+        <div className="bg-white text-slate-900 p-8 mx-auto w-full max-w-[148mm] min-h-[210mm] text-[11px] leading-relaxed font-sans flex flex-col shadow-none border border-slate-50">
             
             {/* 1. Clinical Brand Header */}
             {(!config || config.printSettings.showClinicHeader) && (
@@ -167,13 +167,13 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                             <ShieldCheck size={28} className="text-teal-400" />
                         </div>
                         <div>
-                            <h1 className="text-[12px] font-black text-slate-900 uppercase tracking-tighter leading-none">{CLINIC_NAME}</h1>
-                            <p className="text-[6px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">{SYSTEM_VERSION}</p>
+                            <h1 className="text-sm font-black text-slate-900 tracking-tight leading-none">{CLINIC_NAME}</h1>
+                            <p className="mt-1 text-[9px] font-medium text-slate-500">{SYSTEM_VERSION}</p>
                         </div>
                     </div>
                     <div className="text-right flex flex-col items-end">
-                        <div className="text-[6px] font-black text-slate-400 uppercase tracking-widest border border-slate-200 px-2 py-0.5 rounded mb-2">Authenticated Medical Record</div>
-                        <p className="text-[10px] font-bold text-slate-800 tracking-tight">
+                        <div className="mb-2 rounded border border-slate-200 px-2.5 py-1 text-[9px] font-medium text-slate-500">Authenticated medical record</div>
+                        <p className="text-[11px] font-semibold text-slate-800 tracking-tight">
                             {new Date(visit.date).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }).toUpperCase()}
                         </p>
                     </div>
@@ -184,31 +184,31 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
             {(!config || config.printSettings.showPatientInfo) && (
                 <div className="grid grid-cols-4 gap-x-6 gap-y-3 mb-6 bg-slate-50/50 p-3 rounded-xl border border-slate-100">
                     <div className="col-span-2">
-                        <label className="text-[6px] font-black text-slate-400 uppercase block mb-0.5 tracking-widest">Full Name</label>
-                        <span className="text-[10px] font-medium text-slate-900 tracking-tight italic">{patient.title} {patient.fullName}</span>
+                        <label className="mb-0.5 block text-[9px] font-medium text-slate-500">Full name</label>
+                        <span className="text-[11px] font-medium text-slate-900 tracking-tight italic">{patient.title} {patient.fullName}</span>
                     </div>
                     <div>
-                        <label className="text-[6px] font-black text-slate-400 uppercase block mb-0.5 tracking-widest">Ref Number</label>
-                        <span className="text-[9px] font-bold text-slate-700 tracking-wider">
+                        <label className="mb-0.5 block text-[9px] font-medium text-slate-500">Reference number</label>
+                        <span className="text-[11px] font-semibold text-slate-700">
                             {patient.patientNumber}
                             {patient.existingRegNo && <span className="text-slate-400 ml-1">({patient.existingRegNo})</span>}
                         </span>
                     </div>
                     <div>
-                        <label className="text-[6px] font-black text-slate-400 uppercase block mb-0.5 tracking-widest">NIC / Passport</label>
-                        <span className="text-[9px] font-bold text-slate-700 tracking-wider">{patient.nic}</span>
+                        <label className="mb-0.5 block text-[9px] font-medium text-slate-500">NIC or passport</label>
+                        <span className="text-[11px] font-semibold text-slate-700">{patient.nic}</span>
                     </div>
                     <div>
-                        <label className="text-[6px] font-black text-slate-400 uppercase block mb-0.5 tracking-widest">Age / Sex</label>
-                        <span className="text-[9px] font-bold text-slate-700 uppercase">{calculateAge(patient.dob)} / {patient.sex}</span>
+                        <label className="mb-0.5 block text-[9px] font-medium text-slate-500">Age / Sex</label>
+                        <span className="text-[11px] font-semibold text-slate-700">{calculateAge(patient.dob)} / {patient.sex}</span>
                     </div>
                     <div>
-                        <label className="text-[6px] font-black text-slate-400 uppercase block mb-0.5 tracking-widest">Blood Group</label>
-                        <span className="text-[9px] font-bold text-slate-700 uppercase">{patient.bloodGroup || 'N/A'}</span>
+                        <label className="mb-0.5 block text-[9px] font-medium text-slate-500">Blood group</label>
+                        <span className="text-[11px] font-semibold text-slate-700">{patient.bloodGroup || 'N/A'}</span>
                     </div>
                     <div className="col-span-2">
-                        <label className="text-[6px] font-black text-slate-400 uppercase block mb-0.5 tracking-widest">Allergies</label>
-                        <span className="text-[8px] font-black text-red-600 uppercase tracking-tighter">
+                        <label className="mb-0.5 block text-[9px] font-medium text-slate-500">Allergies</label>
+                        <span className="text-[10px] font-semibold text-red-600">
                             {visit.medicalHistory?.allergies.length ? visit.medicalHistory.allergies.join(', ') : 'No Known Allergies'}
                         </span>
                     </div>
@@ -221,56 +221,56 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                 <div className="col-span-4 space-y-4">
                     {(!config || config.printSettings.showVitals) && (
                         <div>
-                            <h4 className="text-[7px] font-black text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-50 pb-1">Biometrics</h4>
+                            <h4 className="mb-2 border-b border-slate-50 pb-1 text-[10px] font-semibold text-slate-500">Biometrics</h4>
                             <div className="space-y-1.5">
                                 <div className="flex justify-between items-baseline">
-                                    <span className="text-[7px] font-bold text-slate-400 uppercase">BP:</span>
-                                    <span className="text-[10px] font-black text-slate-800">{visit.vitals?.systolicBP}/{visit.vitals?.diastolicBP} <span className="text-[6px]">mmHg</span></span>
+                                    <span className="text-[10px] font-medium text-slate-500">BP</span>
+                                    <span className="text-[11px] font-semibold text-slate-800">{visit.vitals?.systolicBP}/{visit.vitals?.diastolicBP} <span className="text-[9px]">mmHg</span></span>
                                 </div>
                                 <div className="flex justify-between items-baseline">
-                                    <span className="text-[7px] font-bold text-slate-400 uppercase">Pulse:</span>
-                                    <span className="text-[10px] font-black text-slate-800">{visit.vitals?.heartRate} <span className="text-[6px]">bpm</span></span>
+                                    <span className="text-[10px] font-medium text-slate-500">Pulse</span>
+                                    <span className="text-[11px] font-semibold text-slate-800">{visit.vitals?.heartRate} <span className="text-[9px]">bpm</span></span>
                                 </div>
                                 {visit.vitals?.pulseVolume && (
                                     <div className="flex justify-between items-baseline">
-                                        <span className="text-[7px] font-bold text-slate-400 uppercase">Vol:</span>
-                                        <span className="text-[9px] font-bold text-slate-800">{visit.vitals.pulseVolume}</span>
+                                        <span className="text-[10px] font-medium text-slate-500">Volume</span>
+                                        <span className="text-[10px] font-semibold text-slate-800">{visit.vitals.pulseVolume}</span>
                                     </div>
                                 )}
                                 {visit.vitals?.pulseRhythm && (
                                     <div className="flex justify-between items-baseline">
-                                        <span className="text-[7px] font-bold text-slate-400 uppercase">Rhythm:</span>
-                                        <span className="text-[9px] font-bold text-slate-800">{visit.vitals.pulseRhythm}</span>
+                                        <span className="text-[10px] font-medium text-slate-500">Rhythm</span>
+                                        <span className="text-[10px] font-semibold text-slate-800">{visit.vitals.pulseRhythm}</span>
                                     </div>
                                 )}
                                 <div className="flex justify-between items-baseline">
-                                    <span className="text-[7px] font-bold text-slate-400 uppercase">BMI:</span>
-                                    <span className="text-[10px] font-black text-slate-800">{visit.vitals?.bmi} <span className="text-[6px]">kg/m²</span></span>
+                                    <span className="text-[10px] font-medium text-slate-500">BMI</span>
+                                    <span className="text-[11px] font-semibold text-slate-800">{visit.vitals?.bmi} <span className="text-[9px]">kg/m²</span></span>
                                 </div>
                                 <div className="flex justify-between items-baseline">
-                                    <span className="text-[7px] font-bold text-slate-400 uppercase">Temp:</span>
-                                    <span className="text-[10px] font-black text-slate-800">{visit.vitals?.temp}°C</span>
+                                    <span className="text-[10px] font-medium text-slate-500">Temperature</span>
+                                    <span className="text-[11px] font-semibold text-slate-800">{visit.vitals?.temp}°C</span>
                                 </div>
                                 <div className="flex justify-between items-baseline">
-                                    <span className="text-[7px] font-bold text-slate-400 uppercase">SpO2:</span>
-                                    <span className="text-[10px] font-black text-slate-800">{visit.vitals?.spo2}%</span>
+                                    <span className="text-[10px] font-medium text-slate-500">SpO2</span>
+                                    <span className="text-[11px] font-semibold text-slate-800">{visit.vitals?.spo2}%</span>
                                 </div>
                             </div>
                         </div>
                     )}
                     {(!config || config.printSettings.showHistory) && (
                         <div>
-                            <h4 className="text-[7px] font-black text-teal-600 uppercase tracking-widest mb-2 border-b border-teal-50 pb-1">Medical History</h4>
+                            <h4 className="mb-2 border-b border-teal-50 pb-1 text-[10px] font-semibold text-teal-700">Medical history</h4>
                             <div className="space-y-2">
                                 <div>
-                                    <span className="text-[6px] font-black text-slate-400 uppercase block mb-0.5">Chronic Conditions</span>
-                                    <p className="text-[8px] font-bold text-teal-800 leading-tight">
+                                    <span className="mb-0.5 block text-[9px] font-medium text-slate-500">Chronic conditions</span>
+                                    <p className="text-[9px] font-bold leading-tight text-teal-800">
                                         {visit.medicalHistory?.chronicConditions?.join(', ') || 'None Recorded'}
                                     </p>
                                 </div>
                                 <div>
-                                    <span className="text-[6px] font-black text-slate-400 uppercase block mb-0.5">Family History</span>
-                                    <p className="text-[8px] font-bold text-slate-600 leading-tight">
+                                    <span className="mb-0.5 block text-[9px] font-medium text-slate-500">Family history</span>
+                                    <p className="text-[9px] font-bold leading-tight text-slate-600">
                                         {visit.medicalHistory?.familyHistory?.join(', ') || 'No Major Hereditary Illness'}
                                     </p>
                                 </div>
@@ -281,35 +281,35 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
 
                 {/* Expanded Findings Area */}
                 <div className="col-span-8">
-                    <h4 className="text-[7px] font-black text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-50 pb-1">Clinical Findings & Assessment</h4>
-                    <div className="space-y-4 text-[9px] leading-normal text-slate-700 font-medium">
+                    <h4 className="mb-2 border-b border-slate-50 pb-1 text-[10px] font-semibold text-slate-500">Clinical findings and assessment</h4>
+                    <div className="space-y-4 text-[11px] leading-normal text-slate-700 font-medium">
                         <div className="grid grid-cols-1 gap-3">
-                            <p><span className="text-[7px] font-black text-slate-400 uppercase mr-2">C.C:</span> {visit.presentingComplaints || 'Routine health screening.'}</p>
+                            <p><span className="mr-2 text-[10px] font-medium text-slate-500">Presenting concerns:</span> {visit.presentingComplaints || 'Routine health screening.'}</p>
                             {(!config || config.printSettings.showExam) && (
                                 <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                                    <span className="text-[7px] font-black text-slate-400 uppercase block mb-1.5">Systemic Physical Examination</span>
-                                    <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[8px]">
-                                        <div><span className="font-bold text-slate-400 uppercase text-[6px] mr-1">General:</span> {visit.physicalExam?.generalAppearance}</div>
-                                        <div><span className="font-bold text-slate-400 uppercase text-[6px] mr-1">CVS:</span> {visit.physicalExam?.cvs}</div>
-                                        <div><span className="font-bold text-slate-400 uppercase text-[6px] mr-1">Resp:</span> {visit.physicalExam?.respiratory}</div>
-                                        <div><span className="font-bold text-slate-400 uppercase text-[6px] mr-1">Abd:</span> {visit.physicalExam?.abdomen}</div>
+                                    <span className="mb-1.5 block text-[10px] font-semibold text-slate-500">Systemic physical examination</span>
+                                    <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[10px]">
+                                        <div><span className="mr-1 text-[9px] font-medium text-slate-500">General:</span> {visit.physicalExam?.generalAppearance}</div>
+                                        <div><span className="mr-1 text-[9px] font-medium text-slate-500">CVS:</span> {visit.physicalExam?.cvs}</div>
+                                        <div><span className="mr-1 text-[9px] font-medium text-slate-500">Resp:</span> {visit.physicalExam?.respiratory}</div>
+                                        <div><span className="mr-1 text-[9px] font-medium text-slate-500">Abd:</span> {visit.physicalExam?.abdomen}</div>
                                     </div>
                                 </div>
                             )}
                             {(!config || config.printSettings.showDiagnosis) && (
                                 <div>
-                                    <span className="text-[7px] font-black text-slate-400 uppercase block mb-1">Clinical Impressions / Diagnosis</span>
+                                    <span className="mb-1 block text-[10px] font-semibold text-slate-500">Clinical impressions / diagnosis</span>
                                     <div className="flex flex-wrap gap-1.5">
                                         {visit.problems?.map(p => (
-                                            <span key={p.id} className="text-[9px] font-black text-teal-800 uppercase tracking-tighter">• {p.diagnosis}</span>
+                                            <span key={p.id} className="text-[11px] font-semibold text-teal-800">• {p.diagnosis}</span>
                                         ))}
-                                        {(!visit.problems || visit.problems.length === 0) && <span className="text-[9px] italic text-slate-300 tracking-tight">Healthy profile.</span>}
+                                        {(!visit.problems || visit.problems.length === 0) && <span className="text-[11px] italic text-slate-400">Healthy profile.</span>}
                                     </div>
                                 </div>
                             )}
                             {(!config || config.printSettings.showInvestigations) && visit.investigationResults && visit.investigationResults.length > 0 && (
                                 <div className="mt-4 border-t border-slate-100 pt-3">
-                                    <span className="text-[7px] font-black text-teal-700 uppercase block mb-2 tracking-widest">Laboratory Investigations (Brought)</span>
+                                    <span className="mb-2 block text-[10px] font-semibold text-teal-700">Laboratory investigations (brought)</span>
                                     <div className="space-y-3">
                                         {Object.entries(
                                             visit.investigationResults.reduce((acc: Record<string, InvestigationResult[]>, res) => {
@@ -321,16 +321,16 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                                         ).map(([group, results]) => (
                                             <div key={group} className="bg-slate-50/50 p-2 rounded-lg border border-slate-100">
                                                 {group !== 'Individual Tests' && (
-                                                    <div className="text-[6px] font-black text-slate-400 uppercase mb-1.5 border-b border-slate-100 pb-0.5 tracking-widest">{group}</div>
+                                                    <div className="mb-1.5 border-b border-slate-100 pb-0.5 text-[9px] font-medium text-slate-500">{group}</div>
                                                 )}
                                                 <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                                                     {(results as InvestigationResult[]).map((res, idx) => (
                                                         <div key={idx} className="flex flex-col gap-0.5">
                                                             <div className="flex justify-between items-baseline">
-                                                                <span className="text-[7px] font-bold text-slate-500 uppercase">{res.testName}:</span>
-                                                                <span className="text-[8px] font-black text-teal-900">{res.value} <span className="text-[6px] font-medium text-slate-400">{res.unit}</span></span>
+                                                                <span className="text-[10px] font-medium text-slate-500">{res.testName}:</span>
+                                                                <span className="text-[10px] font-semibold text-teal-900">{res.value} <span className="text-[9px] font-medium text-slate-400">{res.unit}</span></span>
                                                             </div>
-                                                            <div className="text-[6px] font-semibold uppercase text-slate-400 tracking-wider">
+                                                            <div className="text-[9px] font-medium text-slate-400">
                                                                 Conducted: {(res.conductedDate || res.date || '').split('T')[0] || 'N/A'}
                                                             </div>
                                                         </div>
@@ -343,10 +343,10 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                             )}
                             {(!config || config.printSettings.showMentalHealth) && visit.mentalHealth?.assessments && visit.mentalHealth.assessments.length > 0 && (
                                 <div className="bg-blue-50/30 p-2.5 rounded-xl border border-blue-100 mt-2">
-                                    <span className="text-[7px] font-black text-blue-700 uppercase block mb-1.5">Mental Health Screening</span>
+                                    <span className="mb-1.5 block text-[10px] font-semibold text-blue-700">Mental health screening</span>
                                     <div className="space-y-1">
                                         {visit.mentalHealth.assessments.map((a, i) => (
-                                            <div key={i} className="flex justify-between text-[8px]">
+                                            <div key={i} className="flex justify-between text-[10px]">
                                                 <span className="font-bold text-slate-500">{a.toolName}:</span>
                                                 <span className="font-black text-blue-800">{a.riskBand} (Score: {a.totalScore})</span>
                                             </div>
@@ -364,35 +364,35 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                 <div className="mb-6 flex-1 flex flex-col">
                     <div className="flex items-center gap-3 mb-3 border-b-2 border-slate-900 pb-1">
                         <span className="text-3xl font-serif italic text-slate-900 leading-none">℞</span>
-                        <h3 className="text-[8px] font-black uppercase text-slate-900 tracking-[0.2em]">Management Plan</h3>
+                        <h3 className="text-[11px] font-semibold text-slate-900">Management plan</h3>
                     </div>
                     
                     <div className="flex-1">
                         {visit.prescriptions && visit.prescriptions.length > 0 ? (
                             <div className="space-y-1">
                                 <div className="grid grid-cols-12 gap-2 border-b border-slate-900 pb-1 mb-1">
-                                    <div className="col-span-1 text-[6px] font-black text-slate-400 uppercase">#</div>
-                                    <div className="col-span-5 text-[6px] font-black text-slate-400 uppercase">Medication & Instructions</div>
-                                    <div className="col-span-2 text-[6px] font-black text-slate-400 uppercase text-center">Dose</div>
-                                    <div className="col-span-2 text-[6px] font-black text-slate-400 uppercase text-center">Freq</div>
-                                    <div className="col-span-2 text-[6px] font-black text-slate-400 uppercase text-right">Dur</div>
+                                    <div className="col-span-1 text-[9px] font-medium text-slate-500">#</div>
+                                    <div className="col-span-5 text-[9px] font-medium text-slate-500">Medication & instructions</div>
+                                    <div className="col-span-2 text-center text-[9px] font-medium text-slate-500">Dose</div>
+                                    <div className="col-span-2 text-center text-[9px] font-medium text-slate-500">Frequency</div>
+                                    <div className="col-span-2 text-right text-[9px] font-medium text-slate-500">Duration</div>
                                 </div>
                                 {visit.prescriptions.map((p, idx) => (
                                     <div key={p.id} className="grid grid-cols-12 gap-2 items-center border-b border-slate-50 py-1">
-                                        <div className="col-span-1 text-[8px] font-black text-slate-300">{idx + 1}</div>
+                                        <div className="col-span-1 text-[10px] font-semibold text-slate-400">{idx + 1}</div>
                                         <div className="col-span-5">
-                                            <div className="font-black text-[9px] uppercase text-slate-900 tracking-tight leading-tight">{p.medicationName}</div>
-                                            {p.instructions && <div className="text-[7px] font-bold text-slate-400 uppercase italic leading-tight">{p.instructions}</div>}
+                                            <div className="text-[11px] font-semibold tracking-tight text-slate-900 leading-tight">{p.medicationName}</div>
+                                            {p.instructions && <div className="text-[9px] font-medium italic leading-tight text-slate-500">{p.instructions}</div>}
                                         </div>
-                                        <div className="col-span-2 text-center text-[9px] font-bold text-slate-700">{p.dosage}</div>
-                                        <div className="col-span-2 text-center text-[9px] font-bold text-slate-700">{p.frequency}</div>
-                                        <div className="col-span-2 text-right text-[9px] font-black text-teal-700">{p.duration}</div>
+                                        <div className="col-span-2 text-center text-[11px] font-semibold text-slate-700">{p.dosage}</div>
+                                        <div className="col-span-2 text-center text-[11px] font-semibold text-slate-700">{p.frequency}</div>
+                                        <div className="col-span-2 text-right text-[11px] font-semibold text-teal-700">{p.duration}</div>
                                     </div>
                                 ))}
                             </div>
                         ) : (
                             <div className="py-4 flex items-center justify-center bg-slate-50/50 rounded-xl border border-dashed border-slate-100">
-                                <p className="text-[8px] text-slate-300 font-black uppercase tracking-widest">No pharmacological intervention indicated</p>
+                                <p className="text-[11px] font-medium text-slate-400">No pharmacological intervention indicated</p>
                             </div>
                         )}
 
@@ -400,10 +400,10 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                         {visit.investigationOrders && visit.investigationOrders.length > 0 && (
                             <div className="mt-4 pt-2 border-t border-slate-100">
                                 <div className="flex items-center gap-2 mb-1">
-                                    <h4 className="text-[6px] font-black text-slate-400 uppercase tracking-widest">Next Visit Labs:</h4>
+                                    <h4 className="text-[9px] font-medium text-slate-500">Next visit labs:</h4>
                                     <div className="flex flex-wrap gap-1">
                                         {visit.investigationOrders.map((order, idx) => (
-                                            <span key={idx} className="text-[8px] font-black text-slate-600 bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded uppercase tracking-tight">
+                                            <span key={idx} className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold tracking-tight text-slate-600">
                                                 {order.testName}
                                             </span>
                                         ))}
@@ -417,15 +417,15 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
 
             {/* 5. Comprehensive Counseling & Advice */}
             <div className="bg-teal-50/30 border border-teal-100/50 rounded-2xl p-4 mb-8">
-                <h4 className="text-[7px] font-black text-teal-700 uppercase tracking-widest mb-2 flex items-center gap-2">
-                    Physician's Summary & Counseling Advice
+                <h4 className="mb-2 flex items-center gap-2 text-[9px] font-semibold text-teal-700">
+                    Physician's summary and counseling advice
                 </h4>
-                <div className="text-[9px] font-medium text-slate-700 leading-relaxed italic space-y-2">
+                <div className="space-y-2 text-[11px] italic font-medium leading-relaxed text-slate-700">
                     {(!config || config.printSettings.showSummary) && (
                         <div className="space-y-2">
                             <p>"{visit.doctorSummary || 'Maintain adequate hydration and ergonomic safety.'}"</p>
                             {visit.nextReviewDate && (
-                                <p className="text-teal-700 font-black uppercase text-[8px] tracking-widest mt-2">
+                                <p className="mt-2 text-[10px] font-semibold text-teal-700">
                                     Next Review Planned: {new Date(visit.nextReviewDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                                 </p>
                             )}
@@ -434,7 +434,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                     {(!config || config.printSettings.showAdvice) && visit.advice && visit.advice.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 pt-1">
                             {visit.advice.map((a, i) => (
-                                <span key={i} className="text-[7px] font-black text-teal-800 bg-white border border-teal-100 px-2 py-0.5 rounded-full uppercase tracking-tighter">
+                                <span key={i} className="rounded-full border border-teal-100 bg-white px-2 py-0.5 text-[9px] font-semibold tracking-tight text-teal-800">
                                     • {a}
                                 </span>
                             ))}
@@ -446,10 +446,10 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
             {/* 6. Professional Footer */}
             {(!config || config.printSettings.showFooter) && (
                 <div className="mt-auto pt-6 flex justify-between items-end border-t border-slate-100">
-                    <div className="text-[6px] text-slate-300 font-black uppercase tracking-[0.2em] space-y-1">
-                        <p className="flex items-center gap-2 text-slate-400 font-bold"><MapPin size={8}/> Panagoda, Sri Lanka</p>
-                        <p className="flex items-center gap-2 text-slate-400 font-bold"><Phone size={8}/> 0711558775</p>
-                        <p className="mt-2 text-[5px]">Generated via {CLINIC_NAME} EMR Platform • Visit Ref: {visit.id.split('-').pop()}</p>
+                    <div className="space-y-1 text-[8px] font-semibold text-slate-400">
+                        <p className="flex items-center gap-2"><MapPin size={8}/> Panagoda, Sri Lanka</p>
+                        <p className="flex items-center gap-2"><Phone size={8}/> 0711558775</p>
+                        <p className="mt-2 text-[8px]">Generated via {CLINIC_NAME} EMR Platform • Visit Ref: {visit.id.split('-').pop()}</p>
                     </div>
                     <div className="text-center">
                         <div className="w-40 border-b-2 border-slate-900 h-14 relative mb-2">
@@ -457,8 +457,8 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({ visit, patient
                                 <ShieldCheck size={32} />
                             </div>
                         </div>
-                        <p className="text-[8px] font-black uppercase text-slate-900 tracking-widest">Authorized Signature</p>
-                        <p className="text-[6px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">SLMC REG: XXXXX</p>
+                        <p className="text-[11px] font-semibold text-slate-900">Authorized signature</p>
+                        <p className="mt-0.5 text-[9px] font-medium text-slate-500">SLMC REG: XXXXX</p>
                     </div>
                 </div>
             )}

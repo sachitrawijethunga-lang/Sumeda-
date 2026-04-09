@@ -32,7 +32,7 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
     if (type === 'thermal') {
         return (
             <div className="bg-white text-black p-4 font-mono text-[12px] w-[300px] mx-auto border border-gray-200">
-                <div className="text-center font-black text-[16px] mb-1 uppercase">{CLINIC_NAME}</div>
+                <div className="mb-1 text-center text-[16px] font-black">{CLINIC_NAME}</div>
                 <div className="text-center mb-2 border-b border-dashed border-black pb-2 italic">Official Receipt</div>
                 
                 <div className="flex justify-between mb-1">
@@ -73,14 +73,14 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
                                     <span>{rx.medicationName} {rx.strength}</span>
                                     <span>{subtotal.toFixed(2)}</span>
                                 </div>
-                                <div className="text-[10px] opacity-70 pl-2">
+                                <div className="pl-2 text-[11px] opacity-70">
                                     {rx.qtyDispensed} x {price.toFixed(2)}
                                 </div>
                             </div>
                         );
                     })}
                     {externalPrescriptions.length > 0 && (
-                        <div className="mt-2 text-[10px] italic opacity-80">
+                        <div className="mt-2 text-[11px] italic opacity-80">
                             External prescriptions supplied by patient are not billed.
                         </div>
                     )}
@@ -93,7 +93,7 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
                     <span>LKR {total.toFixed(2)}</span>
                 </div>
 
-                <div className="text-center text-[10px] italic mt-4">
+                <div className="mt-4 text-center text-[11px] italic">
                     Thank you for choosing {CLINIC_NAME}.<br/>
                     Get well soon!
                 </div>
@@ -105,25 +105,25 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
         <div className="bg-white text-slate-800 p-12 max-w-2xl mx-auto shadow-2xl rounded-[40px] border border-slate-100">
             <div className="flex justify-between items-start mb-12">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">{CLINIC_NAME}</h1>
-                    <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest mt-1">Healthcare Excellence</p>
+                    <h1 className="text-3xl font-black tracking-tighter text-slate-900">{CLINIC_NAME}</h1>
+                    <p className="mt-1 text-xs font-semibold text-slate-500">Healthcare billing summary</p>
                 </div>
                 <div className="text-right">
-                    <h2 className="text-xl font-black text-slate-800 uppercase tracking-tight">Invoice</h2>
-                    <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">#{visit.id.split('-').pop()}</p>
+                    <h2 className="text-xl font-black tracking-tight text-slate-800">Invoice</h2>
+                    <p className="text-xs font-semibold text-slate-500">#{visit.id.split('-').pop()}</p>
                 </div>
             </div>
 
             <div className="grid grid-cols-2 gap-12 mb-12">
                 <div>
-                    <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Bill To</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-slate-500">Bill to</h3>
                     <div className="font-black text-slate-800 text-lg">{patient.fullName}</div>
                     <div className="text-slate-500 text-xs font-medium">{patient.address}</div>
                     <div className="text-slate-500 text-xs font-medium">{patient.contactNumber}</div>
-                    <div className="mt-2 text-teal-600 font-black text-[10px] uppercase tracking-widest">Ref: {patient.patientNumber}</div>
+                    <div className="mt-2 text-xs font-semibold text-teal-700">Ref: {patient.patientNumber}</div>
                 </div>
                 <div className="text-right">
-                    <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Details</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-slate-500">Details</h3>
                     <div className="text-slate-800 font-bold text-sm">Date: {date}</div>
                     <div className="text-slate-800 font-bold text-sm">Doctor: {visit.assignedDoctorName}</div>
                     <div className="text-slate-800 font-bold text-sm">Visit Type: {visit.visitType}</div>
@@ -133,10 +133,10 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
             <table className="w-full mb-12">
                 <thead>
                     <tr className="border-b-2 border-slate-900">
-                        <th className="text-left py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Description</th>
-                        <th className="text-center py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Qty</th>
-                        <th className="text-right py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Unit Price</th>
-                        <th className="text-right py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Total</th>
+                        <th className="py-4 text-left text-xs font-semibold text-slate-500">Description</th>
+                        <th className="py-4 text-center text-xs font-semibold text-slate-500">Qty</th>
+                        <th className="py-4 text-right text-xs font-semibold text-slate-500">Unit Price</th>
+                        <th className="py-4 text-right text-xs font-semibold text-slate-500">Total</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -154,7 +154,7 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
                             <tr key={idx}>
                                 <td className="py-4">
                                     <div className="font-bold text-slate-800">{rx.medicationName} {rx.strength}</div>
-                                    <div className="text-[10px] text-slate-400 font-bold uppercase">{rx.dosage} — {rx.frequency}</div>
+                                    <div className="text-xs font-medium text-slate-500">{rx.dosage} — {rx.frequency}</div>
                                 </td>
                                 <td className="py-4 text-center font-bold text-slate-500">{rx.qtyDispensed}</td>
                                 <td className="py-4 text-right font-bold text-slate-500">{price.toFixed(2)}</td>
@@ -166,7 +166,7 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
                         <tr key={`external-${idx}`}>
                             <td className="py-4">
                                 <div className="font-bold text-slate-800">{rx.medicationName} {rx.strength}</div>
-                                <div className="text-[10px] text-amber-600 font-bold uppercase">External purchase (not billed)</div>
+                                <div className="text-xs font-medium text-amber-700">External purchase (not billed)</div>
                             </td>
                             <td className="py-4 text-center font-bold text-slate-500">-</td>
                             <td className="py-4 text-right font-bold text-slate-500">0.00</td>
@@ -178,16 +178,16 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
 
             <div className="flex justify-end">
                 <div className="w-64 space-y-3">
-                    <div className="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    <div className="flex justify-between text-sm font-semibold text-slate-500">
                         <span>Subtotal</span>
                         <span className="text-slate-800">LKR {total.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    <div className="flex justify-between text-sm font-semibold text-slate-500">
                         <span>Tax (0%)</span>
                         <span className="text-slate-800">0.00</span>
                     </div>
                     <div className="h-px bg-slate-200 my-4"></div>
-                    <div className="flex justify-between text-lg font-black text-slate-900 uppercase tracking-tight">
+                    <div className="flex justify-between text-lg font-black tracking-tight text-slate-900">
                         <span>Total</span>
                         <span className="text-teal-600">LKR {total.toFixed(2)}</span>
                     </div>
@@ -195,7 +195,7 @@ export const BillPrint: React.FC<BillPrintProps> = ({ visit, patient, prescripti
             </div>
 
             <div className="mt-20 pt-8 border-t border-slate-50 text-center">
-                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">This is a computer generated document.</p>
+                <p className="text-xs font-medium text-slate-500">This is a computer generated document.</p>
             </div>
         </div>
     );

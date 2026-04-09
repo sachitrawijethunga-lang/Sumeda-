@@ -129,6 +129,44 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
         });
     }, [patients, searchQuery]);
 
+    const isUuidLike = React.useCallback((value?: string | null) => {
+        if (!value) return false;
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.trim());
+    }, []);
+
+    const normalizeDoctorLabel = React.useCallback((value?: string | null) => {
+        const normalized = (value || '').trim();
+        if (!normalized || isUuidLike(normalized)) {
+            return '';
+        }
+        return normalized;
+    }, [isUuidLike]);
+
+    const patientDoctorMap = useMemo(() => {
+        const map = new Map<string, string>();
+        const sortedVisits = [...(visits || [])].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        for (const visit of sortedVisits) {
+            const doctorName = normalizeDoctorLabel(visit.assignedDoctorName);
+            if (!doctorName || map.has(visit.patientId)) {
+                continue;
+            }
+            map.set(visit.patientId, doctorName);
+        }
+        const sortedAppointments = [...(appointments || [])].sort((a, b) => {
+            const aTs = new Date(a.createdAt || `${a.date}T${a.time || '00:00'}`).getTime();
+            const bTs = new Date(b.createdAt || `${b.date}T${b.time || '00:00'}`).getTime();
+            return bTs - aTs;
+        });
+        for (const appointment of sortedAppointments) {
+            const doctorName = normalizeDoctorLabel(appointment.doctorName);
+            if (!doctorName || map.has(appointment.patientId)) {
+                continue;
+            }
+            map.set(appointment.patientId, doctorName);
+        }
+        return map;
+    }, [appointments, normalizeDoctorLabel, visits]);
+
     useEffect(() => {
         if (!showWalkInModal) {
             setSearchResults([]);
@@ -152,6 +190,7 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
     }, [showWalkInModal, searchQuery, filteredPatients]);
 
     const [error, setError] = useState<string | null>(null);
+    const [processingQueueEventId, setProcessingQueueEventId] = useState<string | null>(null);
 
     const runStatusUpdate = async (id: string, status: AppointmentStatus) => {
         setError(null);
@@ -159,6 +198,21 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
             await onUpdateStatus(id, status);
         } catch (err: any) {
             setError(err?.message || 'Could not update appointment status.');
+        }
+    };
+
+    const runQueueEvent = async (id: string, event: string, details?: Record<string, unknown>) => {
+        if (!onQueueEvent) {
+            return;
+        }
+        setError(null);
+        setProcessingQueueEventId(id);
+        try {
+            await onQueueEvent(id, event, details);
+        } catch (err: any) {
+            setError(err?.message || 'Could not update queue event.');
+        } finally {
+            setProcessingQueueEventId(null);
         }
     };
 
@@ -174,32 +228,33 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <h2 className="text-3xl font-black text-slate-800 tracking-tight uppercase tracking-widest flex items-center gap-3">
+                    <h2 className="flex items-center gap-3 text-3xl font-black tracking-tight text-slate-800">
                         <Calendar className="text-rose-600" /> Appointment Manager
                     </h2>
                     <p className="text-slate-500 font-medium text-sm">Review online requests and manage walk-in patient queue.</p>
                 </div>
-                <div className="flex gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <button 
+                        type="button"
                         onClick={() => setShowWalkInModal(true)}
                         disabled={availableDoctors.length === 0}
-                        className="bg-slate-900 text-white px-6 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-slate-800 transition-all shadow-xl shadow-slate-200"
+                        className="btn-primary px-6"
                     >
                         <Plus size={16} /> Add to Queue
                     </button>
-                    <div className="bg-amber-50 border border-amber-100 px-4 py-2 rounded-2xl flex items-center gap-3">
+                    <div className="flex items-center gap-3 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3" role="status" aria-live="polite">
                         <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-                        <span className="text-[10px] font-black text-amber-700 uppercase tracking-widest">{pendingRequests.length} Pending Requests</span>
+                        <span className="text-sm font-semibold text-amber-700">{pendingRequests.length} Pending Requests</span>
                     </div>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Pending Requests Column */}
-                <div className="lg:col-span-2 space-y-6">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] px-2">New Online Requests</h3>
+                <div className="space-y-6 lg:col-span-2">
+                    <h3 className="px-2 text-sm font-semibold text-slate-500">New Online Requests</h3>
                     <div className="space-y-4">
                         {pendingRequests.map(apt => (
                             <div key={apt.id} className="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all group">
@@ -211,12 +266,16 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
                                                 <h4 className="text-lg font-black text-slate-800">{apt.patientName}</h4>
-                                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 py-0.5 bg-slate-50 rounded-md">ID: {apt.patientId}</span>
+                                                <span className="rounded-md bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-500">ID: {apt.patientId}</span>
                                             </div>
                                             <div className="flex flex-wrap gap-4 text-xs font-bold text-slate-500">
                                                 <div className="flex items-center gap-1.5">
                                                     <Calendar size={14} className="text-rose-500" />
                                                     Requested: {new Date(apt.date).toLocaleDateString('en-GB')} at {apt.time}
+                                                </div>
+                                                <div className="flex items-center gap-1.5">
+                                                    <User size={14} className="text-teal-500" />
+                                                    Doctor: {apt.doctorName || 'Unassigned'}
                                                 </div>
                                                 <div className="flex items-center gap-1.5">
                                                     <Clock size={14} className="text-slate-400" />
@@ -229,16 +288,18 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="flex md:flex-col gap-2 shrink-0">
+                                    <div className="flex shrink-0 flex-col gap-2 md:flex-col">
                                         <button 
+                                            type="button"
                                             onClick={() => void runStatusUpdate(apt.id, AppointmentStatus.CONFIRMED)}
-                                            className="flex-1 md:w-32 bg-emerald-500 text-white p-3 rounded-2xl font-black uppercase text-[10px] tracking-widest flex items-center justify-center gap-2 hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-100"
+                                            className="btn-primary flex-1 md:w-32 justify-center bg-emerald-600 hover:bg-emerald-700"
                                         >
                                             <Check size={14} /> Confirm
                                         </button>
                                         <button 
+                                            type="button"
                                             onClick={() => void runStatusUpdate(apt.id, AppointmentStatus.CANCELLED)}
-                                            className="flex-1 md:w-32 bg-white border border-slate-200 text-slate-400 p-3 rounded-2xl font-black uppercase text-[10px] tracking-widest flex items-center justify-center gap-2 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-all"
+                                            className="btn-secondary flex-1 md:w-32 justify-center text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                                         >
                                             <X size={14} /> Decline
                                         </button>
@@ -249,7 +310,7 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                         {pendingRequests.length === 0 && (
                             <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-[40px] p-20 text-center">
                                 <Check size={64} className="mx-auto text-emerald-300 mb-4" />
-                                <h3 className="text-xl font-black text-slate-400 uppercase tracking-tight">All Caught Up!</h3>
+                                <h3 className="text-xl font-black tracking-tight text-slate-400">All Caught Up!</h3>
                                 <p className="text-slate-400 mt-2">No pending appointment requests to review.</p>
                             </div>
                         )}
@@ -258,22 +319,22 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
 
                 {/* Confirmed List Column */}
                 <div className="space-y-6">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] px-2">Waiting for Triage</h3>
+                    <h3 className="px-2 text-sm font-semibold text-slate-500">Waiting for Triage</h3>
                     <div className="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden">
                         <div className="p-6 space-y-4">
                             {waitingRoom.map(apt => (
                                 <div key={apt.id} className="flex items-center gap-4 p-4 bg-emerald-50 rounded-2xl border border-emerald-100 group transition-all">
                                     <div className="w-12 h-12 bg-emerald-600 rounded-xl flex flex-col items-center justify-center text-white shadow-sm shrink-0 relative">
-                                        <div className="text-[10px] font-black leading-none">#{apt.queueNumber ?? '--'}</div>
+                                        <div className="text-xs font-black leading-none">#{apt.queueNumber ?? '--'}</div>
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
                                             <div className="text-sm font-black text-slate-800 truncate">{apt.patientName}</div>
-                                            <span className={`text-[7px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-tighter ${apt.arrived ? 'bg-emerald-200 text-emerald-700' : 'bg-amber-200 text-amber-700'}`}>
+                                            <span className={apt.arrived ? 'badge-success' : 'badge-warning'}>
                                                 {apt.arrived ? 'Arrived' : 'Waiting'}
                                             </span>
                                             {apt.queueCategory && (
-                                                <span className={`text-[7px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-tighter ${
+                                                <span className={`rounded-full px-2 py-1 text-xs font-semibold ${
                                                     apt.queueCategory === 'URGENT'
                                                         ? 'bg-rose-200 text-rose-700'
                                                         : apt.queueCategory === 'BOOKED'
@@ -284,34 +345,34 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{apt.time} • {apt.doctorName}</div>
-                                        <div className="text-[10px] text-slate-500 font-semibold mt-1">
+                                        <div className="text-xs font-medium text-slate-400">{apt.time} • {apt.doctorName}</div>
+                                        <div className="mt-1 text-xs font-medium text-slate-500">
                                             {typeof apt.peopleAhead === 'number' ? `${apt.peopleAhead} ahead` : 'Queue updating'}
                                             {typeof apt.estimatedWaitMinutes === 'number' ? ` • ~${apt.estimatedWaitMinutes} min` : ''}
                                         </div>
                                     </div>
-                                    <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Waiting</div>
+                                    <div className="text-xs font-medium text-slate-400">Waiting</div>
                                 </div>
                             ))}
                             {waitingRoom.length === 0 && (
                                 <div className="py-12 text-center">
                                     <User className="mx-auto text-slate-200 mb-2" size={32} />
-                                    <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Waiting room is empty</p>
+                                    <p className="text-sm font-medium text-slate-400">Waiting room is empty</p>
                                 </div>
                             )}
                         </div>
                     </div>
 
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] px-2 mt-8">Expected Today</h3>
+                    <h3 className="px-2 mt-8 text-sm font-semibold text-slate-500">Expected Today</h3>
                     <div className="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden">
                         <div className="p-6 space-y-4">
                             {confirmedAppointments.map(apt => (
                                 <div key={apt.id} className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 group hover:border-rose-200 transition-all">
                                     <div className="w-12 h-12 bg-white rounded-xl flex flex-col items-center justify-center text-rose-600 shadow-sm shrink-0 relative">
-                                        <div className="text-[8px] font-black uppercase">{new Date(apt.date).toLocaleDateString('en-US', { month: 'short' })}</div>
+                                        <div className="text-xs font-bold">{new Date(apt.date).toLocaleDateString('en-US', { month: 'short' })}</div>
                                         <div className="text-lg font-black leading-none">{new Date(apt.date).getDate()}</div>
                                         {apt.queueNumber && (
-                                            <div className="absolute -top-2 -right-2 bg-slate-900 text-white text-[8px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">
+                                            <div className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-slate-900 px-1 text-[11px] font-bold text-white">
                                                 {apt.queueNumber}
                                             </div>
                                         )}
@@ -320,31 +381,35 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                                         <div className="flex items-center gap-2">
                                             <div className="text-sm font-black text-slate-800 truncate">{apt.patientName}</div>
                                             {apt.isWalkIn && (
-                                                <span className="text-[7px] font-black bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Walk-in</span>
+                                                <span className="badge-muted">Walk-in</span>
                                             )}
                                         </div>
-                                        <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{apt.time} • {apt.doctorName}</div>
+                                        <div className="text-xs font-medium text-slate-400">{apt.time} • {apt.doctorName}</div>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center justify-end gap-2">
                                         <button 
+                                            type="button"
                                             onClick={() => void runStatusUpdate(apt.id, AppointmentStatus.ARRIVED)}
-                                            className="bg-rose-600 text-white px-3 py-1.5 rounded-xl font-black uppercase text-[9px] tracking-widest flex items-center gap-1.5 hover:bg-rose-700 transition-all shadow-sm"
+                                            className="btn-primary justify-center bg-rose-600 px-3 py-2 hover:bg-rose-700"
                                             title="Check-in Patient"
                                         >
                                             <Check size={12} /> Check-in
                                         </button>
                                         {onQueueEvent && (
                                             <button 
-                                                onClick={() => onQueueEvent(apt.id, 'NO_SHOW')}
-                                                className="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-xl font-black uppercase text-[9px] tracking-widest flex items-center gap-1.5 hover:bg-amber-200 transition-all"
+                                                type="button"
+                                                onClick={() => void runQueueEvent(apt.id, 'NO_SHOW')}
+                                                disabled={processingQueueEventId === apt.id}
+                                                className="btn-secondary justify-center bg-amber-100 px-3 py-2 text-amber-700 hover:bg-amber-200"
                                                 title="Mark as no-show"
                                             >
-                                                <Clock size={12} /> No-show
+                                                <Clock size={12} /> {processingQueueEventId === apt.id ? 'Saving...' : 'No-show'}
                                             </button>
                                         )}
                                         <button 
+                                            type="button"
                                             onClick={() => void runStatusUpdate(apt.id, AppointmentStatus.CANCELLED)}
-                                            className="w-8 h-8 bg-white text-slate-300 rounded-lg flex items-center justify-center hover:text-rose-600 hover:bg-rose-50 transition-all opacity-0 group-hover:opacity-100"
+                                            className="btn-ghost h-9 w-9 px-0 py-0 text-slate-300 opacity-100 md:opacity-0 group-hover:opacity-100 hover:bg-rose-50 hover:text-rose-600"
                                             title="Mark as No-show / Cancel"
                                         >
                                             <X size={16} />
@@ -355,23 +420,23 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                             {confirmedAppointments.length === 0 && (
                                 <div className="py-12 text-center">
                                     <Calendar className="mx-auto text-slate-200 mb-2" size={32} />
-                                    <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">No confirmed bookings</p>
+                                    <p className="text-sm font-medium text-slate-400">No confirmed bookings</p>
                                 </div>
                             )}
                         </div>
                     </div>
 
-                    <div className="bg-slate-900 p-8 rounded-[40px] text-white shadow-xl relative overflow-hidden">
+                    <div className="relative overflow-hidden rounded-[40px] bg-slate-900 p-8 text-white shadow-xl">
                         <div className="relative z-10">
-                            <h4 className="text-xs font-black uppercase tracking-widest opacity-60 mb-4">Queue Management</h4>
+                            <h4 className="text-sm font-semibold opacity-70 mb-4">Queue Management</h4>
                             <div className="space-y-4">
                                 <div className="flex items-start gap-3">
                                     <AlertCircle size={16} className="text-rose-400 mt-0.5 shrink-0" />
-                                    <p className="text-[11px] font-medium text-slate-300 leading-relaxed">Queue numbers are assigned automatically upon confirmation.</p>
+                                    <p className="text-sm font-medium text-slate-300 leading-relaxed">Queue numbers are assigned automatically upon confirmation.</p>
                                 </div>
                                 <div className="flex items-start gap-3">
                                     <Clock size={16} className="text-teal-400 mt-0.5 shrink-0" />
-                                    <p className="text-[11px] font-medium text-slate-300 leading-relaxed">Walk-in patients are added directly to the daily queue.</p>
+                                    <p className="text-sm font-medium text-slate-300 leading-relaxed">Walk-in patients are added directly to the daily queue.</p>
                                 </div>
                             </div>
                         </div>
@@ -383,25 +448,25 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
             {/* Walk-in Modal */}
             {showWalkInModal && (
                 <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-[40px] w-full max-w-lg shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden">
+                    <div className="w-full max-w-lg overflow-hidden rounded-[40px] bg-white shadow-2xl animate-in zoom-in-95 duration-200">
                         <div className="p-8 border-b border-slate-50 flex items-center justify-between bg-slate-900 text-white">
                             <div>
                                 <h3 className="text-2xl font-black">Add to Queue</h3>
                                 <p className="text-slate-400 text-sm font-medium">Search and select an existing patient, or create a new one.</p>
                             </div>
-                            <button onClick={() => setShowWalkInModal(false)} className="p-2 hover:bg-white/10 rounded-xl transition-all">
+                            <button type="button" onClick={() => setShowWalkInModal(false)} className="btn-ghost px-2 py-2 text-white hover:bg-white/10" aria-label="Close add to queue dialog">
                                 <X size={24} />
                             </button>
                         </div>
                         <div className="p-8 space-y-6">
                             {error && <div className="p-3 bg-red-50 text-red-600 rounded-xl text-sm font-bold border border-red-100">{error}</div>}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Search Patient</label>
+                                <label className="field-label ml-1">Search Patient</label>
                                 <div className="relative">
                                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                                     <input 
                                         type="text" 
-                                        className="w-full p-4 pl-12 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-800 focus:ring-2 focus:ring-slate-900 outline-none"
+                                        className="field-input w-full bg-slate-50 p-4 pl-12 font-semibold text-slate-800"
                                         placeholder="Name, ID or NIC..."
                                         value={searchQuery}
                                         onChange={e => setSearchQuery(e.target.value)}
@@ -409,23 +474,27 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                                     {searchQuery && (
                                         <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl z-10 max-h-48 overflow-y-auto">
                                             {isSearching && (
-                                                <div className="p-4 text-center text-slate-400 text-xs font-bold">Searching...</div>
+                                                <div className="p-4 text-center text-sm font-medium text-slate-400">Searching...</div>
                                             )}
                                             {!isSearching && searchResults.map(p => (
                                                 <button 
+                                                    type="button"
                                                     key={p.id}
                                                     onClick={() => handleSelectPatient(p)}
                                                     className="w-full p-4 text-left hover:bg-slate-50 flex items-center justify-between border-b border-slate-50 last:border-0"
                                                 >
                                                     <div>
                                                         <div className="text-sm font-black text-slate-800">{p.fullName}</div>
-                                                        <div className="text-[10px] text-slate-400 font-bold">{p.id} • {p.nic}</div>
+                                                        <div className="text-xs text-slate-400 font-medium">{p.id} • {p.nic}</div>
+                                                        <div className="text-xs text-slate-500 font-medium">
+                                                            Belongs to: {patientDoctorMap.get(p.id) || 'Unassigned'}
+                                                        </div>
                                                     </div>
                                                     <Plus size={16} className="text-slate-300" />
                                                 </button>
                                             ))}
                                             {!isSearching && searchResults.length === 0 && (
-                                                <div className="p-4 text-center text-slate-400 text-xs font-bold">No patients found</div>
+                                                <div className="p-4 text-center text-sm font-medium text-slate-400">No patients found</div>
                                             )}
                                         </div>
                                     )}
@@ -438,7 +507,7 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                                     setShowWalkInModal(false);
                                     onCreateNewPatient();
                                 }}
-                                className="w-full border-2 border-dashed border-teal-300 text-teal-700 bg-teal-50 p-4 rounded-2xl font-black uppercase tracking-widest hover:bg-teal-100 transition-all"
+                                className="btn-ghost w-full justify-center border-2 border-dashed border-teal-300 bg-teal-50 p-4 text-teal-700 hover:bg-teal-100"
                             >
                                 + Create New Patient
                             </button>
@@ -446,19 +515,22 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                             {walkInApt.patientId && (
                                 <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center justify-between">
                                     <div>
-                                        <div className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">Selected Patient</div>
+                                        <div className="text-sm font-semibold text-emerald-600">Selected patient</div>
                                         <div className="text-sm font-black text-emerald-900">{walkInApt.patientName}</div>
+                                        <div className="text-xs font-medium text-emerald-700">
+                                            Belongs to: {patientDoctorMap.get(walkInApt.patientId) || 'Unassigned'}
+                                        </div>
                                     </div>
-                                    <button onClick={() => setWalkInApt({...walkInApt, patientId: '', patientName: ''})} className="text-emerald-600 hover:text-emerald-800">
+                                    <button type="button" onClick={() => setWalkInApt({...walkInApt, patientId: '', patientName: ''})} className="btn-ghost px-2 py-2 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-800">
                                         <X size={16} />
                                     </button>
                                 </div>
                             )}
 
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Assign to Doctor</label>
+                                <label className="field-label ml-1">Assign to Doctor</label>
                                 <select 
-                                    className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-800 focus:ring-2 focus:ring-slate-900 outline-none"
+                                    className="field-input w-full bg-slate-50 p-4 font-semibold text-slate-800"
                                     value={walkInApt.doctorName}
                                     onChange={e => setWalkInApt({...walkInApt, doctorName: e.target.value})}
                                 >
@@ -472,6 +544,7 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                             </div>
 
                             <button 
+                                type="button"
                                 onClick={async () => {
                                     if (!walkInApt.patientId) {
                                         setError('Please select a patient');
@@ -499,7 +572,7 @@ export const AppointmentManager: React.FC<AppointmentManagerProps> = ({ appointm
                                         setIsAddingWalkIn(false);
                                     }
                                 }}
-                                className="w-full bg-slate-900 text-white p-5 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-slate-200 hover:bg-slate-800 transition-all disabled:opacity-50"
+                                className="btn-primary w-full justify-center bg-slate-900 p-5 hover:bg-slate-800 disabled:opacity-50"
                                 disabled={!walkInApt.patientId || !walkInApt.doctorName || isAddingWalkIn}
                             >
                                 {isAddingWalkIn ? 'Adding to Queue...' : 'Add to Queue'}

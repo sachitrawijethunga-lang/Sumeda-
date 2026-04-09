@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
+const ADMIN_EMAIL = process.env.EMR_QA_ADMIN_EMAIL || 'admin@emrflex.local';
+const ADMIN_PASSWORD = process.env.EMR_QA_ADMIN_PASSWORD;
+const NURSE_EMAIL = process.env.EMR_QA_NURSE_EMAIL || 'nurse@emrflex.local';
+const NURSE_PASSWORD = process.env.EMR_QA_NURSE_PASSWORD;
 
 const users = {
-  admin: { email: 'admin@emrflex.local', password: 'password123' },
-  nurse: { email: 'nurse@emrflex.local', password: 'password123' },
+  admin: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD || '' },
+  nurse: { email: NURSE_EMAIL, password: NURSE_PASSWORD || '' },
 };
 
 const state = { passed: 0, failed: 0 };
@@ -68,6 +72,10 @@ function createClient() {
 }
 
 async function main() {
+  if (!ADMIN_PASSWORD || !NURSE_PASSWORD) {
+    throw new Error('EMR_QA_ADMIN_PASSWORD and EMR_QA_NURSE_PASSWORD are required.');
+  }
+
   const admin = createClient();
   const nurse = createClient();
 

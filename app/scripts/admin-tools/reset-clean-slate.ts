@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as PrismaModule from '@prisma/client';
-import { requireDangerConfirmation } from './script-guards.ts';
+import { requireDangerConfirmation } from '../script-guards.ts';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {

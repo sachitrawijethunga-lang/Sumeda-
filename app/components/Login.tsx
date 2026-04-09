@@ -1,11 +1,9 @@
-
 import React, { useState } from 'react';
 import { Role } from '../types';
-import { ShieldCheck, Stethoscope, Mail } from 'lucide-react';
+import { ShieldCheck, Stethoscope, Mail, Search, UserPlus, ArrowRight } from 'lucide-react';
 import { StaffRegistration } from './StaffRegistration';
 import { PatientAccountRegistration } from './PatientAccountRegistration';
 import { PasswordInput } from './PasswordInput';
-import { validatePasswordComplexity } from '../shared/passwordPolicy';
 
 interface LoginProps {
     onLogin: (role: Role, patientId?: string, user?: any) => void;
@@ -15,40 +13,34 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [loginMode, setLoginMode] = useState<'PATIENT' | 'STAFF'>('PATIENT');
-    const [authView, setAuthView] = useState<'SIGN_IN' | 'STAFF_REGISTER' | 'PATIENT_REGISTER'>('SIGN_IN');
-    const [email, setEmail] = useState('');
+    const [authView, setAuthView] = useState<'SIGN_IN' | 'STAFF_REGISTER' | 'PATIENT_REGISTER' | 'PATIENT_CHOICE'>('SIGN_IN');
+    const [selectedPatientType, setSelectedPatientType] = useState<'EXISTING' | 'NEW' | null>(null);
+    const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
 
     const handleEmailLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedIdentifier = identifier.trim();
         const normalizedPassword = password;
 
-        if (!normalizedEmail || !normalizedPassword) {
-            setError('Email and password are required.');
-            return;
-        }
-
-        const passwordValidationError = validatePasswordComplexity(normalizedPassword);
-        if (passwordValidationError) {
-            setError(passwordValidationError);
+        if (!normalizedIdentifier || !normalizedPassword) {
+            setError('Email/NIC and password are required.');
             return;
         }
 
         setIsLoading(true);
         setError(null);
         try {
-            const payload = {
-                email: normalizedEmail,
-                password: normalizedPassword
-            };
             const response = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 credentials: 'include',
-                body: JSON.stringify(payload)
+                body: JSON.stringify({
+                    identifier: normalizedIdentifier,
+                    password: normalizedPassword
+                })
             });
 
             if (!response.ok) {
@@ -64,26 +56,84 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 throw new Error(message);
             }
 
-            const payload_resp = await response.json();
-            const user = payload_resp?.user;
+            const payloadResp = await response.json();
+            const user = payloadResp?.user;
 
             if (!user) {
                 throw new Error('Invalid login response from server.');
             }
 
-            // Token is now stored in HTTP-only cookie by the server
-            // No need to manually store it in localStorage
-
-            const role = user.role as Role;
-            const patientId = user.patientId as string | undefined;
-            onLogin(role, patientId, user);
+            onLogin(user.role as Role, user.patientId as string | undefined, user);
         } catch (err: any) {
-            console.error("Login failed", err);
-            setError(err.message || "Failed to sign in. Please try again.");
+            console.error('Login failed', err);
+            setError(err.message || 'Failed to sign in. Please try again.');
         } finally {
             setIsLoading(false);
         }
     };
+
+    if (authView === 'PATIENT_CHOICE') {
+        return (
+            <div className="min-h-screen flex items-center justify-center p-8 bg-slate-50">
+                <div className="w-full max-w-2xl mx-auto bg-white p-8 md:p-12 rounded-[40px] shadow-sm border border-slate-100 text-center">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setAuthView('SIGN_IN');
+                            setLoginMode('PATIENT');
+                            setError(null);
+                        }}
+                        className="text-slate-500 hover:text-slate-800 mb-6 transition-colors text-sm font-semibold"
+                    >
+                        Back to Login
+                    </button>
+
+                    <h2 className="text-3xl font-black text-slate-800 mb-4">Welcome to Deep Diagnostics</h2>
+                    <p className="text-slate-500 mb-10">To access your patient portal, tell us whether you have visited before.</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSelectedPatientType('EXISTING');
+                                setAuthView('PATIENT_REGISTER');
+                                setError(null);
+                            }}
+                            className="flex flex-col items-center p-8 border-2 border-slate-100 rounded-3xl hover:border-teal-500 hover:bg-teal-50 transition-all group"
+                        >
+                            <div className="w-16 h-16 bg-slate-100 group-hover:bg-teal-100 rounded-full flex items-center justify-center text-slate-400 group-hover:text-teal-600 mb-4 transition-colors">
+                                <Search size={32} />
+                            </div>
+                            <h3 className="text-lg font-black text-slate-800 mb-2">Existing Patient</h3>
+                            <p className="text-sm text-slate-500 mb-4">I have visited this clinic before and can verify using NIC/passport or email.</p>
+                            <div className="mt-auto flex items-center text-teal-600 font-bold text-sm">
+                                Link Account <ArrowRight size={16} className="ml-1" />
+                            </div>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSelectedPatientType('NEW');
+                                setAuthView('PATIENT_REGISTER');
+                                setError(null);
+                            }}
+                            className="flex flex-col items-center p-8 border-2 border-slate-100 rounded-3xl hover:border-teal-500 hover:bg-teal-50 transition-all group"
+                        >
+                            <div className="w-16 h-16 bg-slate-100 group-hover:bg-teal-100 rounded-full flex items-center justify-center text-slate-400 group-hover:text-teal-600 mb-4 transition-colors">
+                                <UserPlus size={32} />
+                            </div>
+                            <h3 className="text-lg font-black text-slate-800 mb-2">New Patient</h3>
+                            <p className="text-sm text-slate-500 mb-4">This is my first time visiting Deep Diagnostics.</p>
+                            <div className="mt-auto flex items-center text-teal-600 font-bold text-sm">
+                                Register New Account <ArrowRight size={16} className="ml-1" />
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     if (authView === 'STAFF_REGISTER') {
         return (
@@ -106,27 +156,22 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
         return (
             <div className="min-h-screen flex items-center justify-center p-8 bg-slate-50">
                 <PatientAccountRegistration
+                    initialPatientType={selectedPatientType || undefined}
                     onBack={() => {
-                        setAuthView('SIGN_IN');
+                        setAuthView('PATIENT_CHOICE');
+                        setSelectedPatientType(null);
                         setError(null);
                     }}
-                    onRegisterSuccess={async (registeredEmail, registeredPassword) => {
-                        setEmail(registeredEmail);
+                    onRegisterSuccess={async (registeredIdentifier, registeredPassword) => {
+                        setIdentifier(registeredIdentifier);
                         setPassword(registeredPassword);
                         setAuthView('SIGN_IN');
+                        setSelectedPatientType(null);
                         setError(null);
 
                         try {
-                            const response = await fetch('/api/auth/login', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json'
-                                },
-                                credentials: 'include',
-                                body: JSON.stringify({
-                                    email: registeredEmail,
-                                    password: registeredPassword
-                                })
+                            const response = await fetch('/api/auth/me', {
+                                credentials: 'include'
                             });
 
                             if (!response.ok) {
@@ -151,11 +196,10 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
     return (
         <div className="min-h-screen flex font-sans bg-white">
-            {/* Left Pane - Branding (Hidden on mobile) */}
             <div className="hidden lg:flex lg:w-1/2 relative bg-slate-900 text-white p-12 flex-col justify-between overflow-hidden">
                 <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_20%_20%,#14b8a6_0%,transparent_35%),radial-gradient(circle_at_80%_30%,#334155_0%,transparent_35%),radial-gradient(circle_at_50%_80%,#0f766e_0%,transparent_45%)]"></div>
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/50 to-transparent"></div>
-                
+
                 <div className="relative z-10 flex items-center gap-3">
                     <div className="w-12 h-12 bg-teal-500 rounded-xl flex items-center justify-center text-white shadow-lg">
                         <Stethoscope size={24} />
@@ -165,21 +209,20 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
                 <div className="relative z-10 max-w-lg">
                     <h2 className="text-4xl font-medium leading-tight mb-6">
-                        "The new standard in electronic medical records. Seamless, secure, and built for modern healthcare."
+                        Secure, modern access for patients and staff across appointments, records, and pharmacy workflows.
                     </h2>
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center">
                             <ShieldCheck className="text-teal-400" size={20} />
                         </div>
                         <div>
-                            <p className="font-bold">Enterprise Grade Security</p>
-                            <p className="text-slate-400 text-sm">HIPAA compliant infrastructure</p>
+                            <p className="font-bold">Protected clinical access</p>
+                            <p className="text-slate-400 text-sm">Encrypted sign-in and role-based access controls.</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Right Pane - Login Form */}
             <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12">
                 <div className="max-w-md w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
                     <div className="lg:hidden flex items-center gap-3 mb-10">
@@ -191,19 +234,25 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-2">Welcome back</h1>
                     <p className="text-slate-500 mb-8">Please enter your details to sign in to your account.</p>
-                    
-                    <div className="flex p-1 mb-8 bg-slate-100/80 rounded-2xl backdrop-blur-sm border border-slate-200/50">
-                        <button 
+
+                    <div className="mb-8 flex rounded-2xl border border-slate-200/50 bg-slate-100/80 p-1 backdrop-blur-sm">
+                        <button
                             type="button"
-                            onClick={() => { setLoginMode('PATIENT'); setError(null); }}
-                            className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 ${loginMode === 'PATIENT' ? 'bg-white text-teal-700 shadow-sm border border-slate-200/50' : 'text-slate-500 hover:text-slate-700'}`}
+                            onClick={() => {
+                                setLoginMode('PATIENT');
+                                setError(null);
+                            }}
+                            className={`flex-1 rounded-xl py-2.5 text-sm font-bold transition-all duration-200 ${loginMode === 'PATIENT' ? 'border border-slate-200/50 bg-white text-teal-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                         >
                             Patient Portal
                         </button>
-                        <button 
+                        <button
                             type="button"
-                            onClick={() => { setLoginMode('STAFF'); setError(null); }}
-                            className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 ${loginMode === 'STAFF' ? 'bg-white text-teal-700 shadow-sm border border-slate-200/50' : 'text-slate-500 hover:text-slate-700'}`}
+                            onClick={() => {
+                                setLoginMode('STAFF');
+                                setError(null);
+                            }}
+                            className={`flex-1 rounded-xl py-2.5 text-sm font-bold transition-all duration-200 ${loginMode === 'STAFF' ? 'border border-slate-200/50 bg-white text-teal-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                         >
                             Staff Access
                         </button>
@@ -211,24 +260,24 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
                     <div className="space-y-5">
                         {error && (
-                            <div role="alert" className="p-4 bg-red-50/80 border border-red-100 text-red-600 rounded-2xl text-sm font-medium flex items-start gap-3">
+                            <div role="alert" className="flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50/80 p-4 text-sm font-medium text-red-700">
                                 <div className="mt-0.5"><ShieldCheck size={16} /></div>
                                 <div>{error}</div>
                             </div>
                         )}
 
-                        <form onSubmit={(e) => { e.preventDefault(); handleEmailLogin(e); }} className="space-y-4">
+                        <form onSubmit={handleEmailLogin} className="space-y-4">
                             <div>
-                                <label htmlFor="login-email" className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1">Email Address</label>
+                                <label htmlFor="login-identifier" className="field-label ml-1">Email or NIC / Passport</label>
                                 <div className="relative group mt-1">
                                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-teal-500 transition-colors" size={18} />
-                                    <input 
-                                        id="login-email"
-                                        type="email" 
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-teal-50 focus:border-teal-400 transition-all text-slate-800 placeholder:text-slate-400 shadow-sm"
-                                        placeholder="Enter your email"
+                                    <input
+                                        id="login-identifier"
+                                        type="text"
+                                        value={identifier}
+                                        onChange={(e) => setIdentifier(e.target.value)}
+                                        className="field-input pl-11 pr-4 py-3.5 shadow-sm placeholder:text-slate-400"
+                                        placeholder="you@example.com or 851234567V"
                                         required
                                     />
                                 </div>
@@ -240,35 +289,47 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
-                                    minLength={8}
-                                    placeholder="••••••••"
+                                    placeholder="........"
                                     autoComplete="current-password"
-                                    inputClassName="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-teal-50 focus:border-teal-400 transition-all text-slate-800 placeholder:text-slate-400 shadow-sm"
+                                    inputClassName="field-input px-4 py-3.5 shadow-sm placeholder:text-slate-400"
                                 />
                             </div>
-                            <button 
-                                type="submit" 
+                            <button
+                                type="submit"
                                 disabled={isLoading}
-                                className="w-full py-3.5 bg-teal-600 hover:bg-teal-700 text-white rounded-2xl font-bold transition-all shadow-lg shadow-teal-600/20 disabled:opacity-70"
+                                className="btn-primary w-full rounded-2xl py-3.5 shadow-lg shadow-teal-600/20"
                             >
                                 {isLoading ? 'Signing in...' : 'Sign In'}
                             </button>
                         </form>
 
                         <div className="grid grid-cols-1 gap-2 mt-4">
-                            <button
-                                type="button"
-                                onClick={() => setAuthView(loginMode === 'STAFF' ? 'STAFF_REGISTER' : 'PATIENT_REGISTER')}
-                                className="w-full py-2.5 border border-slate-200 rounded-xl text-slate-700 hover:bg-slate-50 transition-all text-sm font-semibold"
-                            >
-                                {loginMode === 'STAFF' ? 'Register Staff Account' : 'Create Patient Portal Account'}
-                            </button>
+                            {loginMode === 'PATIENT' ? (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setAuthView('PATIENT_CHOICE');
+                                        setError(null);
+                                    }}
+                                    className="btn-secondary w-full justify-center"
+                                >
+                                    Create Patient Portal Account
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => setAuthView('STAFF_REGISTER')}
+                                    className="btn-secondary w-full justify-center"
+                                >
+                                    Register Staff Account
+                                </button>
+                            )}
                         </div>
-                        
+
                         <p className="text-center text-xs text-slate-500 font-medium mt-6">
-                            {loginMode === 'PATIENT' 
-                                ? "Secure access to your medical records, prescriptions, and appointments." 
-                                : "Authorized personnel only. All access is logged and monitored."}
+                            {loginMode === 'PATIENT'
+                                ? 'Secure access to your medical records, prescriptions, and appointments.'
+                                : 'Authorized personnel only. All access is logged and monitored.'}
                         </p>
                     </div>
                 </div>

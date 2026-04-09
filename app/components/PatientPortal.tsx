@@ -9,6 +9,7 @@ import { PortalPrescriptions } from './portal/PortalPrescriptions';
 import { PortalDocuments } from './portal/PortalDocuments';
 import { PortalProfile } from './portal/PortalProfile';
 import { InvestigationModule } from './InvestigationModule';
+import { Menu } from 'lucide-react';
 
 interface PatientPortalProps {
     patient: Patient;
@@ -18,8 +19,8 @@ interface PatientPortalProps {
     doctorSchedules: DoctorSchedule[];
     doctors: string[];
     onLogout: () => void;
-    onRequestAppointment: (apt: Omit<Appointment, 'id' | 'status' | 'createdAt'>) => void;
-    onCancelAppointment: (aptId: string) => void;
+    onRequestAppointment: (apt: Omit<Appointment, 'id' | 'status' | 'createdAt'>) => Promise<void> | void;
+    onCancelAppointment: (aptId: string) => Promise<void> | void;
     onUpdateProfile: (patient: Patient) => Promise<void> | void;
     onResetPassword: (payload: { currentPassword: string; newPassword: string; confirmPassword: string }) => Promise<void> | void;
 }
@@ -45,6 +46,7 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
         return saved && allowed.includes(saved) ? saved : 'DASHBOARD';
     });
     const [showAptModal, setShowAptModal] = useState(false);
+    const [showMobileNav, setShowMobileNav] = useState(false);
     const [newApt, setNewApt] = useState({
         date: '',
         time: '',
@@ -157,6 +159,15 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
         (appointments || []).filter(a => a.patientId === patient.id).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
     [appointments, patient.id]);
 
+    const associatedDoctorName = useMemo(() => {
+        const fromVisit = patientVisits.find(v => (v.assignedDoctorName || '').trim())?.assignedDoctorName;
+        if (fromVisit && fromVisit.trim()) {
+            return fromVisit.trim();
+        }
+        const fromAppointment = patientAppointments.find(a => (a.doctorName || '').trim())?.doctorName;
+        return fromAppointment?.trim() || 'Unassigned';
+    }, [patientAppointments, patientVisits]);
+
     const upcomingAppointments = useMemo(() => 
         patientAppointments.filter(a =>
             a.status === AppointmentStatus.CONFIRMED ||
@@ -207,8 +218,8 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
         return docs;
     }, [patientVisits]);
 
-    const handleRequestApt = (aptData: any) => {
-        onRequestAppointment({
+    const handleRequestApt = async (aptData: any) => {
+        await onRequestAppointment({
             ...aptData,
             patientId: patient.id,
             patientName: patient.fullName
@@ -225,6 +236,7 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
                         appointments={patientAppointments}
                         vitalsData={vitalsData}
                         nextReview={nextReview}
+                        primaryDoctorName={associatedDoctorName}
                         setActiveView={setActiveView}
                         setShowAptModal={setShowAptModal}
                     />
@@ -282,10 +294,24 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
                 activeView={activeView}
                 setActiveView={setActiveView}
                 onLogout={onLogout}
+                mobileOpen={showMobileNav}
+                onCloseMobile={() => setShowMobileNav(false)}
             />
             
-            <main className="flex-1 p-8 max-w-7xl mx-auto w-full">
+            <main className="w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+                <div className="mx-auto mb-4 flex max-w-7xl items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm md:hidden">
+                    <div>
+                        <div className="text-sm font-semibold text-slate-900">Patient Portal</div>
+                        <div className="text-xs text-slate-500">{patient.fullName}</div>
+                    </div>
+                    <button type="button" onClick={() => setShowMobileNav(true)} className="btn-secondary px-3 py-2">
+                        <Menu size={18} />
+                        Menu
+                    </button>
+                </div>
+                <div className="mx-auto max-w-7xl">
                 {renderContent()}
+                </div>
             </main>
         </div>
     );
