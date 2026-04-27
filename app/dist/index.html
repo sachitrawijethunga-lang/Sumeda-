@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>DEEP DIAGNOSTICS EMR</title>
+    <style>
+      /* --- ROBUST PRINT ENGINE --- */
+      @media print {
+        /* 1. Hide everything in the body by default */
+        body * {
+          visibility: hidden !important;
+        }
+
+        /* 2. Show the portal and its children specifically */
+        #print-portal, #print-portal * {
+          visibility: visible !important;
+        }
+
+        /* 3. Force the portal to take over the whole page */
+        #print-portal {
+          display: block !important;
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          margin: 0;
+          padding: 0;
+          background-color: white;
+        }
+
+        /* 4. Reset page margins for clean A5 PDF output */
+        @page {
+          margin: 0; /* Let the component handle inner padding */
+          size: A5 portrait;
+        }
+
+        /* Ensure background colors and shadows are handled for PDF */
+        * {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          color-adjust: exact !important;
+        }
+
+        body {
+          background: white !important;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/index-Dyu_xPjA.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-CwZLmm7l.js">
+    <link rel="modulepreload" crossorigin href="/assets/icons-Bx-_gEX8.js">
+    <link rel="modulepreload" crossorigin href="/assets/charts-CHHGw-Ik.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DhujpGty.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Dedicated target for PrintableReport portal -->
+    <div id="print-portal"></div>
+  </body>
+</html>
